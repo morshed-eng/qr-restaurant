@@ -1,0 +1,14 @@
+{
+  "name": "qr-restaurant-saas",
+  "version": "1.0.0",
+  "description": "Multi-restaurant QR code ordering system",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "qr": "node generate.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "qrcode": "^1.5.4",
+    "sqlite3": "^5.1.7"
+  }
+}
