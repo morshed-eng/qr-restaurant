@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>মেনু</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f6f3;--card:#fff;--ink:#1b2a22;--mut:#66756b;--pri:#14532d;--on:#fff;--acc:#e8a317;--line:#e3e7e0}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1511;--card:#18211b;--ink:#eaf1ea;--mut:#93a398;--line:#27332b}}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:100px}
+.hide{display:none!important}
+header{background:var(--pri);color:var(--on);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hd{display:flex;align-items:center;gap:10px;min-width:0}.hd img{width:44px;height:44px;border-radius:12px;object-fit:cover;background:#fff}
+h1{margin:0;font-size:1.2rem}header small{opacity:.85}
+.tbl{background:var(--acc);color:#1b1500;font-weight:700;padding:6px 14px;border-radius:99px;white-space:nowrap}
+.sr{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 14px}
+.sr input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+.snap{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 14px}
+.bn{flex:0 0 88%;max-width:520px;min-height:150px;scroll-snap-align:center;border-radius:16px;color:#fff;background:linear-gradient(135deg,var(--pri),#111) center/cover;position:relative;overflow:hidden;cursor:pointer}
+.bn .t{position:absolute;inset:auto 0 0 0;padding:28px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.bn b{font-size:1.15rem;display:block}
+main{max-width:640px;margin:0 auto;padding:4px 14px}
+h2{font-size:1.05rem;margin:22px 0 8px;padding-left:10px;border-left:4px solid var(--acc)}
+.offer{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;display:flex;gap:12px;align-items:center;cursor:pointer}
+.offer img{width:64px;height:64px;border-radius:10px;object-fit:cover}
+.tag{font-size:.75rem;padding:2px 8px;border-radius:99px;background:var(--acc);color:#1b1500;font-weight:700;margin-right:6px}
+.tag.ad{background:var(--line);color:var(--mut)}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;gap:12px;align-items:center}
+.item>img{width:84px;height:84px;border-radius:10px;object-fit:cover;flex-shrink:0}
+.inf{flex:1;min-width:0}.inf b{display:block}.inf small{display:block;color:var(--mut)}.inf span{font-weight:600}
+.inf a{display:block;color:var(--ink);font-size:.85rem;margin-top:2px}
+.ctl{display:flex;align-items:center;gap:8px;flex-shrink:0}
+button{font:inherit;cursor:pointer}
+.add{background:var(--pri);color:var(--on);border:0;border-radius:8px;padding:8px 14px;font-weight:600}
+.q{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--ink);background:none;color:var(--ink);font-size:1.1rem;line-height:1}
+.n{min-width:18px;text-align:center;font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));display:none;z-index:8}
+.bar.on{display:block}.bar .in{max-width:640px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar small{color:var(--mut);display:block}.bar strong{font-size:1.2rem}
+.go{background:var(--acc);color:#1b1500;border:0;border-radius:10px;padding:12px 22px;font-weight:700;font-size:1rem;width:100%}.go:disabled{opacity:.5}
+.bar .go{width:auto}
+.msg{text-align:center;color:var(--mut);padding:30px 10px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:20}.ov.on{display:flex}
+.box{background:var(--card);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px}
+.box h3{margin:0 0 10px}.box input,.box textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;margin-bottom:8px}
+.opt{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.opt button{padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.opt button.on{border-color:var(--pri);background:var(--pri);color:var(--on)}
+.note{background:var(--bg);border-radius:10px;padding:10px;margin-bottom:8px;font-size:.95rem}
+.rv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}.rv small{color:var(--mut)}
+.star{color:var(--acc);letter-spacing:2px}.st{background:none;border:0;font-size:1.8rem;color:var(--acc);padding:0 2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+footer{max-width:640px;margin:20px auto 0;padding:0 14px;color:var(--mut);font-size:.95rem}footer a{color:var(--ink);margin-right:12px}
+.wa{position:fixed;right:14px;bottom:96px;width:50px;height:50px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;font-size:1.5rem;text-decoration:none;z-index:7;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+iframe,video{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+</style>
+</head>
+<body>
+<header><div class="hd"><img id="logo" class="hide" alt=""><div><h1 id="rname">মেনু</h1><small id="tag"></small></div></div><div class="tbl" id="tbl"></div></header>
+<div class="sr hide" id="srw"><input id="sr" placeholder="🔍 খাবার খুঁজুন…" oninput="term=this.value.trim().toLowerCase();menu()"></div>
+<div id="banners" class="snap hide"></div>
+<main><div id="offers"></div><div id="menu"><p class="msg">মেনু লোড হচ্ছে…</p></div><section id="rv"></section></main>
+<footer id="ft"></footer>
+<a id="wa" class="wa hide" target="_blank" rel="noopener">💬</a>
+<div class="bar" id="bar"><div class="in"><div><small id="cnt"></small><strong id="tot"></strong></div><button class="go" onclick="checkout()">অর্ডার করুন</button></div></div>
+<div class="ov" id="ov" onclick="if(event.target===this)closeM()"><div class="box" id="ovb"></div></div>
+
+<script>
+const API = 'https://qr-restaurant-qzs7.onrender.com';
+const q = new URLSearchParams(location.search), slug = q.get('r') || 'demo', tableQ = parseInt(q.get('table'), 10) || 0;
+let D = null, cart = {}, pay = 'cod', type = tableQ ? 'dine-in' : 'takeaway', term = '', rate = 0;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const bn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
+const money = (n) => '৳' + bn(Math.round(n * 100) / 100);
+const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+const modal = (h) => { $('#ovb').innerHTML = h; $('#ov').classList.add('on'); };
+const closeM = () => { $('#ov').classList.remove('on'); $('#ovb').innerHTML = ''; };
+$('#tbl').textContent = tableQ ? 'টেবিল ' + bn(tableQ) : '';
+
+async function load() {
+  try {
+    const r = await fetch(`${API}/api/menu?r=${encodeURIComponent(slug)}`), d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    D = d; theme(); draw();
+  } catch (e) { $('#menu').innerHTML = '<p class="msg">মেনু লোড করা যায়নি। একটু পরে আবার চেষ্টা করুন।</p>'; }
+}
+function lum(h) { const c = [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16) / 255).map((v) => (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+function theme() {
+  const c = D.settings.color, s = document.documentElement.style;
+  s.setProperty('--pri', c); s.setProperty('--on', lum(c) > .5 ? '#111' : '#fff');
+  $('#rname').textContent = D.restaurant; document.title = D.restaurant; $('#tag').textContent = D.settings.tagline;
+  if (D.settings.logo) { $('#logo').src = D.settings.logo; $('#logo').classList.remove('hide'); }
+}
+function draw() { banners(); offers(); $('#srw').classList.toggle('hide', !D.settings.features.search); menu(); reviews(); foot(); bar(); }
+
+// ----- banners, pinned offers, ads -----
+const kind = (k) => D.posts.filter((p) => p.kind === k);
+function banners() {
+  const l = D.settings.features.banners ? kind('banner') : [];
+  $('#banners').classList.toggle('hide', !l.length);
+  $('#banners').innerHTML = l.map((p) => `<div class="bn" onclick="openPost(${p.id})" ${p.image ? `style="background-image:url('${esc(p.image)}')"` : ''}><div class="t"><b>${esc(p.title)}</b>${esc(p.body)}</div></div>`).join('');
+}
+function offers() {
+  const l = D.posts.filter((p) => p.kind === 'offer' || (p.kind === 'ad' && D.settings.features.ads));
+  $('#offers').innerHTML = l.map((p) => `<div class="offer" onclick="openPost(${p.id})">${p.image ? `<img src="${esc(p.image)}" alt="">` : ''}<div><span class="tag ${p.kind === 'ad' ? 'ad' : ''}">${p.kind === 'ad' ? 'বিজ্ঞাপন' : p.pinned ? '📌 অফার' : 'অফার'}</span><b>${esc(p.title)}</b><small style="display:block;color:var(--mut)">${esc(p.body)}</small></div></div>`).join('');
+}
+function openPost(id) {
+  const p = D.posts.find((x) => x.id === id);
+  if (p && p.link) { fetch(`${API}/api/click/${id}`, { method: 'POST' }).catch(() => {}); window.open(p.link, '_blank', 'noopener'); }
+}
+
+// ----- menu with search, images, video -----
+const ctl = (i) => cart[i.id]
+  ? `<button class="q" onclick="chg(${i.id},-1)">−</button><span class="n">${bn(cart[i.id])}</span><button class="q" onclick="chg(${i.id},1)">+</button>`
+  : `<button class="add" onclick="chg(${i.id},1)">যোগ করুন</button>`;
+const itemH = (i) => `<div class="item">${i.image ? `<img src="${esc(i.image)}" alt="${esc(i.name)}" loading="lazy">` : ''}<div class="inf"><b>${esc(i.name)}</b>${i.description ? `<small>${esc(i.description)}</small>` : ''}<span>${money(i.price)}</span>${D.settings.features.video && i.video ? `<a href="#" onclick="vid(${i.id});return false">▶ ভিডিও দেখুন</a>` : ''}</div><div class="ctl" id="c${i.id}">${ctl(i)}</div></div>`;
+function menu() {
+  const l = D.items.filter((i) => !term || (i.name + ' ' + i.category + ' ' + i.description).toLowerCase().includes(term));
+  $('#menu').innerHTML = l.length ? [...new Set(l.map((i) => i.category))].map((c) => `<h2>${esc(c)}</h2>` + l.filter((i) => i.category === c).map(itemH).join('')).join('') : '<p class="msg">কিছু পাওয়া যায়নি।</p>';
+}
+function vid(id) {
+  const u = D.items.find((i) => i.id === id).video, m = u.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
+  modal(`<h3>ভিডিও</h3>${m ? `<iframe src="https://www.youtube.com/embed/${m[1]}" allowfullscreen></iframe>` : /\.(mp4|webm)(\?|$)/i.test(u) ? `<video src="${esc(u)}" controls playsinline></video>` : `<a href="${esc(u)}" target="_blank" rel="noopener">ভিডিও খুলুন</a>`}<p><button class="add" onclick="closeM()">বন্ধ করুন</button></p>`);
+}
+function chg(id, d) {
+  cart[id] = (cart[id] || 0) + d; if (cart[id] <= 0) delete cart[id];
+  const el = $('#c' + id); if (el) el.innerHTML = ctl(D.items.find((i) => i.id === id)); bar();
+}
+const total = () => D.items.reduce((s, i) => s + (cart[i.id] || 0) * i.price, 0);
+function bar() {
+  const n = Object.values(cart).reduce((a, b) => a + b, 0);
+  $('#bar').classList.toggle('on', n > 0); $('#cnt').textContent = bn(n) + 'টি আইটেম'; $('#tot').textContent = money(total());
+}
+
+// ----- reviews & comments -----
+function reviews() {
+  const el = $('#rv'); if (!D.settings.features.reviews) { el.innerHTML = ''; return; }
+  const r = D.reviews;
+  el.innerHTML = `<h2>রিভিউ ও মন্তব্য</h2>${r.count ? `<p><span class="star">${stars(Math.round(r.avg))}</span> <b>${bn(r.avg)}</b> (${bn(r.count)}টি রিভিউ)</p>` : '<p class="msg">এখনো কোনো রিভিউ নেই। প্রথম রিভিউ আপনিই দিন!</p>'}
+  <div class="card"><b>আপনার মতামত দিন</b><div id="stars"></div><input id="rn" maxlength="40" placeholder="আপনার নাম (ঐচ্ছিক)"><textarea id="rc" maxlength="300" rows="2" placeholder="আপনার মন্তব্য লিখুন…"></textarea><button class="go" onclick="sendReview()">জমা দিন</button></div>
+  <div style="margin-top:10px">${r.list.map((v) => `<div class="rv"><span class="star">${stars(v.rating)}</span> <b>${esc(v.name)}</b>${v.comment ? `<p style="margin:6px 0 0">${esc(v.comment)}</p>` : ''}</div>`).join('')}</div>`;
+  starBtns();
+}
+function starBtns() { $('#stars').innerHTML = [1, 2, 3, 4, 5].map((n) => `<button class="st" onclick="rate=${n};starBtns()">${n <= rate ? '★' : '☆'}</button>`).join(''); }
+async function sendReview() {
+  if (!rate) return alert('আগে তারা (★) দিয়ে রেটিং দিন');
+  try {
+    const r = await fetch(API + '/api/review', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ restaurant: slug, rating: rate, name: $('#rn').value, comment: $('#rc').value }) });
+    const d = await r.json(); if (!r.ok) throw new Error(d.error);
+    rate = 0; alert('ধন্যবাদ! আপনার রিভিউ জমা হয়েছে।'); load();
+  } catch (e) { alert('রিভিউ পাঠানো যায়নি: ' + e.message); }
+}
+
+// ----- checkout with payment methods -----
+function methods() {
+  const s = D.settings, m = [];
+  if (s.pay.cod) m.push(['cod', 'ক্যাশ']);
+  if (s.features.pay) [['bkash', 'bKash'], ['nagad', 'Nagad'], ['rocket', 'Rocket']].forEach(([k, n]) => { if (s.pay[k]) m.push([k, n]); });
+  return m;
+}
+function checkout() {
+  const m = methods(); if (!m.length) return alert('এই মুহূর্তে অর্ডার নেওয়া বন্ধ আছে।');
+  if (!m.some((x) => x[0] === pay)) pay = m[0][0];
+  const names = Object.fromEntries(m), w = pay !== 'cod';
+  modal(`<h3>অর্ডার নিশ্চিত করুন</h3>
+  <div class="opt"><button class="${type === 'dine-in' ? 'on' : ''}" onclick="type='dine-in';checkout()">🍽️ ডাইন-ইন</button><button class="${type === 'takeaway' ? 'on' : ''}" onclick="type='takeaway';checkout()">🥡 টেকঅ্যাওয়ে</button></div>
+  ${type === 'dine-in' && !tableQ ? '<input id="tn" type="number" min="1" placeholder="টেবিল নম্বর">' : ''}
+  <input id="nt" maxlength="200" placeholder="নোট (যেমন: ঝাল কম)">
+  <b>পেমেন্ট</b><div class="opt">${m.map(([k, n]) => `<button class="${pay === k ? 'on' : ''}" onclick="pay='${k}';checkout()">${n}</button>`).join('')}</div>
+  ${w ? `<div class="note">${names[pay]} নম্বর <b>${esc(D.settings.pay[pay])}</b> এ <b>${money(total())}</b> সেন্ড মানি করুন, তারপর নিচে Transaction ID লিখুন।</div><input id="tx" maxlength="20" placeholder="Transaction ID (TrxID)">` : ''}
+  <p><b>মোট: ${money(total())}</b></p><button class="go" id="pl" onclick="place()">অর্ডার পাঠান</button>`);
+}
+async function place() {
+  const t = tableQ || parseInt(($('#tn') || {}).value, 10) || 0;
+  if (type === 'dine-in' && !t) return alert('টেবিল নম্বর দিন');
+  if (pay !== 'cod' && !($('#tx').value.trim())) return alert('Transaction ID দিন');
+  const b = $('#pl'); b.disabled = true; b.textContent = 'পাঠানো হচ্ছে…';
+  try {
+    const items = Object.entries(cart).map(([id, qty]) => ({ id: +id, qty }));
+    const r = await fetch(API + '/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ restaurant: slug, table: t, type, items, note: $('#nt').value, payment: pay, trx: pay === 'cod' ? '' : $('#tx').value.trim() }) });
+    const d = await r.json(); if (!r.ok) throw new Error(d.error);
+    cart = {}; menu(); bar();
+    modal(`<h3 style="text-align:center">অর্ডার সফল হয়েছে! 🎉</h3><p style="text-align:center">অর্ডার নং #${bn(d.id)} · মোট ${money(d.total)}</p><button class="go" onclick="closeM()">ঠিক আছে</button>`);
+  } catch (e) { alert('অর্ডার পাঠানো যায়নি: ' + e.message); b.disabled = false; b.textContent = 'অর্ডার পাঠান'; }
+}
+
+// ----- footer / contact -----
+function foot() {
+  const s = D.settings;
+  $('#ft').innerHTML = [s.about && `<p>${esc(s.about)}</p>`, s.address && `<p>📍 ${esc(s.address)}</p>`, s.hours && `<p>🕒 ${esc(s.hours)}</p>`, s.phone && `<p>📞 <a href="tel:${esc(s.phone)}">${esc(s.phone)}</a></p>`,
+    (s.facebook || s.instagram) && `<p>${s.facebook ? `<a href="${esc(s.facebook)}" target="_blank" rel="noopener">Facebook</a>` : ''}${s.instagram ? `<a href="${esc(s.instagram)}" target="_blank" rel="noopener">Instagram</a>` : ''}</p>`].filter(Boolean).join('');
+  if (s.whatsapp) { $('#wa').href = 'https://wa.me/' + s.whatsapp; $('#wa').classList.remove('hide'); }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && D) load(); }); // live feature changes apply when customer returns
+load();
+</script>
+</body>
+</html>
