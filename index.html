@@ -51,7 +51,6 @@ header h1{margin:0;font-size:1.08rem;white-space:nowrap;overflow:hidden;text-ove
   border-radius:10px;padding:6px 11px;font-weight:700;font-size:.82rem;white-space:nowrap
 }
 
-/* WELCOME ANIMATION BANNER */
 .welcome-anim{
   background:linear-gradient(120deg,rgba(16,185,129,.18),rgba(245,158,11,.18),rgba(16,185,129,.18));
   background-size:220% 220%;
@@ -75,9 +74,7 @@ header h1{margin:0;font-size:1.08rem;white-space:nowrap;overflow:hidden;text-ove
   50%{background-position:100% 50%}
   100%{background-position:0% 50%}
 }
-@keyframes shineText{
-  to{background-position:200% center}
-}
+@keyframes shineText{to{background-position:200% center}}
 
 .alarm-banner{
   position:sticky;top:54px;z-index:22;
@@ -151,7 +148,7 @@ main{width:100%;max-width:1180px;margin:0 auto;padding:14px}
   background:var(--card2);color:var(--ink);text-decoration:none;
   font-weight:700;font-size:.9rem
 }
-.cat-bar{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.cat-bar{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
 .cat-pill{
   background:var(--card);color:var(--ink);border:1px solid var(--line);
   border-radius:999px;padding:7px 14px;font-weight:700;font-size:.88rem;
@@ -167,9 +164,17 @@ main{width:100%;max-width:1180px;margin:0 auto;padding:14px}
 }
 .media-box{
   width:100%;aspect-ratio:var(--img-ratio);background:var(--card2);
-  position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center
+  position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  user-select:none;-webkit-user-select:none;touch-action:pan-y
 }
-.media-box img,.media-box video{width:100%;height:100%;object-fit:cover;display:block}
+.media-box img,.media-box video{
+  width:100%;height:100%;object-fit:cover;display:block;
+  pointer-events:none;user-select:none;-webkit-user-select:none
+}
+.hold-hint{
+  position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.62);
+  color:#fff;font-size:.72rem;padding:2px 8px;border-radius:999px;pointer-events:none
+}
 .media-placeholder{font-size:2.4rem;opacity:.75;display:flex;flex-direction:column;align-items:center;gap:4px}
 .media-placeholder small{font-size:.78rem;color:var(--mut)}
 .food-body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
@@ -201,6 +206,7 @@ input,textarea,select{
   width:100%;padding:10px 12px;border:1px solid var(--line);
   border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:8px
 }
+.otp-row{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}
 .phone-wrap{position:relative;margin-bottom:8px}
 .phone-row{display:flex;gap:8px;align-items:stretch}
 .dial-btn{
@@ -230,15 +236,25 @@ input,textarea,select{
   background:var(--card2);color:var(--ink);font-weight:700;margin-bottom:8px;
   display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.9rem
 }
-.star-pop-stars{display:flex;justify-content:center;gap:4px;margin:14px 0;flex-wrap:nowrap}
+.star-pop-stars{display:flex;justify-content:center;gap:4px;margin:12px 0 8px;flex-wrap:nowrap}
 .star-choice{
   font-size:1.65rem;background:var(--card2);border:1px solid var(--line);
   border-radius:10px;padding:6px;line-height:1;transition:transform .12s;flex:0 0 auto
 }
 .star-choice:hover,.star-choice.picked{transform:scale(1.08);border-color:var(--acc);background:rgba(245,158,11,.2)}
+.emoji-reaction-row{
+  min-height:42px;display:flex;justify-content:center;align-items:center;
+  gap:8px;font-size:1.7rem;margin:8px 0 12px
+}
 .help-media{
   width:100%;max-height:360px;border-radius:14px;object-fit:cover;
   border:1px solid var(--line);background:var(--card2);margin:10px 0
+}
+.float-msg-btn{
+  position:fixed;right:14px;bottom:78px;z-index:24;
+  width:52px;height:52px;border-radius:50%;border:0;
+  background:var(--pri);color:var(--pri-ink);font-size:1.35rem;font-weight:700;
+  box-shadow:0 10px 24px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center
 }
 .bar{
   position:fixed;left:0;right:0;bottom:62px;
@@ -349,6 +365,13 @@ input,textarea,select{
       <div class="qcard" onclick="nav('myorder')"><span>🧾</span>My Order</div>
     </div>
 
+    <!-- LANGUAGE SELECTOR WITH SEARCH IN SETTINGS CARD -->
+    <div class="card">
+      <h3>🌐 ভাষা / Language সেটিংস</h3>
+      <input id="langSearch" placeholder="ভাষা খুঁজুন (যেমন: বাংলা, English, Hindi, Arabic)..." oninput="renderLanguageSelect()">
+      <select id="langSelect" onchange="changeLanguage(this.value)"></select>
+    </div>
+
     <div class="card">
       <h3>⭐ কাস্টমার রিভিউ</h3>
       <div id="reviewList"><p class="mut">এখনো কোনো রিভিউ নেই। প্রথম রিভিউটি দিন!</p></div>
@@ -375,35 +398,47 @@ input,textarea,select{
     </div>
 
     <div id="box-parcel" class="card hide">
-      <h3>🥡 পার্সেল তথ্য</h3>
+      <h3>🥡 পার্সেল তথ্য ও OTP যাচাই</h3>
       <input id="pName" placeholder="আপনার নাম *">
       <div class="phone-wrap" id="pPhoneWrap">
         <div class="phone-row">
           <button class="dial-btn" id="pDialBtn" type="button" onclick="toggleCountryBox('p')">🇧🇩 +880 ▾</button>
-          <input id="pPhone" placeholder="মোবাইল নম্বর *" style="margin:0;flex:1">
+          <input id="pPhone" placeholder="মোবাইল নম্বর *" style="margin:0;flex:1" oninput="resetOtpState('p')">
         </div>
         <div class="country-dropdown hide" id="pCountryBox">
           <input id="pCountrySearch" placeholder="দেশ বা কোড খুঁজুন..." oninput="filterCountries('p')" style="margin-bottom:6px">
           <div class="country-list" id="pCountryList"></div>
         </div>
       </div>
+      <div class="otp-row">
+        <input id="pOtpInput" placeholder="৬ সংখ্যার OTP লিখুন" style="margin:0;flex:1">
+        <button class="add" type="button" onclick="sendOtp('p')">OTP পাঠান</button>
+        <button class="icon-btn" type="button" onclick="verifyOtp('p')">যাচাই</button>
+      </div>
+      <div class="mut" id="pOtpStatus" style="margin-bottom:8px">OTP যাচাই করা প্রয়োজন</div>
       <textarea id="pAddr" rows="2" placeholder="ডেলিভারি ঠিকানা (হোম ডেলিভারি চাইলে লিখুন)"></textarea>
       <div class="mut" id="parcelChargeInfo"></div>
     </div>
 
     <div id="box-booking" class="card hide">
-      <h3>📅 টেবিল বুকিং তথ্য</h3>
+      <h3>📅 টেবিল বুকিং তথ্য ও OTP যাচাই</h3>
       <input id="bName" placeholder="আপনার নাম *">
       <div class="phone-wrap" id="bPhoneWrap">
         <div class="phone-row">
           <button class="dial-btn" id="bDialBtn" type="button" onclick="toggleCountryBox('b')">🇧🇩 +880 ▾</button>
-          <input id="bPhone" placeholder="মোবাইল নম্বর *" style="margin:0;flex:1">
+          <input id="bPhone" placeholder="মোবাইল নম্বর *" style="margin:0;flex:1" oninput="resetOtpState('b')">
         </div>
         <div class="country-dropdown hide" id="bCountryBox">
           <input id="bCountrySearch" placeholder="দেশ বা কোড খুঁজুন..." oninput="filterCountries('b')" style="margin-bottom:6px">
           <div class="country-list" id="bCountryList"></div>
         </div>
       </div>
+      <div class="otp-row">
+        <input id="bOtpInput" placeholder="৬ সংখ্যার OTP লিখুন" style="margin:0;flex:1">
+        <button class="add" type="button" onclick="sendOtp('b')">OTP পাঠান</button>
+        <button class="icon-btn" type="button" onclick="verifyOtp('b')">যাচাই</button>
+      </div>
+      <div class="mut" id="bOtpStatus" style="margin-bottom:8px">OTP যাচাই করা প্রয়োজন</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
         <input id="bDate" type="date">
         <input id="bTime" type="time">
@@ -412,6 +447,7 @@ input,textarea,select{
     </div>
 
     <div class="card">
+      <input id="searchMenuInput" placeholder="🔍 খাবার খুঁজুন (যেমন: Video, বার্গার, বিরিয়ানি)..." oninput="renderMenu()" style="margin-bottom:8px">
       <input id="orderNote" placeholder="স্পেশাল নোট লিখুন (যেমন: ঝাল কম হবে, অতিরিক্ত সস দিন...)" style="margin-bottom:0">
     </div>
 
@@ -444,7 +480,7 @@ input,textarea,select{
     </div>
   </section>
 
-  <!-- HELP PAGE (OWNER GUIDE: TEXT / IMAGE / VIDEO) -->
+  <!-- HELP PAGE -->
   <section id="pg-help" class="hide">
     <div class="card" id="helpContentBox">
       <h3 id="helpGuideTitle">❓ ব্যবহার নির্দেশিকা</h3>
@@ -453,6 +489,9 @@ input,textarea,select{
     </div>
   </section>
 </main>
+
+<!-- FLOATING MESSAGE BUTTON AT BOTTOM RIGHT -->
+<button class="float-msg-btn" type="button" title="Message" onclick="nav('msg')">💬</button>
 
 <div class="bar" id="bar">
   <div class="in">
@@ -473,7 +512,7 @@ input,textarea,select{
   <button id="nv-msg" type="button" onclick="nav('msg')"><i>💬</i>Message</button>
 </nav>
 
-<!-- STAR RATING POPUP -->
+<!-- STAR RATING POPUP WITH PROGRESSIVE EMOJIS (🥹-🫤-🫠-🫢-🤗) -->
 <div class="ov" id="starOv">
   <div class="box">
     <h3 style="margin:0 0 4px">কত স্টার দিতে চান?</h3>
@@ -485,6 +524,7 @@ input,textarea,select{
       <button class="star-choice" type="button" onclick="pickStar(4)">⭐</button>
       <button class="star-choice" type="button" onclick="pickStar(5)">⭐</button>
     </div>
+    <div class="emoji-reaction-row" id="emojiReactionRow"></div>
     <div id="starSelectedText" style="font-weight:700;color:var(--acc);margin-bottom:12px">৫ স্টার নির্বাচিত</div>
     <button class="add" type="button" onclick="closeStarPopup()">ঠিক আছে</button>
   </div>
@@ -508,6 +548,43 @@ const bn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮�
 const q = new URLSearchParams(location.search);
 const slug = q.get('r') || 'demo';
 const urlTable = q.get('table');
+
+const LANGUAGES = [
+  { code: 'bn', name: 'বাংলা (Bengali)' },
+  { code: 'en', name: 'English' },
+  { code: 'hi', name: 'हिन्दी (Hindi)' },
+  { code: 'ar', name: 'العربية (Arabic)' },
+  { code: 'es', name: 'Español (Spanish)' },
+  { code: 'fr', name: 'Français (French)' },
+  { code: 'de', name: 'Deutsch (German)' },
+  { code: 'zh', name: '中文 (Chinese)' },
+  { code: 'ja', name: '日本語 (Japanese)' },
+  { code: 'ko', name: '한국어 (Korean)' },
+  { code: 'ur', name: 'اردو (Urdu)' },
+  { code: 'tr', name: 'Türkçe (Turkish)' },
+  { code: 'ms', name: 'Bahasa Melayu' },
+  { code: 'th', name: 'ไทย (Thai)' }
+];
+
+let currentLang = localStorage.getItem('cust_lang_' + slug) || 'bn';
+
+function renderLanguageSelect() {
+  const query = ($('#langSearch') ? $('#langSearch').value : '').trim().toLowerCase();
+  const list = LANGUAGES.filter((l) => l.name.toLowerCase().includes(query) || l.code.toLowerCase().includes(query));
+  const sel = $('#langSelect');
+  if (!sel) return;
+  sel.innerHTML = list.map((l) => `<option value="${l.code}" ${l.code === currentLang ? 'selected' : ''}>${esc(l.name)}</option>`).join('');
+  if (list.some((l) => l.code === currentLang)) sel.value = currentLang;
+}
+
+function changeLanguage(code) {
+  currentLang = code || 'bn';
+  localStorage.setItem('cust_lang_' + slug, currentLang);
+  document.documentElement.lang = currentLang;
+  showToast('🌐 ভাষা সেভ হয়েছে');
+}
+
+renderLanguageSelect();
 
 const COUNTRIES = [
   { name: 'Bangladesh', code: '+880', flag: '🇧🇩' },
@@ -543,6 +620,7 @@ const COUNTRIES = [
 ];
 
 let selectedDial = { p: '+880', b: '+880' };
+let otpVerified = { p: false, b: false };
 
 function renderCountryList(prefix, query = '') {
   const ql = query.trim().toLowerCase();
@@ -579,6 +657,7 @@ function selectCountry(prefix, flag, code) {
   selectedDial[prefix] = code;
   $('#' + prefix + 'DialBtn').textContent = `${flag} ${code} ▾`;
   $('#' + prefix + 'CountryBox').classList.add('hide');
+  resetOtpState(prefix);
 }
 
 function formatFullPhone(prefix, rawNum) {
@@ -588,14 +667,68 @@ function formatFullPhone(prefix, rawNum) {
   return `${selectedDial[prefix]} ${clean.replace(/^0+/, '')}`;
 }
 
-renderCountryList('p', '');
-renderCountryList('b', '');
+function resetOtpState(prefix) {
+  otpVerified[prefix] = false;
+  const st = $('#' + prefix + 'OtpStatus');
+  if (st) st.textContent = 'OTP যাচাই করা প্রয়োজন';
+}
 
 let sessionKey = localStorage.getItem('cust_sk_' + slug);
 if (!sessionKey) {
   sessionKey = 'sk_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
   localStorage.setItem('cust_sk_' + slug, sessionKey);
 }
+
+async function sendOtp(prefix) {
+  const raw = $('#' + prefix + 'Phone').value;
+  const phone = formatFullPhone(prefix, raw);
+  const st = $('#' + prefix + 'OtpStatus');
+  try {
+    const r = await fetch(API + '/api/otp/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone, session_key: sessionKey })
+    });
+    const d = await r.json();
+    if (!r.ok) {
+      st.textContent = d.error || 'OTP পাঠানো যায়নি';
+      return;
+    }
+    $('#' + prefix + 'OtpInput').value = d.demo_otp || '';
+    st.textContent = `✅ OTP কোড: ${d.demo_otp} (নিচে "যাচাই" চাপুন)`;
+    showToast(`📩 OTP পাঠানো হয়েছে: ${d.demo_otp}`);
+  } catch (e) {
+    st.textContent = 'সার্ভারে সমস্যা হয়েছে';
+  }
+}
+
+async function verifyOtp(prefix) {
+  const raw = $('#' + prefix + 'Phone').value;
+  const phone = formatFullPhone(prefix, raw);
+  const otp = $('#' + prefix + 'OtpInput').value.trim();
+  const st = $('#' + prefix + 'OtpStatus');
+  try {
+    const r = await fetch(API + '/api/otp/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone, otp, session_key: sessionKey })
+    });
+    const d = await r.json();
+    if (!r.ok) {
+      otpVerified[prefix] = false;
+      st.textContent = '❌ ' + (d.error || 'ভুল OTP');
+      return;
+    }
+    otpVerified[prefix] = true;
+    st.textContent = '✅ নম্বর OTP দিয়ে যাচাই সম্পন্ন হয়েছে';
+    showToast('✅ নম্বর যাচাই হয়েছে!');
+  } catch (e) {
+    st.textContent = 'যাচাই করতে সমস্যা হয়েছে';
+  }
+}
+
+renderCountryList('p', '');
+renderCountryList('b', '');
 
 let menu = [], categories = [], cart = {}, activeCat = 'ALL';
 let restSettings = {
@@ -607,7 +740,7 @@ let restSettings = {
   help_guide: {
     enabled: true,
     title: 'রেস্টুরেন্ট মালিক ও ব্যবহার নির্দেশিকা',
-    text: '১. অ্যাডমিন প্যানেলে লগইন করে মেনু ও ক্যাটাগরি সাজান।\n২. QR সেকশনে শুরুর টেবিল (x) ও শেষ টেবিল (xxx) লিখে QR জেনারেট ও প্রিন্ট করুন।\n৩. লাইভ অর্ডার ড্যাশবোর্ড থেকে অর্ডার আপডেট করুন।',
+    text: '১. অ্যাডমিন প্যানেলে লগইন করে মেনু ও ক্যাটাগরি সাজান।\n২. QR সেকশনে শুরুর টেবিল (x) ও শেষ টেবিল (xxx) লিখে QR জেনারেট ও প্রিন্ট করুন।\n৩. পার্সেল অর্ডারে ডেলিভারি টাইম সেট করুন।',
     media_url: '',
     media_type: 'image'
   }
@@ -616,6 +749,9 @@ let orderMode = urlTable ? 'dine-in' : 'parcel';
 let pageHistory = ['home'], currentPage = 'home';
 let lastOrderStatuses = {}, lastAdminMsgId = 0;
 let selectedRating = 5;
+let starTouched = false;
+const REVIEW_EMOJIS = ['🥹', '🫤', '🫠', '🫢', '🤗'];
+
 let audioCtx = null, alarmTimer = null, alarmRinging = false;
 
 const money = (n) => (restSettings.currency || '৳') + bn(Math.round((Number(n) || 0) * 100) / 100);
@@ -634,21 +770,29 @@ applyTheme(localStorage.getItem('theme_' + slug) || 'dark');
 $('#tblBadge').textContent = urlTable ? 'টেবিল ' + bn(urlTable) : 'অনলাইন';
 
 function openStarPopup() {
-  highlightStars(selectedRating);
+  highlightStars(selectedRating, starTouched);
   $('#starOv').classList.add('on');
 }
 
 function pickStar(n) {
   selectedRating = n;
-  highlightStars(n);
+  starTouched = true;
+  highlightStars(n, true);
   $('#starSelectedText').textContent = `${bn(n)} স্টার নির্বাচিত`;
   $('#revStarPreview').textContent = `${'⭐'.repeat(n)} (${bn(n)})`;
 }
 
-function highlightStars(n) {
+function highlightStars(n, showEmojis) {
   document.querySelectorAll('#starChoices .star-choice').forEach((btn, idx) => {
     btn.classList.toggle('picked', idx < n);
   });
+  const emojiRow = $('#emojiReactionRow');
+  if (!emojiRow) return;
+  if (!showEmojis) {
+    emojiRow.innerHTML = '';
+    return;
+  }
+  emojiRow.innerHTML = REVIEW_EMOJIS.slice(0, n).map((em) => `<span>${em}</span>`).join('');
 }
 
 function closeStarPopup() {
@@ -666,21 +810,33 @@ function alarmToneOnce() {
       const gain = audioCtx.createGain();
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(freq, start);
-      gain.gain.setValueAtTime(0.85, start);
+      gain.gain.setValueAtTime(0.9, start);
       gain.gain.exponentialRampToValueAtTime(0.01, start + 0.15);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(start);
       osc.stop(start + 0.16);
     });
+    if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 700]);
+  } catch (e) {}
+}
+
+function sendSystemPushAlert(title, body) {
+  try {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification(title, { body, vibrate: [500, 200, 500], requireInteraction: true });
+    }
   } catch (e) {}
 }
 
 function enableAudio() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === 'suspended') audioCtx.resume();
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission().catch(() => {});
+  }
   alarmToneOnce();
-  showToast('🔊 নোটিফিকেশন সাউন্ড চালু হয়েছে!');
+  showToast('🔊 নোটিফিকেশন ও অ্যালার্ট চালু হয়েছে!');
 }
 
 function triggerContinuousAlarm(message) {
@@ -688,10 +844,14 @@ function triggerContinuousAlarm(message) {
   $('#alarmText').textContent = message;
   $('#alarmBanner').classList.add('on');
   alarmToneOnce();
+  sendSystemPushAlert('🚨 রেস্টুরেন্ট অ্যালার্ম', message);
   if (alarmTimer) clearInterval(alarmTimer);
   alarmTimer = setInterval(() => {
-    if (alarmRinging) alarmToneOnce();
-  }, 1300);
+    if (alarmRinging) {
+      alarmToneOnce();
+      sendSystemPushAlert('🚨 রেস্টুরেন্ট অ্যালার্ম', message);
+    }
+  }, 1400);
 }
 
 function stopAlarm() {
@@ -813,7 +973,7 @@ function renderHelpPage() {
   $('#helpGuideText').textContent = hg.text || '';
   if (hg.media_url) {
     $('#helpGuideMediaWrap').innerHTML = hg.media_type === 'video'
-      ? `<video class="help-media" src="${esc(hg.media_url)}" controls playsinline preload="metadata"></video>`
+      ? `<video class="help-media" src="${esc(hg.media_url)}" autoplay loop muted playsinline preload="metadata"></video>`
       : `<img class="help-media" src="${esc(hg.media_url)}" alt="Help Guide">`;
   } else {
     $('#helpGuideMediaWrap').innerHTML = '';
@@ -884,9 +1044,39 @@ function selectCat(c) {
   renderMenu();
 }
 
+// Hold to pause video, release to resume; user cannot pause/stop via controls
+function attachVideoHoldListeners() {
+  document.querySelectorAll('.hold-video-box').forEach((box) => {
+    const vid = box.querySelector('video');
+    if (!vid) return;
+    vid.controls = false;
+    vid.muted = true;
+    vid.loop = true;
+    vid.playsInline = true;
+    vid.play().catch(() => {});
+
+    const pauseOnHold = (e) => {
+      e.preventDefault();
+      vid.pause();
+    };
+    const resumeOnRelease = () => {
+      vid.play().catch(() => {});
+    };
+
+    box.addEventListener('pointerdown', pauseOnHold, { passive: false });
+    box.addEventListener('pointerup', resumeOnRelease);
+    box.addEventListener('pointercancel', resumeOnRelease);
+    box.addEventListener('pointerleave', resumeOnRelease);
+    box.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+}
+
 function mediaHtml(item) {
   if (item.media_url && item.media_type === 'video') {
-    return `<div class="media-box"><video src="${esc(item.media_url)}" muted loop playsinline controls preload="metadata"></video></div>`;
+    return `<div class="media-box hold-video-box">
+      <video src="${esc(item.media_url)}" autoplay muted loop playsinline preload="metadata" disablePictureInPicture></video>
+      <span class="hold-hint">চেপে ধরলে থামবে</span>
+    </div>`;
   }
   if (item.media_url) {
     return `<div class="media-box"><img src="${esc(item.media_url)}" alt="${esc(item.name)}" loading="lazy"></div>`;
@@ -898,7 +1088,50 @@ const ctlHtml = (i) => cart[i.id]
   ? `<button class="q" type="button" onclick="chg(${i.id},-1)">−</button><span class="n">${bn(cart[i.id])}</span><button class="q" type="button" onclick="chg(${i.id},1)">+</button>`
   : `<button class="add" type="button" onclick="chg(${i.id},1)">যোগ করুন</button>`;
 
+const foodCardHtml = (i) => `
+  <div class="food-card">
+    ${mediaHtml(i)}
+    <div class="food-body">
+      <div class="food-top">
+        <b>${esc(i.name)}</b>
+        <span class="price">${money(i.price)}</span>
+      </div>
+      ${i.description ? `<div class="mut">${esc(i.description)}</div>` : ''}
+      <div class="food-foot">
+        <span class="mut">${esc(i.category)}</span>
+        <div class="ctl" id="c${i.id}">${ctlHtml(i)}</div>
+      </div>
+    </div>
+  </div>
+`;
+
 function renderMenu() {
+  const sQuery = ($('#searchMenuInput') ? $('#searchMenuInput').value : '').trim().toLowerCase();
+
+  // If searching, show matching items right at the top first!
+  if (sQuery) {
+    const startsWithMatches = menu.filter((i) =>
+      i.name.toLowerCase().startsWith(sQuery) || i.category.toLowerCase().startsWith(sQuery)
+    );
+    const containsMatches = menu.filter((i) =>
+      !startsWithMatches.includes(i) && (
+        i.name.toLowerCase().includes(sQuery) ||
+        i.category.toLowerCase().includes(sQuery) ||
+        (i.description || '').toLowerCase().includes(sQuery)
+      )
+    );
+    const orderedMatches = [...startsWithMatches, ...containsMatches];
+    if (!orderedMatches.length) {
+      $('#menuList').innerHTML = '<div class="card"><p class="mut">খুঁজে পাওয়া যায়নি।</p></div>';
+      return;
+    }
+    $('#menuList').innerHTML =
+      `<h2 style="margin:8px 0 10px;font-size:1.12rem;border-left:4px solid var(--acc);padding-left:10px">🔍 সার্চ ফলাফল (${bn(orderedMatches.length)})</h2>` +
+      `<div class="menu-grid">${orderedMatches.map(foodCardHtml).join('')}</div>`;
+    attachVideoHoldListeners();
+    return;
+  }
+
   const filtered = activeCat === 'ALL' ? menu : menu.filter((i) => i.category === activeCat);
   if (!filtered.length) {
     $('#menuList').innerHTML = '<div class="card"><p class="mut">এই ক্যাটাগরিতে এখন কোনো খাবার নেই।</p></div>';
@@ -908,24 +1141,10 @@ function renderMenu() {
   $('#menuList').innerHTML = cats.map((c) =>
     `<h2 style="margin:14px 0 10px;font-size:1.12rem;border-left:4px solid var(--acc);padding-left:10px">${esc(c)}</h2>` +
     `<div class="menu-grid">` +
-    filtered.filter((i) => i.category === c).map((i) => `
-      <div class="food-card">
-        ${mediaHtml(i)}
-        <div class="food-body">
-          <div class="food-top">
-            <b>${esc(i.name)}</b>
-            <span class="price">${money(i.price)}</span>
-          </div>
-          ${i.description ? `<div class="mut">${esc(i.description)}</div>` : ''}
-          <div class="food-foot">
-            <span class="mut">${esc(i.category)}</span>
-            <div class="ctl" id="c${i.id}">${ctlHtml(i)}</div>
-          </div>
-        </div>
-      </div>
-    `).join('') +
+    filtered.filter((i) => i.category === c).map(foodCardHtml).join('') +
     `</div>`
   ).join('');
+  attachVideoHoldListeners();
 }
 
 function chg(id, d) {
@@ -964,10 +1183,20 @@ async function submitOrder() {
     alert('টেবিল অর্ডারের জন্য টেবিলের QR কোড স্ক্যান করুন অথবা উপরে "পার্সেল" / "টেবিল বুকিং" সিলেক্ট করুন।');
     return;
   }
+
+  if (orderMode === 'parcel' || orderMode === 'booking') {
+    const prefix = orderMode === 'parcel' ? 'p' : 'b';
+    if (!otpVerified[prefix]) {
+      alert('আগে মোবাইল নম্বর দিয়ে OTP পাঠান এবং "যাচাই" করুন।');
+      return;
+    }
+  }
+
   const items = Object.entries(cart).map(([id, qty]) => ({ id: +id, qty }));
   const fullPhone = orderMode === 'parcel'
     ? formatFullPhone('p', $('#pPhone').value)
     : (orderMode === 'booking' ? formatFullPhone('b', $('#bPhone').value) : '');
+  const otpCode = orderMode === 'parcel' ? $('#pOtpInput').value : (orderMode === 'booking' ? $('#bOtpInput').value : '');
 
   const payload = {
     restaurant: slug,
@@ -975,6 +1204,7 @@ async function submitOrder() {
     table: urlTable ? +urlTable : 0,
     customer_name: orderMode === 'parcel' ? $('#pName').value : (orderMode === 'booking' ? $('#bName').value : ''),
     customer_phone: fullPhone,
+    otp_code: otpCode,
     delivery_address: orderMode === 'parcel' ? $('#pAddr').value : '',
     booking_date: orderMode === 'booking' ? $('#bDate').value : '',
     booking_time: orderMode === 'booking' ? $('#bTime').value : '',
@@ -1038,10 +1268,14 @@ async function loadMyOrders(silent = false) {
     const r = await fetch(`${API}/api/my-orders?r=${encodeURIComponent(slug)}&sk=${encodeURIComponent(sessionKey)}`);
     const list = await r.json();
     list.forEach((o) => {
-      if (!silent && lastOrderStatuses[o.id] && lastOrderStatuses[o.id] !== o.status) {
-        triggerContinuousAlarm(`🚨 অর্ডার #${bn(o.id)} আপডেট: ${statusMap[o.status] || o.status}`);
+      const sig = `${o.status}|${o.delivery_eta || ''}`;
+      if (!silent && lastOrderStatuses[o.id] && lastOrderStatuses[o.id] !== sig) {
+        const msg = o.order_type === 'parcel'
+          ? `🚨 পার্সেল #${bn(o.id)} ডেলিভারি সময়: ${o.delivery_eta || 'নির্ধারণ করা হচ্ছে'}`
+          : `🚨 অর্ডার #${bn(o.id)} আপডেট: ${statusMap[o.status] || o.status}`;
+        triggerContinuousAlarm(msg);
       }
-      lastOrderStatuses[o.id] = o.status;
+      lastOrderStatuses[o.id] = sig;
     });
 
     if (currentPage !== 'myorder') return;
@@ -1050,11 +1284,17 @@ async function loadMyOrders(silent = false) {
       const remSec = Math.max(0, 120 - elapsedSec);
       const canCancel = remSec > 0 && o.status !== 'cancelled' && o.status !== 'done';
 
-      const typeLabel = o.order_type === 'parcel'
+      const isParcel = o.order_type === 'parcel';
+      const typeLabel = isParcel
         ? '🥡 পার্সেল'
         : (o.order_type === 'booking'
           ? `📅 টেবিল বুকিং (${esc(o.booking_date)} ${esc(o.booking_time)})`
           : `🍽️ টেবিল ${bn(o.table_no)}`);
+
+      // For parcel orders, show delivery time set by admin instead of cooking/ready/done stages
+      const rightBadge = isParcel
+        ? `<span class="badge ready">🚚 ডেলিভারি সময়: ${esc(o.delivery_eta || 'অ্যাডমিন সময় নির্ধারণ করবেন')}</span>`
+        : `<span class="badge ${o.status}">${statusMap[o.status] || o.status}</span>`;
 
       const itemsHtml = o.items.length
         ? `<ul style="margin:8px 0;padding-left:18px;display:flex;flex-direction:column;gap:6px">` +
@@ -1070,8 +1310,9 @@ async function loadMyOrders(silent = false) {
       return `<div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap">
           <b>অর্ডার #${bn(o.id)} · ${typeLabel}</b>
-          <span class="badge ${o.status}">${statusMap[o.status] || o.status}</span>
+          ${rightBadge}
         </div>
+        ${isParcel && o.delivery_address ? `<div class="mut">📍 ঠিকানা: ${esc(o.delivery_address)} · এই সময়ের মধ্যে ডেলিভারি ম্যান পার্সেল পৌঁছে দেবেন।</div>` : ''}
         ${itemsHtml}
         <div class="mut">খাবার: ${money(o.subtotal || 0)} · ডেলিভারি চার্জ: ${money(o.delivery_charge || 0)}</div>
         ${o.note ? `<p class="mut">নোট: ${esc(o.note)}</p>` : ''}
@@ -1079,7 +1320,7 @@ async function loadMyOrders(silent = false) {
           <b>মোট: ${money(o.total)}</b>
           ${canCancel
             ? `<button class="cancel-sm" type="button" onclick="cancelOrderItem(${o.id}, -1)">সব ক্যান্সেল করুন (${bn(remSec)}s বাকি)</button>`
-            : (o.status !== 'cancelled' && o.status !== 'done' ? '<span class="mut">২ মিনিট পার হয়ে গেছে</span>' : '')}
+            : ''}
         </div>
       </div>`;
     }).join('') : '<div class="card"><p class="mut">আপনি এখনো কোনো অর্ডার বা বুকিং করেননি।</p></div>';
