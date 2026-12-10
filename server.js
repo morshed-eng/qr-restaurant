@@ -1,4 +1,4 @@
-// QR Restaurant SaaS Ultra v6.0 - Express + SQLite
+// QR Restaurant SaaS Ultra v7.0 - Express + SQLite
 const express = require('express');
 const cors = require('cors');
 const sqlite3 = require('sqlite3').verbose();
@@ -11,7 +11,7 @@ const ORIGIN = process.env.FRONTEND_ORIGIN || '*';
 
 const app = express();
 app.use(cors({ origin: ORIGIN }));
-app.use(express.json({ limit: '4mb' }));
+app.use(express.json({ limit: '250mb' }));
 
 const db = new sqlite3.Database(DB_PATH);
 const run = (s, p = []) => new Promise((ok, no) => db.run(s, p, function (e) { e ? no(e) : ok(this); }));
@@ -38,22 +38,25 @@ const verify = (pw, stored) => {
 const safeUrl = (u) => {
   const s = String(u || '').trim();
   if (!s) return '';
-  if (/^(https?:\/\/|mailto:|data:image\/(png|jpeg|jpg|webp|gif);base64,|data:video\/(mp4|webm);base64,)/i.test(s)) {
+  if (/^(https?:\/\/|mailto:|data:image\/(png|jpeg|jpg|webp|gif);base64,|data:video\/(mp4|webm|quicktime);base64,)/i.test(s)) {
     return s;
   }
   return '';
 };
 
+const otpStore = new Map();
+
 const DEFAULT_HELP = {
   enabled: true,
   title: 'রেস্টুরেন্ট মালিক ও ব্যবহার নির্দেশিকা',
-  text: '১. অ্যাডমিন প্যানেলে লগইন করে মেনু ও ক্যাটাগরি সাজান।\n২. QR সেকশনে শুরুর টেবিল (x) ও শেষ টেবিল (xxx) লিখে QR জেনারেট ও প্রিন্ট করুন।\n৩. লাইভ অর্ডার ড্যাশবোর্ড থেকে অর্ডার রান্না হচ্ছে, রেডি বা সম্পন্ন আপডেট করুন।\n৪. ডেলিভারি চার্জ ও অ্যাড ব্যানার সেটিংস থেকে যেকোনো সময় পরিবর্তন করতে পারবেন।',
+  text: '১. অ্যাডমিন প্যানেলে লগইন করে মেনু ও ক্যাটাগরি সাজান।\n২. QR সেকশনে শুরুর টেবিল (x) ও শেষ টেবিল (xxx) লিখে QR জেনারেট ও প্রিন্ট করুন।\n৩. পার্সেল অর্ডারে ডেলিভারি টাইম সেট করুন এবং খাবার অর্ডার ও টেবিল বুকিং আলাদা ট্যাবে দেখুন।',
   media_url: '',
   media_type: 'image'
 };
 
 const DEFAULT_SETTINGS = {
   theme: 'dark',
+  language: 'bn',
   currency: '৳',
   delivery_charge: 0,
   accept_orders: true,
@@ -93,6 +96,7 @@ function parseSettings(raw) {
     ...DEFAULT_SETTINGS,
     ...obj,
     theme: obj.theme === 'light' ? 'light' : 'dark',
+    language: String(obj.language || 'bn').slice(0, 16),
     delivery_charge: Number.isFinite(charge) && charge >= 0 ? charge : 0,
     qr_size: qrSize,
     menu_img_size: allowedRatio.includes(obj.menu_img_size) ? obj.menu_img_size : '1 / 1',
@@ -156,6 +160,7 @@ async function init() {
     customer_name TEXT DEFAULT '',
     customer_phone TEXT DEFAULT '',
     delivery_address TEXT DEFAULT '',
+    delivery_eta TEXT DEFAULT '',
     booking_date TEXT DEFAULT '',
     booking_time TEXT DEFAULT '',
     guests INTEGER DEFAULT 1,
@@ -201,6 +206,7 @@ async function init() {
   await ensureColumn('menu_items', 'description', "TEXT DEFAULT ''");
   await ensureColumn('orders', 'subtotal', 'REAL DEFAULT 0');
   await ensureColumn('orders', 'delivery_charge', 'REAL DEFAULT 0');
+  await ensureColumn('orders', 'delivery_eta', "TEXT DEFAULT ''");
 
   if (!(await get('SELECT id FROM restaurants LIMIT 1'))) {
     const r = await createRestaurant(
@@ -269,6 +275,36 @@ const auth = async (req, res, next) => {
     res.status(500).json({ error: 'সার্ভারে সমস্যা হয়েছে' });
   }
 };
+
+// OTP Send & Verify for phone validation
+app.post('/api/otp/send', wrap(async (req, res) => {
+  const phone = String(req.body.phone || '').trim();
+  const digits = phone.replace(/\D/g, '');
+  if (digits.length < 7) {
+    return res.status(400).json({ error: 'সঠিক মোবাইল নম্বর লিখুন' });
+  }
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const key = `${String(req.body.session_key || 'anon')}:${digits}`;
+  otpStore.set(key, { code, expiresAt: Date.now() + 5 * 60 * 1000 });
+  res.json({ ok: true, demo_otp: code, message: `OTP পাঠানো হয়েছে (${code})` });
+}));
+
+app.post('/api/otp/verify', wrap(async (req, res) => {
+  const phone = String(req.body.phone || '').trim();
+  const digits = phone.replace(/\D/g, '');
+  const otp = String(req.body.otp || '').trim();
+  const key = `${String(req.body.session_key || 'anon')}:${digits}`;
+  const entry = otpStore.get(key);
+  if (!entry || Date.now() > entry.expiresAt) {
+    return res.status(400).json({ error: 'OTP মেয়াদ শেষ হয়েছে, আবার OTP পাঠান' });
+  }
+  if (!otp || otp !== entry.code) {
+    return res.status(400).json({ error: 'ভুল OTP কোড দিয়েছেন' });
+  }
+  entry.verified = true;
+  otpStore.set(key, entry);
+  res.json({ ok: true, verified: true });
+}));
 
 app.post('/api/signup', wrap(async (req, res) => {
   const { slug, name, email, password, address, phone, code } = req.body;
@@ -426,7 +462,7 @@ app.get('/api/menu', wrap(async (req, res) => {
 app.post('/api/order', wrap(async (req, res) => {
   const {
     restaurant, order_type = 'dine-in', table, customer_name = '', customer_phone = '',
-    delivery_address = '', booking_date = '', booking_time = '', guests = 1,
+    otp_code = '', delivery_address = '', booking_date = '', booking_time = '', guests = 1,
     items = [], note = '', session_key
   } = req.body;
 
@@ -440,13 +476,20 @@ app.post('/api/order', wrap(async (req, res) => {
   if (order_type === 'dine-in') {
     t = parseInt(table, 10);
     if (!(t >= 1 && t <= 9999)) return res.status(400).json({ error: 'সঠিক টেবিল নম্বর দিন' });
-  } else if (order_type === 'parcel') {
-    if (!String(customer_name).trim() || !String(customer_phone).trim()) {
-      return res.status(400).json({ error: 'পার্সেলের জন্য নাম ও মোবাইল নম্বর দিন' });
+  } else if (order_type === 'parcel' || order_type === 'booking') {
+    const cleanPhone = String(customer_phone).trim();
+    const digits = cleanPhone.replace(/\D/g, '');
+    if (!String(customer_name).trim() || digits.length < 7) {
+      return res.status(400).json({ error: 'সঠিক নাম ও মোবাইল নম্বর দিন' });
     }
-  } else if (order_type === 'booking') {
-    if (!String(customer_name).trim() || !String(customer_phone).trim() || !String(booking_date).trim() || !String(booking_time).trim()) {
-      return res.status(400).json({ error: 'টেবিল বুকিংয়ের জন্য নাম, ফোন, তারিখ ও সময় দিন' });
+    const otpKey = `${String(session_key)}:${digits}`;
+    const otpEntry = otpStore.get(otpKey);
+    const validOtp = (otpEntry && otpEntry.verified) || (otpEntry && otp_code && String(otp_code).trim() === otpEntry.code);
+    if (!validOtp) {
+      return res.status(400).json({ error: 'মোবাইল নম্বরের OTP যাচাই করুন' });
+    }
+    if (order_type === 'booking' && (!String(booking_date).trim() || !String(booking_time).trim())) {
+      return res.status(400).json({ error: 'টেবিল বুকিংয়ের তারিখ ও সময় দিন' });
     }
   } else {
     return res.status(400).json({ error: 'ভুল অর্ডার টাইপ' });
@@ -471,13 +514,14 @@ app.post('/api/order', wrap(async (req, res) => {
   const total = Math.round((subtotal + deliveryCharge) * 100) / 100;
 
   const o = await run(
-    `INSERT INTO orders(restaurant_id,order_type,table_no,customer_name,customer_phone,delivery_address,booking_date,booking_time,guests,session_key,items,subtotal,delivery_charge,total,note)
-     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    `INSERT INTO orders(restaurant_id,order_type,table_no,customer_name,customer_phone,delivery_address,delivery_eta,booking_date,booking_time,guests,session_key,items,subtotal,delivery_charge,total,note)
+     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     [
       r.id, order_type, t,
       String(customer_name).trim().slice(0, 60),
       String(customer_phone).trim().slice(0, 35),
       String(delivery_address).trim().slice(0, 200),
+      '',
       String(booking_date).trim().slice(0, 30),
       String(booking_time).trim().slice(0, 30),
       Math.max(1, parseInt(guests, 10) || 1),
@@ -498,7 +542,7 @@ app.get('/api/my-orders', wrap(async (req, res) => {
   const sk = String(req.query.sk || '');
   if (!r || sk.length < 8) return res.json([]);
   const rows = await all(
-    `SELECT id, order_type, table_no, customer_name, booking_date, booking_time, guests, items, subtotal, delivery_charge, total, note, status, updated_at, created_at,
+    `SELECT id, order_type, table_no, customer_name, delivery_address, delivery_eta, booking_date, booking_time, guests, items, subtotal, delivery_charge, total, note, status, updated_at, created_at,
             strftime('%s', created_at) AS created_unix, strftime('%s', 'now') AS now_unix
      FROM orders WHERE restaurant_id=? AND session_key=? ORDER BY id DESC LIMIT 30`,
     [r.id, sk]
@@ -611,12 +655,22 @@ app.get('/api/orders', auth, wrap(async (req, res) => {
 }));
 
 app.patch('/api/order/:id', auth, wrap(async (req, res) => {
-  const status = req.body.status || 'done';
+  const cur = await get('SELECT * FROM orders WHERE id=? AND restaurant_id=?', [req.params.id, req.rid]);
+  if (!cur) return res.status(404).json({ error: 'অর্ডার পাওয়া যায়নি' });
+
+  const status = req.body.status !== undefined ? req.body.status : cur.status;
   if (!['pending', 'preparing', 'ready', 'done', 'cancelled'].includes(status)) {
     return res.status(400).json({ error: 'ভুল স্ট্যাটাস' });
   }
-  const r = await run('UPDATE orders SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND restaurant_id=?', [status, req.params.id, req.rid]);
-  r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'অর্ডার পাওয়া যায়নি' });
+  const deliveryEta = req.body.delivery_eta !== undefined
+    ? String(req.body.delivery_eta).trim().slice(0, 80)
+    : (cur.delivery_eta || '');
+
+  await run(
+    'UPDATE orders SET status=?, delivery_eta=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND restaurant_id=?',
+    [status, deliveryEta, req.params.id, req.rid]
+  );
+  res.json({ ok: true, delivery_eta: deliveryEta });
 }));
 
 app.get('/api/admin/messages', auth, wrap(async (req, res) => {
@@ -685,7 +739,7 @@ app.delete('/api/admin/menu/:id', auth, wrap(async (req, res) => {
   r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'আইটেম পাওয়া যায়নি' });
 }));
 
-app.get('/', (_, res) => res.send('QR Restaurant SaaS Ultra v6.0 API is running'));
+app.get('/', (_, res) => res.send('QR Restaurant SaaS Ultra v7.0 API is running'));
 
 init()
   .then(() => app.listen(PORT, () => console.log('API running on port ' + PORT)))
