@@ -9,19 +9,19 @@
 :root{
   --bg:#0b0f0d;--card:#141b17;--card2:#1a241e;--ink:#f1f5f2;--mut:#9aa8a0;
   --pri:#10b981;--pri-ink:#052e16;--acc:#f59e0b;--acc-ink:#1c1200;
-  --line:#243129;--bad:#ef4444;--glass:rgba(20,27,23,.9)
+  --line:#243129;--bad:#ef4444;--glass:rgba(20,27,23,.92);--img-ratio:1 / 1
 }
 body.light{
   --bg:#f5f7f6;--card:#ffffff;--card2:#eef2f0;--ink:#0f172a;--mut:#526071;
   --pri:#0f766e;--pri-ink:#ffffff;--acc:#d97706;--acc-ink:#ffffff;
-  --line:#dce3df;--bad:#dc2626;--glass:rgba(255,255,255,.92)
+  --line:#dce3df;--bad:#dc2626;--glass:rgba(255,255,255,.94)
 }
 *{box-sizing:border-box}
 html,body{width:100%;max-width:100%;overflow-x:hidden;margin:0}
 body{
   font-family:"Hind Siliguri",system-ui,-apple-system,sans-serif;
   background:var(--bg);color:var(--ink);
-  padding-bottom:145px;min-height:100vh;transition:background .2s,color .2s
+  padding-bottom:150px;min-height:100vh;transition:background .2s,color .2s
 }
 header{
   position:sticky;top:0;z-index:20;
@@ -48,14 +48,20 @@ header h1{margin:0;font-size:1.15rem;white-space:nowrap;overflow:hidden;text-ove
 }
 .alarm-banner{
   position:sticky;top:58px;z-index:22;
-  background:linear-gradient(90deg,#dc2626,#ea580c);color:#fff;
-  padding:10px 16px;display:none;align-items:center;justify-content:space-between;
-  gap:10px;box-shadow:0 8px 24px rgba(220,38,38,.35)
+  background:linear-gradient(90deg,#b91c1c,#ea580c,#b91c1c);
+  background-size:200% 200%;animation:alarmPulse 1s infinite;
+  color:#fff;padding:12px 16px;display:none;align-items:center;
+  justify-content:space-between;gap:10px;box-shadow:0 10px 28px rgba(220,38,38,.45)
 }
 .alarm-banner.on{display:flex}
+@keyframes alarmPulse{
+  0%{filter:brightness(1)}
+  50%{filter:brightness(1.18)}
+  100%{filter:brightness(1)}
+}
 .alarm-off-btn{
   background:#fff;color:#991b1b;border:0;border-radius:999px;
-  padding:7px 14px;font-weight:700;font-size:.86rem;white-space:nowrap
+  padding:8px 16px;font-weight:700;font-size:.88rem;white-space:nowrap
 }
 main{width:100%;max-width:1180px;margin:0 auto;padding:16px}
 .card{
@@ -68,10 +74,16 @@ main{width:100%;max-width:1180px;margin:0 auto;padding:16px}
   display:grid;grid-template-columns:1fr;gap:12px;
   box-shadow:0 12px 30px rgba(0,0,0,.18)
 }
+.hero.banner-compact{padding:14px 18px;border-radius:16px}
+.hero.banner-large{padding:32px 26px;border-radius:24px}
 @media(min-width:768px){
   .hero{grid-template-columns:1.4fr 1fr;align-items:center;padding:28px}
+  .hero.banner-compact{padding:18px 24px}
+  .hero.banner-large{padding:38px 32px}
 }
 .hero h2{margin:0 0 6px;font-size:1.55rem;line-height:1.25}
+.hero.banner-compact h2{font-size:1.28rem}
+.hero.banner-large h2{font-size:1.85rem}
 .hero p{margin:4px 0;opacity:.95;font-size:.96rem}
 .hero-meta{background:rgba(0,0,0,.22);border-radius:14px;padding:14px}
 .ad-banner{
@@ -79,10 +91,13 @@ main{width:100%;max-width:1180px;margin:0 auto;padding:16px}
   border:1px solid var(--acc);border-radius:16px;padding:14px 16px;
   margin-bottom:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap
 }
+.ad-banner.banner-compact{padding:10px 14px}
+.ad-banner.banner-large{padding:22px 20px}
 .ad-media{
   width:84px;height:84px;border-radius:12px;object-fit:cover;flex-shrink:0;
   border:1px solid var(--line);background:var(--card2)
 }
+.ad-banner.banner-large .ad-media{width:112px;height:112px}
 .ad-tag{
   display:inline-block;background:var(--acc);color:var(--acc-ink);
   font-size:.75rem;font-weight:700;padding:2px 9px;border-radius:999px;margin-bottom:4px
@@ -118,7 +133,7 @@ main{width:100%;max-width:1180px;margin:0 auto;padding:16px}
   overflow:hidden;display:flex;flex-direction:column;justify-content:space-between
 }
 .media-box{
-  width:100%;aspect-ratio:1 / 1;background:var(--card2);
+  width:100%;aspect-ratio:var(--img-ratio);background:var(--card2);
   position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center
 }
 .media-box img,.media-box video{width:100%;height:100%;object-fit:cover;display:block}
@@ -139,6 +154,10 @@ button{cursor:pointer}
   background:var(--pri);color:var(--pri-ink);border:0;
   border-radius:10px;padding:8px 14px;font-weight:700
 }
+.cancel-sm{
+  background:rgba(239,68,68,.15);color:var(--bad);border:1px solid rgba(239,68,68,.35);
+  border-radius:8px;padding:3px 9px;font-size:.78rem;font-weight:700
+}
 .q{
   width:32px;height:32px;border-radius:50%;
   border:1.5px solid var(--pri);background:transparent;
@@ -149,6 +168,24 @@ input,textarea,select{
   width:100%;padding:10px 12px;border:1px solid var(--line);
   border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:8px
 }
+.phone-wrap{position:relative;margin-bottom:8px}
+.phone-row{display:flex;gap:8px;align-items:stretch}
+.dial-btn{
+  background:var(--card2);color:var(--ink);border:1px solid var(--line);
+  border-radius:10px;padding:0 12px;font-weight:700;white-space:nowrap;
+  min-width:105px;display:inline-flex;align-items:center;justify-content:center;gap:6px
+}
+.country-dropdown{
+  position:absolute;top:46px;left:0;right:0;z-index:28;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:10px;box-shadow:0 14px 32px rgba(0,0,0,.35)
+}
+.country-list{max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.country-opt{
+  padding:8px 10px;border-radius:8px;border:0;background:transparent;
+  color:var(--ink);text-align:left;font-size:.9rem;display:flex;justify-content:space-between
+}
+.country-opt:hover{background:var(--card2)}
 .mode-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
 .mode-pills button{
   padding:10px 8px;border-radius:12px;border:1px solid var(--line);
@@ -235,7 +272,7 @@ input,textarea,select{
 </header>
 
 <div class="alarm-banner" id="alarmBanner">
-  <span id="alarmText" style="font-weight:700">🔔 নতুন আপডেট এসেছে!</span>
+  <span id="alarmText" style="font-weight:700">🚨 নতুন আপডেট এসেছে!</span>
   <button class="alarm-off-btn" type="button" onclick="stopAlarm()">🔕 Alarm Off</button>
 </div>
 
@@ -246,7 +283,7 @@ input,textarea,select{
   <section id="pg-home">
     <div id="adBanner" class="ad-banner hide"></div>
 
-    <div class="hero">
+    <div class="hero" id="heroBox">
       <div>
         <h2 id="heroName">রেস্টুরেন্ট</h2>
         <p id="heroTag">প্রিমিয়াম স্বাদ ও দ্রুত সার্ভিস</p>
@@ -298,7 +335,16 @@ input,textarea,select{
     <div id="box-parcel" class="card hide">
       <h3>🥡 পার্সেল তথ্য</h3>
       <input id="pName" placeholder="আপনার নাম *">
-      <input id="pPhone" placeholder="মোবাইল নম্বর *">
+      <div class="phone-wrap" id="pPhoneWrap">
+        <div class="phone-row">
+          <button class="dial-btn" id="pDialBtn" type="button" onclick="toggleCountryBox('p')">🇧🇩 +880 ▾</button>
+          <input id="pPhone" placeholder="মোবাইল নম্বর *" style="margin:0;flex:1">
+        </div>
+        <div class="country-dropdown hide" id="pCountryBox">
+          <input id="pCountrySearch" placeholder="দেশ বা কোড খুঁজুন (যেমন: Bangladesh, +880, India, +91)..." oninput="filterCountries('p')" style="margin-bottom:6px">
+          <div class="country-list" id="pCountryList"></div>
+        </div>
+      </div>
       <textarea id="pAddr" rows="2" placeholder="ডেলিভারি ঠিকানা (হোম ডেলিভারি চাইলে লিখুন)"></textarea>
       <div class="mut" id="parcelChargeInfo"></div>
     </div>
@@ -306,7 +352,16 @@ input,textarea,select{
     <div id="box-booking" class="card hide">
       <h3>📅 টেবিল বুকিং তথ্য</h3>
       <input id="bName" placeholder="আপনার নাম *">
-      <input id="bPhone" placeholder="মোবাইল নম্বর *">
+      <div class="phone-wrap" id="bPhoneWrap">
+        <div class="phone-row">
+          <button class="dial-btn" id="bDialBtn" type="button" onclick="toggleCountryBox('b')">🇧🇩 +880 ▾</button>
+          <input id="bPhone" placeholder="মোবাইল নম্বর *" style="margin:0;flex:1">
+        </div>
+        <div class="country-dropdown hide" id="bCountryBox">
+          <input id="bCountrySearch" placeholder="দেশ বা কোড খুঁজুন..." oninput="filterCountries('b')" style="margin-bottom:6px">
+          <div class="country-list" id="bCountryList"></div>
+        </div>
+      </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
         <input id="bDate" type="date">
         <input id="bTime" type="time">
@@ -326,7 +381,7 @@ input,textarea,select{
   <section id="pg-myorder" class="hide">
     <div class="card">
       <h3>🧾 আমার অর্ডার ও বুকিং তালিকা</h3>
-      <p class="mut">🔒 প্রাইভেসি সুরক্ষিত: এখানে শুধুমাত্র আপনার নিজের সেশনের অর্ডারগুলোই দেখা যায়। অন্য কোনো টেবিল বা কাস্টমারের তথ্য এখানে দেখানো হয় না।</p>
+      <p class="mut">🔒 প্রাইভেসি সুরক্ষিত: এখানে শুধুমাত্র আপনার নিজের সেশনের অর্ডারগুলোই দেখা যায়। অর্ডার করার <b>২ মিনিটের মধ্যে</b> প্রতিটি খাবার বা পুরো অর্ডার ক্যান্সেল করতে পারবেন।</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="add" style="padding:7px 14px;font-size:.86rem" type="button" onclick="enableAudio()">🔊 নোটিফিকেশন সাউন্ড চালু করুন</button>
         <button class="add" style="background:var(--bad);color:#fff;padding:7px 14px;font-size:.86rem" type="button" onclick="stopAlarm()">🔕 Alarm Off</button>
@@ -380,9 +435,7 @@ input,textarea,select{
       <button class="star-choice" type="button" onclick="pickStar(5)">⭐</button>
     </div>
     <div id="starSelectedText" style="font-weight:700;color:var(--acc);margin-bottom:12px">৫ স্টার নির্বাচিত</div>
-    <div style="display:flex;gap:8px;justify-content:center">
-      <button class="add" type="button" onclick="closeStarPopup()">ঠিক আছে</button>
-    </div>
+    <button class="add" type="button" onclick="closeStarPopup()">ঠিক আছে</button>
   </div>
 </div>
 
@@ -401,6 +454,88 @@ const q = new URLSearchParams(location.search);
 const slug = q.get('r') || 'demo';
 const urlTable = q.get('table');
 
+const COUNTRIES = [
+  { name: 'Bangladesh', code: '+880', flag: '🇧🇩' },
+  { name: 'India', code: '+91', flag: '🇮🇳' },
+  { name: 'United States', code: '+1', flag: '🇺🇸' },
+  { name: 'United Kingdom', code: '+44', flag: '🇬🇧' },
+  { name: 'Saudi Arabia', code: '+966', flag: '🇸🇦' },
+  { name: 'United Arab Emirates', code: '+971', flag: '🇦🇪' },
+  { name: 'Qatar', code: '+974', flag: '🇶🇦' },
+  { name: 'Kuwait', code: '+965', flag: '🇰🇼' },
+  { name: 'Oman', code: '+968', flag: '🇴🇲' },
+  { name: 'Bahrain', code: '+973', flag: '🇧🇭' },
+  { name: 'Malaysia', code: '+60', flag: '🇲🇾' },
+  { name: 'Singapore', code: '+65', flag: '🇸🇬' },
+  { name: 'Canada', code: '+1', flag: '🇨🇦' },
+  { name: 'Australia', code: '+61', flag: '🇦🇺' },
+  { name: 'Germany', code: '+49', flag: '🇩🇪' },
+  { name: 'France', code: '+33', flag: '🇫🇷' },
+  { name: 'Italy', code: '+39', flag: '🇮🇹' },
+  { name: 'Spain', code: '+34', flag: '🇪🇸' },
+  { name: 'Japan', code: '+81', flag: '🇯🇵' },
+  { name: 'South Korea', code: '+82', flag: '🇰🇷' },
+  { name: 'China', code: '+86', flag: '🇨🇳' },
+  { name: 'Pakistan', code: '+92', flag: '🇵🇰' },
+  { name: 'Nepal', code: '+977', flag: '🇳🇵' },
+  { name: 'Sri Lanka', code: '+94', flag: '🇱🇰' },
+  { name: 'Turkey', code: '+90', flag: '🇹🇷' },
+  { name: 'Thailand', code: '+66', flag: '🇹🇭' },
+  { name: 'Indonesia', code: '+62', flag: '🇮🇩' },
+  { name: 'Brazil', code: '+55', flag: '🇧🇷' },
+  { name: 'South Africa', code: '+27', flag: '🇿🇦' },
+  { name: 'Egypt', code: '+20', flag: '🇪🇬' }
+];
+
+let selectedDial = { p: '+880', b: '+880' };
+
+function renderCountryList(prefix, query = '') {
+  const ql = query.trim().toLowerCase();
+  const matches = COUNTRIES.filter((c) =>
+    c.name.toLowerCase().includes(ql) || c.code.toLowerCase().includes(ql)
+  );
+  const listEl = $('#' + prefix + 'CountryList');
+  listEl.innerHTML = matches.map((c) => `
+    <button class="country-opt" type="button" onclick="selectCountry('${prefix}','${c.flag}','${c.code}')">
+      <span>${c.flag} ${esc(c.name)}</span>
+      <b>${esc(c.code)}</b>
+    </button>
+  `).join('') || '<div class="mut" style="padding:8px">কোনো দেশ পাওয়া যায়নি</div>';
+}
+
+function toggleCountryBox(prefix) {
+  const box = $('#' + prefix + 'CountryBox');
+  const isOpen = !box.classList.contains('hide');
+  $('#pCountryBox').classList.add('hide');
+  $('#bCountryBox').classList.add('hide');
+  if (!isOpen) {
+    box.classList.remove('hide');
+    $('#' + prefix + 'CountrySearch').value = '';
+    renderCountryList(prefix, '');
+    $('#' + prefix + 'CountrySearch').focus();
+  }
+}
+
+function filterCountries(prefix) {
+  renderCountryList(prefix, $('#' + prefix + 'CountrySearch').value);
+}
+
+function selectCountry(prefix, flag, code) {
+  selectedDial[prefix] = code;
+  $('#' + prefix + 'DialBtn').textContent = `${flag} ${code} ▾`;
+  $('#' + prefix + 'CountryBox').classList.add('hide');
+}
+
+function formatFullPhone(prefix, rawNum) {
+  const clean = String(rawNum || '').trim();
+  if (!clean) return '';
+  if (clean.startsWith('+')) return clean;
+  return `${selectedDial[prefix]} ${clean.replace(/^0+/, '')}`;
+}
+
+renderCountryList('p', '');
+renderCountryList('b', '');
+
 let sessionKey = localStorage.getItem('cust_sk_' + slug);
 if (!sessionKey) {
   sessionKey = 'sk_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -408,7 +543,7 @@ if (!sessionKey) {
 }
 
 let menu = [], categories = [], cart = {}, activeCat = 'ALL';
-let restSettings = { currency: '৳', delivery_charge: 0 };
+let restSettings = { currency: '৳', delivery_charge: 0, menu_img_size: '1 / 1', banner_size: 'medium' };
 let orderMode = urlTable ? 'dine-in' : 'parcel';
 let pageHistory = ['home'], currentPage = 'home';
 let lastOrderStatuses = {}, lastAdminMsgId = 0;
@@ -455,31 +590,31 @@ function closeStarPopup() {
   $('#starOv').classList.remove('on');
 }
 
-function beepOnce() {
+function alarmToneOnce() {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
-    for (let r = 0; r < 2; r++) {
-      const start = audioCtx.currentTime + r * 0.28;
+    const notes = [880, 1174.66, 1567.98];
+    notes.forEach((freq, idx) => {
+      const start = audioCtx.currentTime + idx * 0.16;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(920, start);
-      osc.frequency.setValueAtTime(1240, start + 0.12);
-      gain.gain.setValueAtTime(0.95, start);
-      gain.gain.exponentialRampToValueAtTime(0.01, start + 0.24);
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.85, start);
+      gain.gain.exponentialRampToValueAtTime(0.01, start + 0.15);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start(start);
-      osc.stop(start + 0.25);
-    }
+      osc.stop(start + 0.16);
+    });
   } catch (e) {}
 }
 
 function enableAudio() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === 'suspended') audioCtx.resume();
-  beepOnce();
+  alarmToneOnce();
   showToast('🔊 নোটিফিকেশন সাউন্ড চালু হয়েছে!');
 }
 
@@ -487,11 +622,11 @@ function triggerContinuousAlarm(message) {
   alarmRinging = true;
   $('#alarmText').textContent = message;
   $('#alarmBanner').classList.add('on');
-  beepOnce();
+  alarmToneOnce();
   if (alarmTimer) clearInterval(alarmTimer);
   alarmTimer = setInterval(() => {
-    if (alarmRinging) beepOnce();
-  }, 1500);
+    if (alarmRinging) alarmToneOnce();
+  }, 1300);
 }
 
 function stopAlarm() {
@@ -550,6 +685,24 @@ function setMode(m) {
   updateBar();
 }
 
+function applySizeSettings(cfg) {
+  const ratio = cfg.menu_img_size || '1 / 1';
+  document.documentElement.style.setProperty('--img-ratio', ratio);
+
+  const bSize = cfg.banner_size || 'medium';
+  const hero = $('#heroBox');
+  const ad = $('#adBanner');
+  hero.classList.remove('banner-compact', 'banner-large');
+  ad.classList.remove('banner-compact', 'banner-large');
+  if (bSize === 'compact') {
+    hero.classList.add('banner-compact');
+    ad.classList.add('banner-compact');
+  } else if (bSize === 'large') {
+    hero.classList.add('banner-large');
+    ad.classList.add('banner-large');
+  }
+}
+
 function renderAdBanner(cfg) {
   const el = $('#adBanner');
   if (!cfg || cfg.ad_active === false || !cfg.ad_title) {
@@ -585,10 +738,11 @@ async function loadInitial() {
     const r = await fetch(`${API}/api/menu?r=${encodeURIComponent(slug)}`);
     const d = await r.json();
     if (!r.ok) throw new Error(d.error);
-    restSettings = d.restaurant.settings || restSettings;
+    restSettings = { ...restSettings, ...(d.restaurant.settings || {}) };
     if (!localStorage.getItem('theme_' + slug) && restSettings.theme) {
       applyTheme(restSettings.theme);
     }
+    applySizeSettings(restSettings);
     $('#rname').textContent = d.restaurant.name;
     $('#heroName').textContent = d.restaurant.name;
     $('#heroTag').textContent = d.restaurant.tagline || '';
@@ -636,7 +790,7 @@ function mediaHtml(item) {
   if (item.media_url) {
     return `<div class="media-box"><img src="${esc(item.media_url)}" alt="${esc(item.name)}" loading="lazy"></div>`;
   }
-  return `<div class="media-box"><div class="media-placeholder">🍽️<small>800×800 ফুড কার্ড</small></div></div>`;
+  return `<div class="media-box"><div class="media-placeholder">🍽️<small>ফুড কার্ড</small></div></div>`;
 }
 
 const ctlHtml = (i) => cart[i.id]
@@ -702,18 +856,24 @@ function updateBar() {
 }
 
 async function submitOrder() {
-  enableAudio();
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+
   if (orderMode === 'dine-in' && !urlTable) {
     alert('টেবিল অর্ডারের জন্য টেবিলের QR কোড স্ক্যান করুন অথবা উপরে "পার্সেল" / "টেবিল বুকিং" সিলেক্ট করুন।');
     return;
   }
   const items = Object.entries(cart).map(([id, qty]) => ({ id: +id, qty }));
+  const fullPhone = orderMode === 'parcel'
+    ? formatFullPhone('p', $('#pPhone').value)
+    : (orderMode === 'booking' ? formatFullPhone('b', $('#bPhone').value) : '');
+
   const payload = {
     restaurant: slug,
     order_type: orderMode,
     table: urlTable ? +urlTable : 0,
     customer_name: orderMode === 'parcel' ? $('#pName').value : (orderMode === 'booking' ? $('#bName').value : ''),
-    customer_phone: orderMode === 'parcel' ? $('#pPhone').value : (orderMode === 'booking' ? $('#bPhone').value : ''),
+    customer_phone: fullPhone,
     delivery_address: orderMode === 'parcel' ? $('#pAddr').value : '',
     booking_date: orderMode === 'booking' ? $('#bDate').value : '',
     booking_time: orderMode === 'booking' ? $('#bTime').value : '',
@@ -756,33 +916,70 @@ const statusMap = {
   cancelled: '❌ বাতিল (Cancelled)'
 };
 
+async function cancelOrderItem(orderId, itemIndex) {
+  try {
+    const r = await fetch(`${API}/api/my-orders/${orderId}/cancel-item`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ restaurant: slug, session_key: sessionKey, item_index: itemIndex })
+    });
+    const d = await r.json();
+    if (!r.ok) return alert(d.error || 'ক্যান্সেল করা যায়নি');
+    showToast(d.cancelled_all ? '🗑️ পুরো অর্ডার ক্যান্সেল করা হয়েছে!' : '🗑️ আইটেমটি ক্যান্সেল করা হয়েছে ও বিল আপডেট হয়েছে!');
+    loadMyOrders(true);
+  } catch (e) {
+    alert('সার্ভারে সংযোগ করা যাচ্ছে না');
+  }
+}
+
 async function loadMyOrders(silent = false) {
   try {
     const r = await fetch(`${API}/api/my-orders?r=${encodeURIComponent(slug)}&sk=${encodeURIComponent(sessionKey)}`);
     const list = await r.json();
     list.forEach((o) => {
       if (!silent && lastOrderStatuses[o.id] && lastOrderStatuses[o.id] !== o.status) {
-        triggerContinuousAlarm(`🔔 অর্ডার #${bn(o.id)} আপডেট: ${statusMap[o.status] || o.status}`);
+        triggerContinuousAlarm(`🚨 অর্ডার #${bn(o.id)} আপডেট: ${statusMap[o.status] || o.status}`);
       }
       lastOrderStatuses[o.id] = o.status;
     });
 
     if (currentPage !== 'myorder') return;
     $('#myOrderList').innerHTML = list.length ? list.map((o) => {
+      const elapsedSec = Math.max(0, (Number(o.now_unix) || Math.floor(Date.now() / 1000)) - (Number(o.created_unix) || 0));
+      const remSec = Math.max(0, 120 - elapsedSec);
+      const canCancel = remSec > 0 && o.status !== 'cancelled' && o.status !== 'done';
+
       const typeLabel = o.order_type === 'parcel'
         ? '🥡 পার্সেল'
         : (o.order_type === 'booking'
           ? `📅 টেবিল বুকিং (${esc(o.booking_date)} ${esc(o.booking_time)})`
           : `🍽️ টেবিল ${bn(o.table_no)}`);
+
+      const itemsHtml = o.items.length
+        ? `<ul style="margin:8px 0;padding-left:18px;display:flex;flex-direction:column;gap:6px">` +
+          o.items.map((i, idx) => `
+            <li style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <span>${esc(i.name)} × ${bn(i.qty)} (${money(i.price * i.qty)})</span>
+              ${canCancel ? `<button class="cancel-sm" type="button" onclick="cancelOrderItem(${o.id}, ${idx})">✕ Cancel</button>` : ''}
+            </li>
+          `).join('') +
+          `</ul>`
+        : '<p class="mut">কোনো খাবার আইটেম নেই</p>';
+
       return `<div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap">
           <b>অর্ডার #${bn(o.id)} · ${typeLabel}</b>
           <span class="badge ${o.status}">${statusMap[o.status] || o.status}</span>
         </div>
-        ${o.items.length ? `<ul style="margin:6px 0;padding-left:18px">${o.items.map((i) => `<li>${esc(i.name)} × ${bn(i.qty)} (${money(i.price * i.qty)})</li>`).join('')}</ul>` : '<p class="mut">শুধু টেবিল বুকিং</p>'}
+        ${itemsHtml}
         <div class="mut">খাবার: ${money(o.subtotal || 0)} · ডেলিভারি চার্জ: ${money(o.delivery_charge || 0)}</div>
         ${o.note ? `<p class="mut">নোট: ${esc(o.note)}</p>` : ''}
-        <b style="display:block;margin-top:4px">মোট: ${money(o.total)}</b>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px">
+          <b>মোট: ${money(o.total)}</b>
+          ${canCancel
+            ? `<button class="cancel-sm" type="button" onclick="cancelOrderItem(${o.id}, -1)">সব ক্যান্সেল করুন (${bn(remSec)}s বাকি)</button>`
+            : (o.status !== 'cancelled' && o.status !== 'done' ? '<span class="mut">২ মিনিট পার হয়ে গেছে</span>' : '')}
+        </div>
       </div>`;
     }).join('') : '<div class="card"><p class="mut">আপনি এখনো কোনো অর্ডার বা বুকিং করেননি।</p></div>';
   } catch (e) {}
@@ -796,7 +993,7 @@ async function loadMessages(silent = false) {
     if (adminMsgs.length) {
       const latest = adminMsgs[adminMsgs.length - 1];
       if (!silent && lastAdminMsgId && latest.id > lastAdminMsgId) {
-        triggerContinuousAlarm('💬 রেস্টুরেন্ট থেকে নতুন মেসেজ: ' + latest.text);
+        triggerContinuousAlarm('🚨 রেস্টুরেন্ট থেকে নতুন মেসেজ: ' + latest.text);
       }
       lastAdminMsgId = latest.id;
     }
@@ -810,7 +1007,8 @@ async function loadMessages(silent = false) {
 }
 
 async function sendMsg() {
-  enableAudio();
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
   const txt = $('#msgInput').value.trim();
   if (!txt) return;
   const label = urlTable ? `টেবিল ${urlTable}` : ($('#pName').value || $('#bName').value || 'কাস্টমার');
