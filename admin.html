@@ -3,80 +3,141 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>রেস্টুরেন্ট অ্যাডমিন প্যানেল</title>
+<title>রেস্টুরেন্ট অ্যাডমিন প্রো প্যানেল</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f6f2;--card:#fff;--ink:#1b2a22;--mut:#66756b;--pri:#14532d;--acc:#e8a317;--line:#e1e6df;--bad:#b42318}
-@media(prefers-color-scheme:dark){:root{--bg:#101612;--card:#18211b;--ink:#eaf1ea;--mut:#93a398;--pri:#4ade80;--acc:#f2b84b;--line:#27332b;--bad:#f97066}}
+:root{
+  --bg:#0b0f0d;--card:#141b17;--card2:#1a241e;--ink:#f1f5f2;--mut:#9aa8a0;
+  --pri:#10b981;--pri-ink:#052e16;--acc:#f59e0b;--acc-ink:#1c1200;
+  --line:#243129;--bad:#ef4444;--glass:rgba(20,27,23,.9)
+}
+body.light{
+  --bg:#f5f7f6;--card:#ffffff;--card2:#eef2f0;--ink:#0f172a;--mut:#526071;
+  --pri:#0f766e;--pri-ink:#ffffff;--acc:#d97706;--acc-ink:#ffffff;
+  --line:#dce3df;--bad:#dc2626;--glass:rgba(255,255,255,.92)
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--pri);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
-@media(prefers-color-scheme:dark){header{color:#0b1a10}}
-header h1{margin:0;font-size:1.1rem}
-.h-btns{display:flex;gap:8px;align-items:center}
-.h-btn{background:rgba(255,255,255,.18);color:inherit;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;font-size:.88rem}
-main{max-width:960px;margin:0 auto;padding:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+html,body{width:100%;max-width:100%;overflow-x:hidden;margin:0}
+body{
+  font-family:"Hind Siliguri",system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:40px
+}
+header{
+  background:var(--glass);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);padding:12px 18px;
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:20
+}
+header h1{margin:0;font-size:1.15rem}
+.h-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.h-btn{
+  background:var(--card2);color:var(--ink);border:1px solid var(--line);
+  border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer;font-size:.86rem
+}
+main{width:100%;max-width:1180px;margin:0 auto;padding:16px}
+.card{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:16px;padding:18px;margin-bottom:14px;width:100%
+}
 .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-.tabs button{padding:9px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
-.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
-@media(prefers-color-scheme:dark){.tabs button.on{color:#0b1a10}}
-input,textarea,select{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);margin-bottom:8px;font:inherit}
+.tabs button{
+  padding:9px 14px;border-radius:11px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font-weight:700;cursor:pointer;font-size:.9rem
+}
+.tabs button.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+input,textarea,select{
+  width:100%;padding:10px 12px;border:1px solid var(--line);
+  border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:8px;font:inherit
+}
 button{cursor:pointer;font:inherit}
-.btn{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:600}
-@media(prefers-color-scheme:dark){.btn{color:#0b1a10}}
-.btn.sec{background:var(--line);color:var(--ink)}
-.btn.warn{background:var(--acc);color:#1b1500}
+.btn{
+  background:var(--pri);color:var(--pri-ink);border:0;
+  border-radius:10px;padding:9px 15px;font-weight:700;display:inline-flex;
+  align-items:center;justify-content:center;gap:6px
+}
+.btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:var(--acc);color:var(--acc-ink)}
 .btn.bad{background:var(--bad);color:#fff}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px}
+.stat-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat-box b{display:block;font-size:1.35rem;margin-top:4px;color:var(--pri)}
 .order{border-left:5px solid var(--acc)}
-.order.preparing{border-left-color:#2563eb}
+.order.preparing{border-left-color:#3b82f6}
 .order.ready{border-left-color:var(--pri)}
-.order.done,.order.cancelled{border-left-color:var(--mut);opacity:.75}
+.order.done,.order.cancelled{border-left-color:var(--mut);opacity:.78}
 .o-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
 .o-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
-.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 0;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap
+}
+.thumb{
+  width:64px;height:64px;border-radius:10px;object-fit:cover;
+  border:1px solid var(--line);background:var(--card2);flex-shrink:0
+}
+.cat-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;background:var(--card2);
+  border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700
+}
+.chip button{background:none;border:0;color:var(--bad);font-weight:700;padding:0 2px}
 .mut{color:var(--mut);font-size:.88rem}
-.hide{display:none}
-.err{color:var(--bad);font-weight:600}
-.toast{position:fixed;bottom:18px;right:18px;background:var(--acc);color:#1b1500;padding:12px 18px;border-radius:12px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:30;display:none;max-width:360px}
+.hide{display:none !important}
+.err{color:var(--bad);font-weight:700;margin-top:8px}
+.toast{
+  position:fixed;bottom:18px;right:18px;background:var(--acc);
+  color:var(--acc-ink);padding:12px 18px;border-radius:12px;font-weight:700;
+  box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:50;display:none;max-width:360px
+}
 .toast.on{display:block}
-.social-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.social-btn{padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
-.qr-box{text-align:center;padding:12px;border:1px dashed var(--line);border-radius:12px}
+.social-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.social-btn{
+  padding:9px 10px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card2);color:var(--ink);font-weight:700;font-size:.86rem
+}
+.qr-box{text-align:center;padding:16px;border:1px dashed var(--line);border-radius:14px;background:var(--card2)}
+.modal-bg{
+  position:fixed;inset:0;background:rgba(0,0,0,.68);
+  display:flex;align-items:center;justify-content:center;padding:16px;z-index:45
+}
 </style>
 </head>
 <body>
 
 <header>
-  <h1 id="hdrTitle">রেস্টুরেন্ট অ্যাডমিন</h1>
-  <div class="h-btns" id="hdrBtns" style="display:none">
-    <button class="h-btn" onclick="enableSound()">🔊 সাউন্ড</button>
-    <button class="h-btn" onclick="logout()">লগআউট</button>
+  <h1 id="hdrTitle">রেস্টুরেন্ট অ্যাডমিন প্রো</h1>
+  <div class="h-btns">
+    <button class="h-btn" type="button" onclick="toggleTheme()">☀️/🌙 থিম</button>
+    <span id="hdrAuthBtns" class="hide" style="display:flex;gap:8px">
+      <button class="h-btn" type="button" onclick="enableSound()">🔊 সাউন্ড</button>
+      <button class="h-btn" type="button" onclick="logout()">লগআউট</button>
+    </span>
   </div>
 </header>
 
 <div class="toast" id="toast"></div>
 
 <main>
-  <!-- LOGIN / SIGNUP -->
-  <section id="auth" class="card" style="max-width:440px;margin:24px auto">
+  <!-- AUTH -->
+  <section id="auth" class="card" style="max-width:480px;margin:20px auto">
     <div style="display:flex;gap:8px;margin-bottom:14px">
-      <button class="btn" id="tLogin" onclick="mode('login')">লগইন</button>
-      <button class="btn sec" id="tSignup" onclick="mode('signup')">নতুন রেস্টুরেন্ট খুলুন</button>
+      <button class="btn" id="tLogin" type="button" onclick="mode('login')">লগইন</button>
+      <button class="btn sec" id="tSignup" type="button" onclick="mode('signup')">নতুন রেস্টুরেন্ট খুলুন</button>
     </div>
 
     <div id="fLogin">
       <h3>অ্যাডমিন লগইন</h3>
       <input id="lSlug" placeholder="রেস্টুরেন্ট আইডি (slug) বা ইমেইল (যেমন: demo)">
       <input id="lPass" type="password" placeholder="পাসওয়ার্ড">
-      <button class="btn" style="width:100%" onclick="login()">লগইন করুন</button>
+      <button class="btn" style="width:100%" type="button" onclick="login()">লগইন করুন</button>
 
       <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
-        <div class="mut" style="text-align:center">অথবা সোশ্যাল অ্যাকাউন্ট দিয়ে দ্রুত প্রবেশ করুন</div>
-        <div class="social-row">
-          <button class="social-btn" onclick="openSocialModal('google')">🔵 Google</button>
-          <button class="social-btn" onclick="openSocialModal('facebook')">🔷 Facebook</button>
+        <div class="mut" style="text-align:center">অথবা Google / Facebook / Gmail দিয়ে দ্রুত লগইন করুন</div>
+        <div class="social-grid">
+          <button class="social-btn" type="button" onclick="openSocialModal('google')">🌐 Google</button>
+          <button class="social-btn" type="button" onclick="openSocialModal('facebook')">📘 Facebook</button>
+          <button class="social-btn" type="button" onclick="openSocialModal('gmail')">✉️ Gmail</button>
         </div>
       </div>
       <p class="mut" style="margin-top:10px">ডেমো: আইডি <code>demo</code>, পাসওয়ার্ড <code>demo123</code></p>
@@ -86,54 +147,62 @@ button{cursor:pointer;font:inherit}
       <h3>নতুন রেস্টুরেন্ট রেজিস্ট্রেশন</h3>
       <input id="sSlug" placeholder="রেস্টুরেন্ট আইডি (ছোট হাতের a-z, 0-9, -, যেমন: burger-hut)">
       <input id="sName" placeholder="রেস্টুরেন্টের নাম *">
-      <input id="sEmail" type="email" placeholder="ইমেইল ঠিকানা (লগইন ও রিকভারির জন্য)">
+      <input id="sEmail" type="email" placeholder="ইমেইল / জিমেইল ঠিকানা">
       <input id="sPhone" placeholder="মোবাইল নম্বর">
       <input id="sAddr" placeholder="ঠিকানা (যেমন: বনানী, ঢাকা)">
       <input id="sPass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *">
       <input id="sCode" placeholder="সাইনআপ কোড (সার্ভারে সেট করা থাকলে)">
-      <button class="btn" style="width:100%" onclick="signup()">অ্যাকাউন্ট তৈরি করুন</button>
+      <button class="btn" style="width:100%" type="button" onclick="signup()">অ্যাকাউন্ট তৈরি করুন</button>
     </div>
     <p class="err" id="aErr"></p>
   </section>
 
   <!-- SOCIAL LOGIN MODAL -->
-  <div id="socialModal" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:40">
-    <div class="card" style="max-width:380px;width:100%;margin:0">
+  <div id="socialModal" class="modal-bg hide">
+    <div class="card" style="max-width:400px;margin:0">
       <h3 id="socTitle">সোশ্যাল লগইন</h3>
-      <p class="mut">আপনার রেস্টুরেন্ট অ্যাকাউন্ট সংযুক্ত বা তৈরি করতে তথ্য দিন:</p>
+      <p class="mut">আপনার রেস্টুরেন্ট অ্যাকাউন্ট সংযুক্ত বা নতুন খুলতে তথ্য দিন:</p>
       <input id="socName" placeholder="আপনার নাম / রেস্টুরেন্টের নাম">
-      <input id="socEmail" type="email" placeholder="আপনার ইমেইল ঠিকানা *">
+      <input id="socEmail" type="email" placeholder="আপনার ইমেইল / জিমেইল ঠিকানা *">
       <input id="socSlug" placeholder="পছন্দের রেস্টুরেন্ট আইডি (ঐচ্ছিক)">
       <div style="display:flex;gap:8px">
-        <button class="btn" style="flex:1" onclick="submitSocialLogin()">চালিয়ে যান</button>
-        <button class="btn sec" onclick="closeSocialModal()">বাতিল</button>
+        <button class="btn" style="flex:1" type="button" onclick="submitSocialLogin()">চালিয়ে যান</button>
+        <button class="btn sec" type="button" onclick="closeSocialModal()">বাতিল</button>
       </div>
     </div>
   </div>
 
   <!-- DASHBOARD -->
   <section id="app" class="hide">
-    <div class="tabs">
-      <button id="tb-orders" class="on" onclick="tab('orders')">📋 অর্ডার ও বুকিং</button>
-      <button id="tb-msg" onclick="tab('msg')">💬 কাস্টমার মেসেজ</button>
-      <button id="tb-menu" onclick="tab('menu')">🍔 মেনু পরিচালনা</button>
-      <button id="tb-qr" onclick="tab('qr')">📱 QR কোড ও লিংক</button>
-      <button id="tb-settings" onclick="tab('settings')">⚙️ রেস্টুরেন্ট সেটিংস</button>
+    <div class="stats-grid">
+      <div class="stat-box"><span class="mut">মোট অর্ডার</span><b id="stOrders">০</b></div>
+      <div class="stat-box"><span class="mut">চলমান অর্ডার</span><b id="stActive">০</b></div>
+      <div class="stat-box"><span class="mut">মোট আয়</span><b id="stRev">৳০</b></div>
+      <div class="stat-box"><span class="mut">মেনু আইটেম</span><b id="stMenu">০</b></div>
     </div>
 
-    <!-- ORDERS TAB -->
+    <div class="tabs">
+      <button id="tb-orders" class="on" type="button" onclick="tab('orders')">📋 অর্ডার ও বুকিং</button>
+      <button id="tb-msg" type="button" onclick="tab('msg')">💬 কাস্টমার মেসেজ</button>
+      <button id="tb-menu" type="button" onclick="tab('menu')">🍔 মেনু ও ক্যাটাগরি</button>
+      <button id="tb-ads" type="button" onclick="tab('ads')">📢 অ্যাড / অফার ব্যানার</button>
+      <button id="tb-qr" type="button" onclick="tab('qr')">📱 QR কোড ও লিংক</button>
+      <button id="tb-settings" type="button" onclick="tab('settings')">⚙️ সেটিংস ও লিংক</button>
+    </div>
+
+    <!-- ORDERS -->
     <div id="p-orders">
       <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
         <div>
           <b>লাইভ অর্ডার ড্যাশবোর্ড</b>
-          <div class="mut">নতুন অর্ডার বা বুকিং এলে অটো সাউন্ড ও অ্যালার্ট বাজবে (প্রতি ৫ সেকেন্ডে চেক হয়)</div>
+          <div class="mut">নতুন অর্ডার বা বুকিং এলে অটো সাউন্ড বাজবে (প্রতি ৫ সেকেন্ডে আপডেট)</div>
         </div>
-        <button class="btn warn" onclick="enableSound()">🔊 সাউন্ড টেস্ট</button>
+        <button class="btn warn" type="button" onclick="enableSound()">🔊 সাউন্ড টেস্ট</button>
       </div>
       <div id="orders"></div>
     </div>
 
-    <!-- MESSAGES TAB -->
+    <!-- MESSAGES -->
     <div id="p-msg" class="hide">
       <div class="card">
         <h3>💬 কাস্টমার মেসেজ ও রিপ্লাই</h3>
@@ -141,48 +210,121 @@ button{cursor:pointer;font:inherit}
       </div>
     </div>
 
-    <!-- MENU TAB -->
+    <!-- MENU & CATEGORIES -->
     <div id="p-menu" class="hide">
       <div class="card">
-        <h3>নতুন খাবার যোগ করুন</h3>
-        <div class="grid2">
-          <input id="mName" placeholder="খাবারের নাম (যেমন: চিকেন রোস্ট)">
-          <input id="mPrice" type="number" step="0.5" placeholder="দাম (৳)">
-          <input id="mCat" placeholder="ক্যাটাগরি (যেমন: বিরিয়ানি, বার্গার, পানীয়)">
+        <h3>📂 ক্যাটাগরি যোগ ও কমানো/ডিলিট</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="newCatName" placeholder="নতুন ক্যাটাগরির নাম (যেমন: পিজ্জা, কফি, কম্বো)" style="flex:1;min-width:200px;margin:0">
+          <button class="btn" type="button" onclick="addCategory()">+ ক্যাটাগরি যোগ করুন</button>
         </div>
-        <button class="btn" onclick="addItem()">মেনুতে যুক্ত করুন</button>
+        <div class="cat-chips" id="catChips"></div>
       </div>
+
+      <div class="card">
+        <h3>🍔 নতুন খাবার যোগ করুন (৮০০×৮০০ ইমেজ বা ভিডিও সাপোর্ট)</h3>
+        <div class="grid2">
+          <input id="mName" placeholder="খাবারের নাম *">
+          <input id="mPrice" type="number" step="0.5" placeholder="দাম *">
+          <select id="mCat"></select>
+          <select id="mMediaType">
+            <option value="image">🖼️ ছবি (800×800 Image)</option>
+            <option value="video">🎬 ভিডিও (800×800 Video - MP4/WebM)</option>
+          </select>
+        </div>
+        <input id="mMediaUrl" placeholder="৮০০×৮০০ ছবি বা ভিডিওর লিংক (URL) দিন অথবা নিচে ফাইল সিলেক্ট করুন">
+        <div style="margin-bottom:8px">
+          <label class="mut" style="display:block;margin-bottom:4px">অথবা ডিভাইস থেকে ছবি/ভিডিও ফাইল নির্বাচন করুন (ছোট ফাইল):</label>
+          <input id="mFile" type="file" accept="image/*,video/mp4,video/webm" onchange="handleMediaFile(this)" style="margin:0">
+        </div>
+        <input id="mDesc" placeholder="খাবারের সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)">
+        <button class="btn" type="button" onclick="addItem()">মেনুতে যুক্ত করুন</button>
+      </div>
+
       <div class="card">
         <h3>বর্তমান মেনু তালিকা</h3>
         <div id="menu"></div>
       </div>
     </div>
 
-    <!-- QR & LINKS TAB -->
+    <!-- ADS / PROMO BANNER -->
+    <div id="p-ads" class="hide">
+      <div class="card">
+        <h3>📢 বিজ্ঞাপন / স্পেশাল অফার ব্যানার চালানো</h3>
+        <p class="mut">কাস্টমার হোমপেজের একদম ওপরে আপনার অফার বা বিজ্ঞাপন ব্যানার দেখাতে পারবেন।</p>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-weight:700">
+          <input id="adActive" type="checkbox" style="width:auto;margin:0">
+          <span>অ্যাড / অফার ব্যানার চালু রাখুন</span>
+        </label>
+        <div class="grid2">
+          <input id="adBadge" placeholder="ব্যাজ (যেমন: HOT DEAL, 20% OFF)">
+          <input id="adTitle" placeholder="অফার বা বিজ্ঞাপনের মূল লেখা *">
+        </div>
+        <input id="adMedia" placeholder="অ্যাডের ছবির লিংক (URL) - ঐচ্ছিক">
+        <input id="adLink" placeholder="অফার বাটনে ক্লিক করলে যে লিংকে যাবে (https://...) - ঐচ্ছিক">
+        <button class="btn" type="button" onclick="saveAds()">অ্যাড সেটিংস সেভ করুন</button>
+      </div>
+    </div>
+
+    <!-- QR & LINKS -->
     <div id="p-qr" class="hide">
       <div class="card">
         <h3>📱 কাস্টমার লিংক ও টেবিল QR কোড</h3>
-        <p class="mut">প্রতিটি টেবিলের জন্য আলাদা লিংক/QR কোড তৈরি করুন। কাস্টমার স্ক্যান করলেই সরাসরি সেই টেবিল ও আপনার রেস্টুরেন্টের মেনু খুলবে।</p>
+        <p class="mut">প্রতিটি টেবিলের জন্য আলাদা লিংক ও QR কোড তৈরি করুন।</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <input id="qrTableNum" type="number" min="1" max="999" value="1" placeholder="টেবিল নম্বর" style="max-width:160px;margin:0">
-          <button class="btn" onclick="genQR()">QR কোড তৈরি করুন</button>
-          <button class="btn sec" onclick="window.print()">🖨️ প্রিন্ট করুন</button>
+          <input id="qrTableNum" type="number" min="1" max="999" value="1" style="max-width:150px;margin:0">
+          <button class="btn" type="button" onclick="genQR()">QR কোড তৈরি করুন</button>
+          <button class="btn sec" type="button" onclick="window.print()">🖨️ প্রিন্ট করুন</button>
         </div>
         <div id="qrResult" style="margin-top:14px"></div>
       </div>
     </div>
 
-    <!-- RESTAURANT SETTINGS TAB -->
+    <!-- SETTINGS & LINKS -->
     <div id="p-settings" class="hide">
       <div class="card">
-        <h3>⚙️ রেস্টুরেন্ট প্রোফাইল ও তথ্য আপডেট</h3>
-        <label class="mut">রেস্টুরেন্ট আইডি (পরিবর্তনযোগ্য নয়): <b id="setSlug"></b></label>
-        <input id="setName" placeholder="রেস্টুরেন্টের নাম *" style="margin-top:8px">
-        <input id="setTag" placeholder="স্লোগান / ট্যাগলাইন">
-        <input id="setPhone" placeholder="যোগাযোগের ফোন নম্বর">
-        <input id="setAddr" placeholder="রেস্টুরেন্টের ঠিকানা">
-        <input id="setPass" type="password" placeholder="নতুন পাসওয়ার্ড (পরিবর্তন করতে চাইলে লিখুন, নাহলে ফাঁকা রাখুন)">
-        <button class="btn" onclick="saveSettings()">সেটিংস সেভ করুন</button>
+        <h3>⚙️ রেস্টুরেন্ট প্রোফাইল, থিম ও সোশ্যাল লিংক</h3>
+        <p class="mut">রেস্টুরেন্ট আইডি: <b id="setSlug"></b></p>
+        <div class="grid2">
+          <input id="setName" placeholder="রেস্টুরেন্টের নাম *">
+          <input id="setTag" placeholder="স্লোগান / ট্যাগলাইন">
+          <input id="setPhone" placeholder="ফোন নম্বর">
+          <input id="setAddr" placeholder="ঠিকানা">
+        </div>
+
+        <h3 style="margin-top:14px">🎨 থিম, কারেন্সি ও চার্জ সেটিংস</h3>
+        <div class="grid2">
+          <div>
+            <label class="mut">ডিফল্ট থিম</label>
+            <select id="setTheme">
+              <option value="dark">🌙 Dark Theme (ডার্ক)</option>
+              <option value="light">☀️ White / Light Theme (হোয়াইট)</option>
+            </select>
+          </div>
+          <div>
+            <label class="mut">কারেন্সি চিহ্ন</label>
+            <input id="setCurr" placeholder="৳ বা $">
+          </div>
+          <div>
+            <label class="mut">সার্ভিস / ডেলিভারি চার্জ</label>
+            <input id="setCharge" type="number" min="0" step="1" placeholder="0">
+          </div>
+          <div>
+            <label class="mut">অর্ডার গ্রহণ স্ট্যাটাস</label>
+            <select id="setAccept">
+              <option value="1">✅ অর্ডার চালু (Open)</option>
+              <option value="0">⛔ অর্ডার সাময়িক বন্ধ (Closed)</option>
+            </select>
+          </div>
+        </div>
+
+        <h3 style="margin-top:14px">🔗 Google, Facebook ও Gmail লিংক (কাস্টমার পেজের পাশে দেখাবে)</h3>
+        <input id="setGoogle" placeholder="Google লিংক (https://...)">
+        <input id="setFacebook" placeholder="Facebook পেজ/প্রোফাইল লিংক (https://...)">
+        <input id="setGmail" placeholder="Gmail / ইমেইল লিংক (https://mail.google.com/... বা mailto:...)">
+        <input id="setPass" type="password" placeholder="নতুন পাসওয়ার্ড (পরিবর্তন করতে চাইলে লিখুন)">
+
+        <button class="btn" type="button" onclick="saveSettings()">সব সেটিংস সেভ করুন</button>
       </div>
     </div>
   </section>
@@ -193,16 +335,31 @@ const API = 'https://qr-restaurant-qzs7.onrender.com';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
-const money = (n) => '৳' + bn(Math.round(n * 100) / 100);
 
 let token = localStorage.getItem('rest_token');
 let restInfo = null;
+let categoriesList = [];
 let knownOrderIds = new Set();
 let isFirstOrderPoll = true;
 let knownMsgIds = new Set();
 let isFirstMsgPoll = true;
 let audioCtx = null;
 let activeSocialProvider = 'google';
+
+const curSym = () => (restInfo && restInfo.settings && restInfo.settings.currency) || '৳';
+const money = (n) => curSym() + bn(Math.round((Number(n) || 0) * 100) / 100);
+
+function applyTheme(theme) {
+  const isLight = theme === 'light';
+  document.body.classList.toggle('light', isLight);
+  localStorage.setItem('admin_theme', isLight ? 'light' : 'dark');
+}
+
+function toggleTheme() {
+  applyTheme(document.body.classList.contains('light') ? 'dark' : 'light');
+}
+
+applyTheme(localStorage.getItem('admin_theme') || 'dark');
 
 function showToast(msg) {
   const t = $('#toast');
@@ -249,13 +406,12 @@ function mode(m) {
 
 function openSocialModal(provider) {
   activeSocialProvider = provider;
-  $('#socTitle').textContent = provider === 'google' ? '🔵 Google দিয়ে লগইন' : '🔷 Facebook দিয়ে লগইন';
-  $('#socialModal').style.display = 'flex';
+  const labels = { google: '🌐 Google লগইন', facebook: '📘 Facebook লগইন', gmail: '✉️ Gmail লগইন' };
+  $('#socTitle').textContent = labels[provider] || 'সোশ্যাল লগইন';
   $('#socialModal').classList.remove('hide');
 }
 
 function closeSocialModal() {
-  $('#socialModal').style.display = 'none';
   $('#socialModal').classList.add('hide');
 }
 
@@ -263,48 +419,60 @@ async function submitSocialLogin() {
   const email = $('#socEmail').value.trim();
   const name = $('#socName').value.trim();
   const slug = $('#socSlug').value.trim();
-  if (!email) return alert('ইমেইল ঠিকানা দিন');
-  const r = await fetch(API + '/api/oauth-login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ provider: activeSocialProvider, email, name, slug })
-  });
-  const d = await r.json();
-  if (!r.ok) return alert(d.error);
-  closeSocialModal();
-  afterAuth(d);
+  if (!email) return alert('ইমেইল / জিমেইল ঠিকানা দিন');
+  try {
+    const r = await fetch(API + '/api/oauth-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider: activeSocialProvider, email, name, slug })
+    });
+    const d = await r.json();
+    if (!r.ok) return alert(d.error || 'লগইন ব্যর্থ হয়েছে');
+    closeSocialModal();
+    afterAuth(d);
+  } catch (e) {
+    alert('সার্ভারে সংযোগ করা যাচ্ছে না');
+  }
 }
 
 async function login() {
   $('#aErr').textContent = '';
-  const r = await fetch(API + '/api/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ slug: $('#lSlug').value, password: $('#lPass').value })
-  });
-  const d = await r.json();
-  if (!r.ok) { $('#aErr').textContent = d.error; return; }
-  afterAuth(d);
+  try {
+    const r = await fetch(API + '/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slug: $('#lSlug').value, password: $('#lPass').value })
+    });
+    const d = await r.json();
+    if (!r.ok) { $('#aErr').textContent = d.error || 'লগইন ব্যর্থ'; return; }
+    afterAuth(d);
+  } catch (e) {
+    $('#aErr').textContent = 'সার্ভার চালু আছে কি না চেক করুন';
+  }
 }
 
 async function signup() {
   $('#aErr').textContent = '';
-  const r = await fetch(API + '/api/signup', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      slug: $('#sSlug').value.trim().toLowerCase(),
-      name: $('#sName').value,
-      email: $('#sEmail').value,
-      phone: $('#sPhone').value,
-      address: $('#sAddr').value,
-      password: $('#sPass').value,
-      code: $('#sCode').value
-    })
-  });
-  const d = await r.json();
-  if (!r.ok) { $('#aErr').textContent = d.error; return; }
-  afterAuth(d);
+  try {
+    const r = await fetch(API + '/api/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        slug: $('#sSlug').value.trim().toLowerCase(),
+        name: $('#sName').value,
+        email: $('#sEmail').value,
+        phone: $('#sPhone').value,
+        address: $('#sAddr').value,
+        password: $('#sPass').value,
+        code: $('#sCode').value
+      })
+    });
+    const d = await r.json();
+    if (!r.ok) { $('#aErr').textContent = d.error || 'রেজিস্ট্রেশন ব্যর্থ'; return; }
+    afterAuth(d);
+  } catch (e) {
+    $('#aErr').textContent = 'সার্ভারে সংযোগ করা যাচ্ছে না';
+  }
 }
 
 function afterAuth(d) {
@@ -325,32 +493,49 @@ async function logout() {
   restInfo = null;
   $('#app').classList.add('hide');
   $('#auth').classList.remove('hide');
-  $('#hdrBtns').style.display = 'none';
-  $('#hdrTitle').textContent = 'রেস্টুরেন্ট অ্যাডমিন';
+  $('#hdrAuthBtns').classList.add('hide');
+  $('#hdrTitle').textContent = 'রেস্টুরেন্ট অ্যাডমিন প্রো';
 }
 
 async function showApp() {
   $('#auth').classList.add('hide');
   $('#app').classList.remove('hide');
-  $('#hdrBtns').style.display = 'flex';
+  $('#hdrAuthBtns').classList.remove('hide');
   await loadProfile();
+  await loadCategories();
   pollOrders();
   pollMessages();
+  loadMenu();
 }
 
 async function loadProfile() {
   const r = await fetch(API + '/api/admin/profile', { headers: { Authorization: 'Bearer ' + token } });
   if (r.status === 401) return logout();
   restInfo = await r.json();
+  const cfg = restInfo.settings || {};
   $('#hdrTitle').textContent = `${restInfo.name} (${restInfo.slug})`;
   $('#setSlug').textContent = restInfo.slug;
   $('#setName').value = restInfo.name || '';
   $('#setTag').value = restInfo.tagline || '';
   $('#setPhone').value = restInfo.phone || '';
   $('#setAddr').value = restInfo.address || '';
+  $('#setTheme').value = cfg.theme || 'dark';
+  $('#setCurr').value = cfg.currency || '৳';
+  $('#setCharge').value = cfg.service_charge || 0;
+  $('#setAccept').value = cfg.accept_orders === false ? '0' : '1';
+  $('#setGoogle').value = cfg.google_url || '';
+  $('#setFacebook').value = cfg.facebook_url || '';
+  $('#setGmail').value = cfg.gmail_url || '';
+
+  $('#adActive').checked = cfg.ad_active !== false;
+  $('#adBadge').value = cfg.ad_badge || '';
+  $('#adTitle').value = cfg.ad_title || '';
+  $('#adMedia').value = cfg.ad_media || '';
+  $('#adLink').value = cfg.ad_link || '';
 }
 
 async function saveSettings() {
+  const curCfg = (restInfo && restInfo.settings) || {};
   const r = await fetch(API + '/api/admin/profile', {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
@@ -358,4 +543,347 @@ async function saveSettings() {
       name: $('#setName').value,
       tagline: $('#setTag').value,
       phone: $('#setPhone').value,
-      address
+      address: $('#setAddr').value,
+      newPassword: $('#setPass').value,
+      settings: {
+        ...curCfg,
+        theme: $('#setTheme').value,
+        currency: ($('#setCurr').value || '৳').trim().slice(0, 5),
+        service_charge: Number($('#setCharge').value) || 0,
+        accept_orders: $('#setAccept').value === '1',
+        google_url: $('#setGoogle').value.trim(),
+        facebook_url: $('#setFacebook').value.trim(),
+        gmail_url: $('#setGmail').value.trim()
+      }
+    })
+  });
+  const d = await r.json();
+  if (!r.ok) return alert(d.error);
+  $('#setPass').value = '';
+  restInfo = d.restaurant;
+  applyTheme(restInfo.settings.theme);
+  $('#hdrTitle').textContent = `${restInfo.name} (${restInfo.slug})`;
+  showToast('✅ রেস্টুরেন্ট সেটিংস ও লিংক সেভ হয়েছে!');
+}
+
+async function saveAds() {
+  const curCfg = (restInfo && restInfo.settings) || {};
+  const r = await fetch(API + '/api/admin/profile', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify({
+      name: restInfo.name,
+      settings: {
+        ...curCfg,
+        ad_active: $('#adActive').checked,
+        ad_badge: $('#adBadge').value.trim(),
+        ad_title: $('#adTitle').value.trim(),
+        ad_media: $('#adMedia').value.trim(),
+        ad_link: $('#adLink').value.trim()
+      }
+    })
+  });
+  const d = await r.json();
+  if (!r.ok) return alert(d.error);
+  restInfo = d.restaurant;
+  showToast('📢 অ্যাড / অফার ব্যানার আপডেট হয়েছে!');
+}
+
+function tab(t) {
+  ['orders', 'msg', 'menu', 'ads', 'qr', 'settings'].forEach((x) => {
+    $('#p-' + x).classList.toggle('hide', x !== t);
+    $('#tb-' + x).classList.toggle('on', x === t);
+  });
+  if (t === 'orders') pollOrders();
+  if (t === 'msg') pollMessages();
+  if (t === 'menu') { loadCategories(); loadMenu(); }
+  if (t === 'qr') genQR();
+}
+
+async function loadCategories() {
+  const r = await fetch(API + '/api/admin/categories', { headers: { Authorization: 'Bearer ' + token } });
+  if (!r.ok) return;
+  categoriesList = await r.json();
+  $('#catChips').innerHTML = categoriesList.map((c) => `
+    <span class="chip">
+      ${esc(c.name)}
+      <button type="button" title="ডিলিট" onclick="delCategory(${c.id})">✕</button>
+    </span>
+  `).join('') || '<span class="mut">কোনো ক্যাটাগরি নেই</span>';
+
+  const sel = $('#mCat');
+  const prev = sel.value;
+  sel.innerHTML = categoriesList.map((c) => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+  if (prev && categoriesList.some((c) => c.name === prev)) sel.value = prev;
+}
+
+async function addCategory() {
+  const name = $('#newCatName').value.trim();
+  if (!name) return alert('ক্যাটাগরির নাম লিখুন');
+  const r = await fetch(API + '/api/admin/categories', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify({ name })
+  });
+  const d = await r.json();
+  if (!r.ok) return alert(d.error);
+  $('#newCatName').value = '';
+  await loadCategories();
+  showToast('✅ নতুন ক্যাটাগরি যুক্ত হয়েছে!');
+}
+
+async function delCategory(id) {
+  if (!confirm('এই ক্যাটাগরিটি কি মুছে ফেলবেন?')) return;
+  const r = await fetch(API + '/api/admin/categories/' + id, {
+    method: 'DELETE',
+    headers: { Authorization: 'Bearer ' + token }
+  });
+  if (r.ok) {
+    await loadCategories();
+    showToast('🗑️ ক্যাটাগরি মুছে ফেলা হয়েছে');
+  }
+}
+
+function handleMediaFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  if (file.size > 1500000) {
+    alert('ফাইলটি একটু বড় (১.৫ MB-এর কম ফাইল বা সরাসরি URL ব্যবহার করুন)');
+    input.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    $('#mMediaUrl').value = reader.result;
+    $('#mMediaType').value = file.type.startsWith('video/') ? 'video' : 'image';
+  };
+  reader.readAsDataURL(file);
+}
+
+const statusLabel = {
+  pending: '⏳ অপেক্ষমাণ',
+  preparing: '👨‍🍳 রান্না হচ্ছে',
+  ready: '🔔 রেডি',
+  done: '✅ সম্পন্ন',
+  cancelled: '❌ বাতিল'
+};
+
+async function pollOrders() {
+  if (!token) return;
+  const r = await fetch(API + '/api/orders', { headers: { Authorization: 'Bearer ' + token } });
+  if (r.status === 401) return logout();
+  const list = await r.json();
+
+  let newAlert = false;
+  let activeCount = 0;
+  let revenue = 0;
+
+  list.forEach((o) => {
+    if (!knownOrderIds.has(o.id)) {
+      if (!isFirstOrderPoll && (o.status === 'pending' || o.status === 'preparing')) {
+        newAlert = true;
+      }
+      knownOrderIds.add(o.id);
+    }
+    if (o.status !== 'done' && o.status !== 'cancelled') activeCount++;
+    if (o.status !== 'cancelled') revenue += Number(o.total) || 0;
+  });
+  isFirstOrderPoll = false;
+
+  $('#stOrders').textContent = bn(list.length);
+  $('#stActive').textContent = bn(activeCount);
+  $('#stRev').textContent = money(revenue);
+
+  if (newAlert) {
+    ringBell(4);
+    showToast('🔔 নতুন অর্ডার / টেবিল বুকিং এসেছে!');
+  }
+
+  $('#orders').innerHTML = list.length ? list.map((o) => {
+    let meta = '';
+    if (o.order_type === 'parcel') {
+      meta = `<div class="mut">🥡 <b>পার্সেল</b> · কাস্টমার: <b>${esc(o.customer_name)}</b> · ফোন: <b>${esc(o.customer_phone)}</b>${o.delivery_address ? ` · ঠিকানা: ${esc(o.delivery_address)}` : ''}</div>`;
+    } else if (o.order_type === 'booking') {
+      meta = `<div class="mut">📅 <b>টেবিল বুকিং</b> · কাস্টমার: <b>${esc(o.customer_name)}</b> · ফোন: <b>${esc(o.customer_phone)}</b> · তারিখ: <b>${esc(o.booking_date)}</b> সময়: <b>${esc(o.booking_time)}</b> · অতিথি: <b>${bn(o.guests)} জন</b></div>`;
+    } else {
+      meta = `<div class="mut">🍽️ <b>টেবিল ${bn(o.table_no)}</b></div>`;
+    }
+
+    return `<div class="card order ${o.status}">
+      <div class="o-top">
+        <div>
+          <b>অর্ডার #${bn(o.id)}</b> · <span class="mut">${esc(o.created_at)}</span>
+          ${meta}
+        </div>
+        <b>${statusLabel[o.status] || o.status} · ${money(o.total)}</b>
+      </div>
+      ${o.items.length ? `<ul style="margin:8px 0;padding-left:18px">${o.items.map((i) => `<li>${esc(i.name)} × ${bn(i.qty)} (${money(i.price * i.qty)})</li>`).join('')}</ul>` : '<div class="mut" style="margin-top:6px">শুধু টেবিল বুকিং</div>'}
+      ${o.note ? `<div class="mut"><b>নোট:</b> ${esc(o.note)}</div>` : ''}
+      <div class="o-actions">
+        <button class="btn warn" type="button" onclick="setStatus(${o.id},'preparing')">রান্না হচ্ছে</button>
+        <button class="btn" type="button" onclick="setStatus(${o.id},'ready')">রেডি</button>
+        <button class="btn sec" type="button" onclick="setStatus(${o.id},'done')">সম্পন্ন</button>
+        <button class="btn bad" type="button" onclick="setStatus(${o.id},'cancelled')">বাতিল</button>
+      </div>
+    </div>`;
+  }).join('') : '<div class="card"><p class="mut">এখনো কোনো অর্ডার আসেনি।</p></div>';
+}
+
+async function setStatus(id, status) {
+  await fetch(API + '/api/order/' + id, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify({ status })
+  });
+  pollOrders();
+}
+
+async function pollMessages() {
+  if (!token) return;
+  const r = await fetch(API + '/api/admin/messages', { headers: { Authorization: 'Bearer ' + token } });
+  if (!r.ok) return;
+  const msgs = await r.json();
+
+  let hasNewCustMsg = false;
+  msgs.forEach((m) => {
+    if (!knownMsgIds.has(m.id)) {
+      if (!isFirstMsgPoll && m.sender === 'customer') hasNewCustMsg = true;
+      knownMsgIds.add(m.id);
+    }
+  });
+  isFirstMsgPoll = false;
+
+  if (hasNewCustMsg) {
+    ringBell(3);
+    showToast('💬 কাস্টমার থেকে নতুন মেসেজ এসেছে!');
+  }
+
+  $('#adminMsgList').innerHTML = msgs.length ? msgs.map((m) => `
+    <div class="row" style="flex-direction:column;align-items:stretch">
+      <div>
+        <b>${m.sender === 'admin' ? 'আপনি (রেস্টুরেন্ট)' : esc(m.customer_label || 'কাস্টমার')}</b>
+        <span class="mut">· ${esc(m.created_at)}</span>
+        <p style="margin:4px 0 8px">${esc(m.text)}</p>
+      </div>
+      ${m.sender === 'customer' ? `<div style="display:flex;gap:8px">
+        <input id="rep_${m.id}" placeholder="কাস্টমারকে উত্তর লিখুন..." style="margin:0">
+        <button class="btn" type="button" onclick="replyMsg('${esc(m.session_key)}', ${m.id})">রিপ্লাই</button>
+      </div>` : ''}
+    </div>
+  `).join('') : '<p class="mut">কোনো মেসেজ নেই।</p>';
+}
+
+async function replyMsg(session_key, msgId) {
+  const inp = $('#rep_' + msgId);
+  const text = inp ? inp.value.trim() : '';
+  if (!text) return;
+  await fetch(API + '/api/admin/messages/reply', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify({ session_key, text })
+  });
+  if (inp) inp.value = '';
+  showToast('✅ রিপ্লাই পাঠানো হয়েছে!');
+  pollMessages();
+}
+
+async function loadMenu() {
+  const r = await fetch(API + '/api/admin/menu', { headers: { Authorization: 'Bearer ' + token } });
+  if (!r.ok) return;
+  const items = await r.json();
+  $('#stMenu').textContent = bn(items.length);
+  $('#menu').innerHTML = items.map((i) => {
+    const thumbHtml = i.media_url && i.media_type === 'video'
+      ? `<video class="thumb" src="${esc(i.media_url)}" muted></video>`
+      : (i.media_url
+        ? `<img class="thumb" src="${esc(i.media_url)}" alt="${esc(i.name)}">`
+        : `<div class="thumb" style="display:flex;align-items:center;justify-content:center">🍽️</div>`);
+    return `
+      <div class="row">
+        <div style="display:flex;align-items:center;gap:12px">
+          ${thumbHtml}
+          <div>
+            <b>${esc(i.name)}</b> <span class="mut">[${esc(i.category)}]</span>
+            <div>${money(i.price)} · <span>${i.available ? '✅ চালু' : '⛔ বন্ধ'}</span> · <span class="mut">${i.media_type === 'video' ? '800×800 Video' : '800×800 Image'}</span></div>
+            ${i.description ? `<div class="mut">${esc(i.description)}</div>` : ''}
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn sec" type="button" onclick='toggleAvail(${JSON.stringify(i)})'>${i.available ? 'বন্ধ করুন' : 'চালু করুন'}</button>
+          <button class="btn bad" type="button" onclick="delItem(${i.id})">ডিলিট</button>
+        </div>
+      </div>
+    `;
+  }).join('') || '<p class="mut">মেনু খালি।</p>';
+}
+
+async function addItem() {
+  const r = await fetch(API + '/api/admin/menu', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify({
+      name: $('#mName').value,
+      price: $('#mPrice').value,
+      category: $('#mCat').value,
+      media_type: $('#mMediaType').value,
+      media_url: $('#mMediaUrl').value,
+      description: $('#mDesc').value,
+      available: 1
+    })
+  });
+  const d = await r.json();
+  if (!r.ok) return alert(d.error);
+  $('#mName').value = '';
+  $('#mPrice').value = '';
+  $('#mMediaUrl').value = '';
+  $('#mDesc').value = '';
+  if ($('#mFile')) $('#mFile').value = '';
+  await loadCategories();
+  await loadMenu();
+  showToast('✅ খাবার মেনুতে যুক্ত হয়েছে!');
+}
+
+async function toggleAvail(i) {
+  await fetch(API + '/api/admin/menu/' + i.id, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify({ ...i, available: i.available ? 0 : 1 })
+  });
+  loadMenu();
+}
+
+async function delItem(id) {
+  if (!confirm('এই খাবারটি কি মেনু থেকে ডিলিট করবেন?')) return;
+  await fetch(API + '/api/admin/menu/' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
+  loadMenu();
+}
+
+function genQR() {
+  if (!restInfo) return;
+  const tbl = parseInt($('#qrTableNum').value, 10) || 1;
+  const baseUrl = location.href.replace(/admin\.html.*$/, 'index.html');
+  const custUrl = `${baseUrl}?r=${encodeURIComponent(restInfo.slug)}&table=${tbl}`;
+  const parcelUrl = `${baseUrl}?r=${encodeURIComponent(restInfo.slug)}`;
+  const qrImg = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(custUrl)}`;
+
+  $('#qrResult').innerHTML = `
+    <div class="qr-box">
+      <h4>টেবিল ${bn(tbl)} — ${esc(restInfo.name)}</h4>
+      <img src="${qrImg}" alt="QR Code" style="border-radius:10px;margin:8px 0">
+      <div class="mut" style="word-break:break-all"><b>টেবিল লিংক:</b> ${esc(custUrl)}</div>
+      <div class="mut" style="word-break:break-all;margin-top:6px"><b>অনলাইন / পার্সেল / বুকিং লিংক:</b> ${esc(parcelUrl)}</div>
+    </div>
+  `;
+}
+
+if (token) showApp();
+
+setInterval(() => {
+  if (token) {
+    pollOrders();
+    pollMessages();
+  }
+}, 5000);
+</script>
+</body>
+</html>
