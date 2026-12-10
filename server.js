@@ -1,4 +1,4 @@
-// QR Restaurant SaaS Ultra v5.0 - Express + SQLite
+// QR Restaurant SaaS Ultra v6.0 - Express + SQLite
 const express = require('express');
 const cors = require('cors');
 const sqlite3 = require('sqlite3').verbose();
@@ -11,7 +11,7 @@ const ORIGIN = process.env.FRONTEND_ORIGIN || '*';
 
 const app = express();
 app.use(cors({ origin: ORIGIN }));
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '4mb' }));
 
 const db = new sqlite3.Database(DB_PATH);
 const run = (s, p = []) => new Promise((ok, no) => db.run(s, p, function (e) { e ? no(e) : ok(this); }));
@@ -44,6 +44,14 @@ const safeUrl = (u) => {
   return '';
 };
 
+const DEFAULT_HELP = {
+  enabled: true,
+  title: 'রেস্টুরেন্ট মালিক ও ব্যবহার নির্দেশিকা',
+  text: '১. অ্যাডমিন প্যানেলে লগইন করে মেনু ও ক্যাটাগরি সাজান।\n২. QR সেকশনে শুরুর টেবিল (x) ও শেষ টেবিল (xxx) লিখে QR জেনারেট ও প্রিন্ট করুন।\n৩. লাইভ অর্ডার ড্যাশবোর্ড থেকে অর্ডার রান্না হচ্ছে, রেডি বা সম্পন্ন আপডেট করুন।\n৪. ডেলিভারি চার্জ ও অ্যাড ব্যানার সেটিংস থেকে যেকোনো সময় পরিবর্তন করতে পারবেন।',
+  media_url: '',
+  media_type: 'image'
+};
+
 const DEFAULT_SETTINGS = {
   theme: 'dark',
   currency: '৳',
@@ -51,7 +59,7 @@ const DEFAULT_SETTINGS = {
   accept_orders: true,
   menu_img_size: '1 / 1',
   banner_size: 'medium',
-  qr_size: 220,
+  qr_size: 240,
   google_url: 'https://accounts.google.com',
   facebook_url: 'https://www.facebook.com',
   gmail_url: 'https://mail.google.com',
@@ -59,14 +67,26 @@ const DEFAULT_SETTINGS = {
   ad_title: 'স্পেশাল অফার! আজকের খাবারে দারুণ ডিল',
   ad_badge: 'HOT DEAL',
   ad_media: '',
-  ad_link: ''
+  ad_link: '',
+  help_guide: DEFAULT_HELP
 };
+
+function parseHelp(rawHelp) {
+  if (!rawHelp || typeof rawHelp !== 'object') return { ...DEFAULT_HELP };
+  return {
+    enabled: rawHelp.enabled !== false,
+    title: String(rawHelp.title !== undefined ? rawHelp.title : DEFAULT_HELP.title).trim().slice(0, 120),
+    text: String(rawHelp.text !== undefined ? rawHelp.text : DEFAULT_HELP.text).trim().slice(0, 3000),
+    media_url: safeUrl(rawHelp.media_url) || '',
+    media_type: rawHelp.media_type === 'video' ? 'video' : 'image'
+  };
+}
 
 function parseSettings(raw) {
   let obj = {};
   try { obj = JSON.parse(raw || '{}'); } catch (e) { obj = {}; }
   const charge = obj.delivery_charge !== undefined ? Number(obj.delivery_charge) : Number(obj.service_charge || 0);
-  const qrSize = Math.min(360, Math.max(150, parseInt(obj.qr_size, 10) || 220));
+  const qrSize = Math.min(420, Math.max(140, parseInt(obj.qr_size, 10) || 240));
   const allowedRatio = ['1 / 1', '4 / 3', '16 / 10', '3 / 4'];
   const allowedBanner = ['compact', 'medium', 'large'];
   return {
@@ -81,7 +101,8 @@ function parseSettings(raw) {
     facebook_url: safeUrl(obj.facebook_url) || DEFAULT_SETTINGS.facebook_url,
     gmail_url: safeUrl(obj.gmail_url) || DEFAULT_SETTINGS.gmail_url,
     ad_media: safeUrl(obj.ad_media) || '',
-    ad_link: safeUrl(obj.ad_link) || ''
+    ad_link: safeUrl(obj.ad_link) || '',
+    help_guide: parseHelp(obj.help_guide)
   };
 }
 
@@ -490,7 +511,6 @@ app.get('/api/my-orders', wrap(async (req, res) => {
   })));
 }));
 
-// Cancel single item or entire order within 2 minutes (120 seconds)
 app.post('/api/my-orders/:id/cancel-item', wrap(async (req, res) => {
   const r = await getRest(req.body.restaurant || req.query.r);
   const sk = String(req.body.session_key || '');
@@ -665,7 +685,7 @@ app.delete('/api/admin/menu/:id', auth, wrap(async (req, res) => {
   r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'আইটেম পাওয়া যায়নি' });
 }));
 
-app.get('/', (_, res) => res.send('QR Restaurant SaaS Ultra v5.0 API is running'));
+app.get('/', (_, res) => res.send('QR Restaurant SaaS Ultra v6.0 API is running'));
 
 init()
   .then(() => app.listen(PORT, () => console.log('API running on port ' + PORT)))
