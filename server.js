@@ -1,4 +1,4 @@
-// QR Restaurant SaaS Ultra v4.0 - Express + SQLite
+// QR Restaurant SaaS Ultra v5.0 - Express + SQLite
 const express = require('express');
 const cors = require('cors');
 const sqlite3 = require('sqlite3').verbose();
@@ -49,6 +49,9 @@ const DEFAULT_SETTINGS = {
   currency: '৳',
   delivery_charge: 0,
   accept_orders: true,
+  menu_img_size: '1 / 1',
+  banner_size: 'medium',
+  qr_size: 220,
   google_url: 'https://accounts.google.com',
   facebook_url: 'https://www.facebook.com',
   gmail_url: 'https://mail.google.com',
@@ -63,10 +66,17 @@ function parseSettings(raw) {
   let obj = {};
   try { obj = JSON.parse(raw || '{}'); } catch (e) { obj = {}; }
   const charge = obj.delivery_charge !== undefined ? Number(obj.delivery_charge) : Number(obj.service_charge || 0);
+  const qrSize = Math.min(360, Math.max(150, parseInt(obj.qr_size, 10) || 220));
+  const allowedRatio = ['1 / 1', '4 / 3', '16 / 10', '3 / 4'];
+  const allowedBanner = ['compact', 'medium', 'large'];
   return {
     ...DEFAULT_SETTINGS,
     ...obj,
+    theme: obj.theme === 'light' ? 'light' : 'dark',
     delivery_charge: Number.isFinite(charge) && charge >= 0 ? charge : 0,
+    qr_size: qrSize,
+    menu_img_size: allowedRatio.includes(obj.menu_img_size) ? obj.menu_img_size : '1 / 1',
+    banner_size: allowedBanner.includes(obj.banner_size) ? obj.banner_size : 'medium',
     google_url: safeUrl(obj.google_url) || DEFAULT_SETTINGS.google_url,
     facebook_url: safeUrl(obj.facebook_url) || DEFAULT_SETTINGS.facebook_url,
     gmail_url: safeUrl(obj.gmail_url) || DEFAULT_SETTINGS.gmail_url,
@@ -186,7 +196,6 @@ async function init() {
       'INSERT INTO reviews(restaurant_id,customer_name,rating,comment) VALUES(?,?,?,?)',
       [r, 'রাফি আহমেদ', 5, 'অর্ডার সিস্টেম, মেনু ও সার্ভিস দারুণ!']
     );
-    console.log('Seeded demo restaurant -> slug: demo');
   }
 }
 
@@ -409,7 +418,7 @@ app.post('/api/order', wrap(async (req, res) => {
   let t = 0;
   if (order_type === 'dine-in') {
     t = parseInt(table, 10);
-    if (!(t >= 1 && t <= 999)) return res.status(400).json({ error: 'সঠিক টেবিল নম্বর দিন' });
+    if (!(t >= 1 && t <= 9999)) return res.status(400).json({ error: 'সঠিক টেবিল নম্বর দিন' });
   } else if (order_type === 'parcel') {
     if (!String(customer_name).trim() || !String(customer_phone).trim()) {
       return res.status(400).json({ error: 'পার্সেলের জন্য নাম ও মোবাইল নম্বর দিন' });
@@ -446,7 +455,7 @@ app.post('/api/order', wrap(async (req, res) => {
     [
       r.id, order_type, t,
       String(customer_name).trim().slice(0, 60),
-      String(customer_phone).trim().slice(0, 30),
+      String(customer_phone).trim().slice(0, 35),
       String(delivery_address).trim().slice(0, 200),
       String(booking_date).trim().slice(0, 30),
       String(booking_time).trim().slice(0, 30),
@@ -459,7 +468,8 @@ app.post('/api/order', wrap(async (req, res) => {
       String(note || '').slice(0, 250)
     ]
   );
-  res.json({ id: o.lastID, subtotal, delivery_charge: deliveryCharge, total });
+  const created = await get('SELECT strftime("%s", created_at) AS created_unix, strftime("%s", "now") AS now_unix FROM orders WHERE id=?', [o.lastID]);
+  res.json({ id: o.lastID, subtotal, delivery_charge: deliveryCharge, total, created_unix: Number(created.created_unix), now_unix: Number(created.now_unix) });
 }));
 
 app.get('/api/my-orders', wrap(async (req, res) => {
@@ -467,11 +477,69 @@ app.get('/api/my-orders', wrap(async (req, res) => {
   const sk = String(req.query.sk || '');
   if (!r || sk.length < 8) return res.json([]);
   const rows = await all(
-    `SELECT id, order_type, table_no, customer_name, booking_date, booking_time, guests, items, subtotal, delivery_charge, total, note, status, updated_at, created_at
+    `SELECT id, order_type, table_no, customer_name, booking_date, booking_time, guests, items, subtotal, delivery_charge, total, note, status, updated_at, created_at,
+            strftime('%s', created_at) AS created_unix, strftime('%s', 'now') AS now_unix
      FROM orders WHERE restaurant_id=? AND session_key=? ORDER BY id DESC LIMIT 30`,
     [r.id, sk]
   );
-  res.json(rows.map((o) => ({ ...o, items: JSON.parse(o.items) })));
+  res.json(rows.map((o) => ({
+    ...o,
+    items: JSON.parse(o.items),
+    created_unix: Number(o.created_unix),
+    now_unix: Number(o.now_unix)
+  })));
+}));
+
+// Cancel single item or entire order within 2 minutes (120 seconds)
+app.post('/api/my-orders/:id/cancel-item', wrap(async (req, res) => {
+  const r = await getRest(req.body.restaurant || req.query.r);
+  const sk = String(req.body.session_key || '');
+  const itemIndex = req.body.item_index !== undefined ? parseInt(req.body.item_index, 10) : -1;
+  if (!r || sk.length < 8) return res.status(400).json({ error: 'সেশন সঠিক নয়' });
+
+  const order = await get(
+    `SELECT *, (strftime('%s', 'now') - strftime('%s', created_at)) AS age_sec
+     FROM orders WHERE id=? AND restaurant_id=? AND session_key=?`,
+    [req.params.id, r.id, sk]
+  );
+  if (!order) return res.status(404).json({ error: 'অর্ডার পাওয়া যায়নি' });
+  if (order.status === 'cancelled' || order.status === 'done') {
+    return res.status(400).json({ error: 'এই অর্ডারটি আর বাতিল করা যাবে না' });
+  }
+  if (Number(order.age_sec) > 120) {
+    return res.status(400).json({ error: 'অর্ডারের ২ মিনিট পার হয়ে গেছে—এখন আর ক্যান্সেল করা যাবে না' });
+  }
+
+  let items = [];
+  try { items = JSON.parse(order.items || '[]'); } catch (e) { items = []; }
+
+  if (itemIndex >= 0 && itemIndex < items.length) {
+    if (items[itemIndex].qty > 1) {
+      items[itemIndex].qty -= 1;
+    } else {
+      items.splice(itemIndex, 1);
+    }
+  } else {
+    items = [];
+  }
+
+  if (items.length === 0) {
+    await run(
+      "UPDATE orders SET items='[]', subtotal=0, delivery_charge=0, total=0, status='cancelled', updated_at=CURRENT_TIMESTAMP WHERE id=?",
+      [order.id]
+    );
+    return res.json({ ok: true, cancelled_all: true });
+  }
+
+  const subtotal = items.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty) || 0), 0);
+  const deliveryCharge = Number(order.delivery_charge) || 0;
+  const total = Math.round((subtotal + deliveryCharge) * 100) / 100;
+
+  await run(
+    'UPDATE orders SET items=?, subtotal=?, total=?, updated_at=CURRENT_TIMESTAMP WHERE id=?',
+    [JSON.stringify(items), subtotal, total, order.id]
+  );
+  res.json({ ok: true, cancelled_all: false, subtotal, total });
 }));
 
 app.get('/api/messages', wrap(async (req, res) => {
@@ -597,7 +665,7 @@ app.delete('/api/admin/menu/:id', auth, wrap(async (req, res) => {
   r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'আইটেম পাওয়া যায়নি' });
 }));
 
-app.get('/', (_, res) => res.send('QR Restaurant SaaS Ultra v4.0 API is running'));
+app.get('/', (_, res) => res.send('QR Restaurant SaaS Ultra v5.0 API is running'));
 
 init()
   .then(() => app.listen(PORT, () => console.log('API running on port ' + PORT)))
