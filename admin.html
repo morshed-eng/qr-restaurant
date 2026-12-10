@@ -267,7 +267,7 @@ button{cursor:pointer;font:inherit}
       </div>
     </div>
 
-    <!-- PAGE 3: MESSAGES & ADS -->
+    <!-- PAGE 3: MESSAGES, ADS & HELP GUIDE EDITOR -->
     <div id="p-ads" class="hide">
       <div class="card">
         <h3>📢 অ্যাড / অফার ব্যানার</h3>
@@ -285,17 +285,36 @@ button{cursor:pointer;font:inherit}
       </div>
 
       <div class="card">
+        <h3>❓ Help পেজ এডিট / ডিলিট (রেস্টুরেন্ট মালিক গাইড)</h3>
+        <p class="mut">কাস্টমার পেজের ওপরে ডান দিকের Help বাটনে ক্লিক করলে মালিক কীভাবে এই ওয়েবসাইট চালাবেন তার Text, Image বা Video দেখা যাবে। এখান থেকে এডিট বা মুছে ফেলতে পারবেন।</p>
+        <input id="helpTitle" placeholder="Help শিরোনাম">
+        <textarea id="helpText" rows="4" placeholder="ওয়েবসাইট ব্যবহারের নির্দেশিকা (Text) লিখুন..."></textarea>
+        <div class="grid2">
+          <select id="helpMediaType">
+            <option value="image">🖼️ ছবি (Image)</option>
+            <option value="video">🎬 ভিডিও (Video)</option>
+          </select>
+          <input id="helpMediaFile" type="file" accept="image/*,video/mp4,video/webm" onchange="handleHelpFile(this)">
+        </div>
+        <input id="helpMediaUrl" placeholder="ছবি বা ভিডিওর লিংক (URL) অথবা ফাইল সিলেক্ট করুন">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" type="button" onclick="saveHelpGuide()">Help সেভ / আপডেট করুন</button>
+          <button class="btn bad" type="button" onclick="deleteHelpGuide()">🗑️ Help মুছে ফেলুন</button>
+        </div>
+      </div>
+
+      <div class="card">
         <h3>💬 কাস্টমার মেসেজ ও রিপ্লাই</h3>
         <div id="adminMsgList"></div>
       </div>
     </div>
 
-    <!-- PAGE 4: QR GENERATOR ("x" TO "xxx", UNLIMITED RANGE, CUSTOM SIZE, 1 QR PER PRINT PAGE) -->
+    <!-- PAGE 4: QR GENERATOR ("x" TO "xxx", DEFAULT 240px, 1 QR PER PRINT PAGE) -->
     <div id="p-qr" class="hide">
       <div class="card">
         <div class="no-print">
           <h3>📱 ব্যাচ টেবিল QR কোড জেনারেটর</h3>
-          <p class="mut">শুরুর টেবিল ("x") ও শেষ টেবিল ("xxx") দিয়ে Generate চাপুন। রিফ্রেশ করলেও সেভ থাকবে এবং প্রিন্ট করলে প্রতি পেজে ১টি QR আসবে।</p>
+          <p class="mut">শুরুর টেবিল ("x") ও শেষ টেবিল ("xxx") দিয়ে Generate চাপুন। ডিফল্ট QR সাইজ <b>240px</b> রাখা হয়েছে।</p>
           <div class="grid2">
             <div>
               <label class="mut">শুরুর টেবিল নম্বর ("x")</label>
@@ -307,7 +326,7 @@ button{cursor:pointer;font:inherit}
             </div>
             <div>
               <label class="mut">QR কোড সাইজ (px)</label>
-              <input id="qrPx" type="number" min="140" max="420" value="220" oninput="saveQrPrefs()">
+              <input id="qrPx" type="number" min="140" max="420" value="240" oninput="saveQrPrefs()">
             </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -388,7 +407,7 @@ button{cursor:pointer;font:inherit}
 <nav class="admin-nav hide" id="adminNav">
   <button id="an-orders" class="on" type="button" onclick="openPage('orders')"><i>📋</i>Orders</button>
   <button id="an-menu" type="button" onclick="openPage('menu')"><i>🍔</i>Menu</button>
-  <button id="an-ads" type="button" onclick="openPage('ads')"><i>📢</i>Ads/Chat</button>
+  <button id="an-ads" type="button" onclick="openPage('ads')"><i>📢</i>Ads/Help</button>
   <button id="an-qr" type="button" onclick="openPage('qr')"><i>📱</i>QR</button>
   <button id="an-settings" type="button" onclick="openPage('settings')"><i>⚙️</i>Settings</button>
 </nav>
@@ -639,6 +658,83 @@ async function loadProfile() {
   $('#adTitle').value = cfg.ad_title || '';
   $('#adMedia').value = cfg.ad_media || '';
   $('#adLink').value = cfg.ad_link || '';
+
+  const hg = cfg.help_guide || {};
+  $('#helpTitle').value = hg.title || '';
+  $('#helpText').value = hg.text || '';
+  $('#helpMediaType').value = hg.media_type || 'image';
+  $('#helpMediaUrl').value = hg.media_url || '';
+}
+
+function handleHelpFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  if (file.size > 2000000) {
+    alert('ফাইলটি ২ MB-এর কম হতে হবে অথবা সরাসরি URL দিন');
+    input.value = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    $('#helpMediaUrl').value = reader.result;
+    $('#helpMediaType').value = file.type.startsWith('video/') ? 'video' : 'image';
+  };
+  reader.readAsDataURL(file);
+}
+
+async function saveHelpGuide() {
+  const curCfg = (restInfo && restInfo.settings) || {};
+  const r = await fetch(API + '/api/admin/profile', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify({
+      name: restInfo.name,
+      settings: {
+        ...curCfg,
+        help_guide: {
+          enabled: true,
+          title: $('#helpTitle').value.trim() || 'ব্যবহার নির্দেশিকা',
+          text: $('#helpText').value.trim(),
+          media_type: $('#helpMediaType').value,
+          media_url: $('#helpMediaUrl').value.trim()
+        }
+      }
+    })
+  });
+  const d = await r.json();
+  if (!r.ok) return alert(d.error);
+  restInfo = d.restaurant;
+  showToast('✅ Help গাইড সেভ হয়েছে!');
+}
+
+async function deleteHelpGuide() {
+  if (!confirm('Help গাইডের তথ্য কি মুছে ফেলবেন?')) return;
+  const curCfg = (restInfo && restInfo.settings) || {};
+  const r = await fetch(API + '/api/admin/profile', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify({
+      name: restInfo.name,
+      settings: {
+        ...curCfg,
+        help_guide: {
+          enabled: false,
+          title: '',
+          text: '',
+          media_type: 'image',
+          media_url: ''
+        }
+      }
+    })
+  });
+  const d = await r.json();
+  if (!r.ok) return alert(d.error);
+  restInfo = d.restaurant;
+  $('#helpTitle').value = '';
+  $('#helpText').value = '';
+  $('#helpMediaUrl').value = '';
+  if ($('#helpMediaFile')) $('#helpMediaFile').value = '';
+  showToast('🗑️ Help গাইড মুছে ফেলা হয়েছে!');
 }
 
 async function saveSettings() {
@@ -979,7 +1075,7 @@ function saveQrPrefs() {
   const prefs = {
     start: parseInt($('#qrStart').value, 10) || 1,
     end: parseInt($('#qrEnd').value, 10) || 1,
-    px: Math.min(420, Math.max(140, parseInt($('#qrPx').value, 10) || 220))
+    px: Math.min(420, Math.max(140, parseInt($('#qrPx').value, 10) || 240))
   };
   localStorage.setItem('qr_prefs_' + (restInfo ? restInfo.slug : 'default'), JSON.stringify(prefs));
 }
@@ -991,11 +1087,13 @@ function restoreQrPrefs() {
       const p = JSON.parse(raw);
       if (p.start) $('#qrStart').value = p.start;
       if (p.end) $('#qrEnd').value = p.end;
-      if (p.px) $('#qrPx').value = p.px;
-    } else if (restInfo && restInfo.settings && restInfo.settings.qr_size) {
-      $('#qrPx').value = restInfo.settings.qr_size;
+      $('#qrPx').value = p.px || 240;
+    } else {
+      $('#qrPx').value = (restInfo && restInfo.settings && restInfo.settings.qr_size) || 240;
     }
-  } catch (e) {}
+  } catch (e) {
+    $('#qrPx').value = 240;
+  }
 }
 
 function genBatchQR(showNotice = true) {
@@ -1003,7 +1101,7 @@ function genBatchQR(showNotice = true) {
   saveQrPrefs();
   let x = parseInt($('#qrStart').value, 10) || 1;
   let xxx = parseInt($('#qrEnd').value, 10) || x;
-  const px = Math.min(420, Math.max(140, parseInt($('#qrPx').value, 10) || 220));
+  const px = Math.min(420, Math.max(140, parseInt($('#qrPx').value, 10) || 240));
   if (x < 1) x = 1;
   if (xxx < x) xxx = x;
 
