@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--sf:#f6f7f9;--ink:#14181f;--mut:#6b7280;--line:#e8eaee;--pri:#e8590c;--on:#fff;--sh:0 6px 24px rgba(16,24,40,.08)}
+html[data-theme=dark]{--bg:#0e1116;--sf:#171b22;--ink:#f1f3f5;--mut:#9aa3af;--line:#262c36;--sh:none}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]):not([data-theme=dark]){--bg:#0e1116;--sf:#171b22;--ink:#f1f3f5;--mut:#9aa3af;--line:#262c36;--sh:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,"Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:110px}
+.hide{display:none!important}button{font:inherit;cursor:pointer}
+#splash{position:fixed;inset:0;background:radial-gradient(circle at 30% 20%,var(--pri),#111 140%);color:#fff;z-index:100;display:flex;align-items:center;justify-content:center;text-align:center;transition:opacity .6s,visibility .6s}
+#splash.out{opacity:0;visibility:hidden}
+.dot{width:14px;height:14px;border-radius:50%;background:#fff;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{transform:scale(1.8);opacity:.3}}
+.sp{padding:24px}.sw{font-size:1.1rem;letter-spacing:.3em;text-transform:uppercase;opacity:0;animation:fade .8s .1s forwards}
+.sp h1{font-size:clamp(2rem,9vw,3.4rem);margin:12px 0;font-weight:700;line-height:1.2}
+.sp h1 span{display:inline-block;opacity:0;margin:0 .15em;transform:translateY(24px) scale(.96);filter:blur(8px);animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards}
+.sl{height:3px;width:0;background:#fff;margin:14px auto 0;border-radius:3px;animation:line 1.2s .9s forwards}
+@keyframes rise{to{opacity:1;transform:none;filter:none}}@keyframes fade{to{opacity:.85}}@keyframes line{to{width:90px}}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:10px 14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;min-width:0}.brand img{width:36px;height:36px;border-radius:10px;object-fit:cover}.brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{display:flex;gap:6px}.ic button{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1.05rem}
+.hero{margin:12px 14px;border-radius:24px;padding:34px 20px;color:#fff;text-align:center;background:linear-gradient(135deg,var(--pri),#1a1a1a) center/cover;position:relative;overflow:hidden;box-shadow:var(--sh)}
+.hero small{letter-spacing:.25em;text-transform:uppercase;opacity:.9;animation:up .8s both}.hero h2{font-size:clamp(1.8rem,8vw,2.6rem);margin:8px 0;line-height:1.2;animation:up .8s .15s both}.hero p{opacity:.9;margin:0 0 18px;animation:up .8s .3s both}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+.cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;animation:up .8s .45s both}.cta button{padding:12px 22px;border-radius:99px;border:1.5px solid #fff;background:transparent;color:#fff;font-weight:600}.cta button.p{background:#fff;color:#111}
+.tb{display:inline-block;background:rgba(255,255,255,.2);padding:4px 14px;border-radius:99px;margin-top:12px;font-weight:600}
+.srw{position:sticky;top:59px;z-index:15;background:var(--bg);padding:8px 14px 6px}
+.srw input{width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--sf);color:var(--ink);font:inherit}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}.chips button{white-space:nowrap;padding:7px 16px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:500}.chips button.on{background:var(--pri);color:var(--on);border-color:var(--pri)}
+.snap{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 14px;scrollbar-width:none}
+.bn{flex:0 0 72%;max-width:320px;aspect-ratio:1/1;scroll-snap-align:center;border-radius:20px;color:#fff;background:linear-gradient(135deg,var(--pri),#222) center/cover;position:relative;overflow:hidden;cursor:pointer;box-shadow:var(--sh)}
+.bn .t{position:absolute;inset:auto 0 0 0;padding:40px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.8))}.bn b{display:block;font-size:1.1rem}
+main{max-width:900px;margin:0 auto;padding:4px 14px}
+.offer{background:var(--sf);border-radius:16px;padding:12px 14px;margin:8px 0;display:flex;gap:12px;align-items:center;cursor:pointer}.offer img{width:64px;height:64px;border-radius:12px;object-fit:cover}
+.tag{font-size:.72rem;padding:2px 9px;border-radius:99px;background:var(--pri);color:var(--on);font-weight:700;margin-right:6px}.tag.ad{background:var(--line);color:var(--mut)}
+h3.cn{font-size:1.15rem;margin:22px 0 10px;display:flex;align-items:center;gap:10px}h3.cn:after{content:"";flex:1;border-top:1.5px dotted var(--line)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
+.it{background:var(--bg);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--sh);display:flex;flex-direction:column}
+.im{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:var(--sf);cursor:pointer}.ph{display:flex;align-items:center;justify-content:center;font-size:2.6rem}
+.ib{padding:10px 12px 12px;display:flex;flex-direction:column;flex:1}.ib b{font-size:.98rem;line-height:1.3}.ib small{color:var(--mut)}.ib .d{font-size:.82rem;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pr{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;gap:6px}.pr strong{font-size:1.05rem}.pr strong small{font-weight:400}
+.add{background:var(--pri);color:var(--on);border:0;border-radius:12px;padding:8px 14px;font-weight:600}.q{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--pri);background:none;color:var(--pri);font-size:1.1rem;line-height:1}.ctl{display:flex;align-items:center;gap:7px}.n{min-width:16px;text-align:center;font-weight:700}
+.sk{height:230px;border-radius:20px;background:linear-gradient(90deg,var(--sf),var(--line),var(--sf));background-size:200% 100%;animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}
+.msg{text-align:center;color:var(--mut);padding:30px 10px}
+.bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:560px;margin:auto;background:var(--ink);color:var(--bg);border-radius:20px;padding:10px 12px 10px 18px;display:none;align-items:center;justify-content:space-between;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.3)}.bar.on{display:flex}.bar small{opacity:.7;display:block}.bar strong{font-size:1.15rem}
+.go{background:var(--pri);color:var(--on);border:0;border-radius:14px;padding:12px 20px;font-weight:700;font-size:1rem}.go:disabled{opacity:.5}.wide{width:100%}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}.ov.on{display:flex}
+.box{background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px;animation:sheet .3s}@keyframes sheet{from{transform:translateY(40px);opacity:0}}
+.box h3{margin:0 0 12px;font-size:1.2rem}.box input,.box select,.box textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--sf);color:var(--ink);font:inherit;margin-bottom:8px}
+.opt{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.opt button{padding:9px 15px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}.opt button.on{border-color:var(--pri);background:var(--pri);color:var(--on)}
+.note{background:var(--sf);border-radius:12px;padding:11px;margin-bottom:8px;font-size:.93rem}.sqv{width:100%;aspect-ratio:1/1;border:0;border-radius:16px;background:#000;object-fit:cover;display:block;margin-bottom:10px}
+.rv{background:var(--sf);border-radius:14px;padding:12px;margin-bottom:8px}.star{color:#f59f00;letter-spacing:2px}.st{background:none;border:0;font-size:1.8rem;color:#f59f00;padding:0 2px}
+.card{background:var(--sf);border-radius:16px;padding:14px}
+.steps{display:flex;justify-content:space-between;margin:14px 0}.stp{flex:1;text-align:center;font-size:.8rem;color:var(--mut);position:relative}.stp i{display:block;width:26px;height:26px;border-radius:50%;background:var(--line);margin:0 auto 4px;line-height:26px;font-style:normal;color:var(--mut)}.stp.on{color:var(--ink);font-weight:600}.stp.on i{background:var(--pri);color:var(--on)}
+.about{background:var(--sf);border-radius:20px;padding:20px;margin:22px 0;text-align:center}.about h3{margin:0 0 8px}.about p{color:var(--mut);white-space:pre-line}
+footer{max-width:900px;margin:10px auto;padding:0 14px;color:var(--mut)}footer a{color:var(--ink);margin-right:12px}
+.wa{position:fixed;right:14px;bottom:100px;width:48px;height:48px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;font-size:1.4rem;text-decoration:none;z-index:25;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;z-index:200;box-shadow:var(--sh)}
+</style>
+</head>
+<body>
+<div id="splash"><div class="dot"></div></div>
+<div class="top"><div class="brand"><img id="logo" class="hide" alt=""><span id="rname">…</span></div><div class="ic"><button id="bBook" onclick="openBook()" title="Book">📅</button><button id="bTrk" onclick="openTrack()" title="Track">📦</button><button onclick="openSet()" title="Settings">⚙️</button></div></div>
+<section class="hero" id="hero"><small id="hw"></small><h2 id="hn"></h2><p id="ht"></p><div class="cta"><button class="p" id="cBook" onclick="openBook()"></button><button id="cOrd" onclick="goMenu()"></button></div><div class="tb hide" id="tbl"></div></section>
+<div class="srw hide" id="srw"><input id="sr" oninput="term=this.value;menu()"><div class="chips" id="chips"></div></div>
+<div id="banners" class="snap hide"></div>
+<main><div id="offers"></div><div id="menu"><div class="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div><div id="about"></div><section id="rv"></section></main>
+<footer id="ft"></footer>
+<a id="wa" class="wa hide" target="_blank" rel="noopener">💬</a>
+<div class="bar" id="bar"><div><small id="cnt"></small><strong id="tot"></strong></div><button class="go" id="goB" onclick="checkout()"></button></div>
+<div class="ov" id="ov" onclick="if(event.target===this)closeM()"><div class="box" id="ovb"></div></div>
+
+<script>
+const API = 'https://qr-restaurant-qzs7.onrender.com';
+const q = new URLSearchParams(location.search), slug = q.get('r') || 'demo', tableQ = parseInt(q.get('table'), 10) || 0;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const IMG = (p) => (p ? API + p : '');
+let D = null, cart = {}, term = '', cat = '', rate = 0, F = {}, TK = null, cfg = {};
+let P = { lang: 'bn', theme: 'auto', digits: 'en', sound: true, tone: 0, vol: .7, ...JSON.parse(localStorage.getItem('pref') || '{}') };
+let type = tableQ ? 'dine-in' : 'parcel', pay = 'cod';
+
+// ---------- language ----------
+const L = {
+bn: { wel: 'স্বাগতম', book: 'টেবিল বুক করুন', ord: 'অর্ডার করুন', srch: '🔍 খুঁজুন… (বাংলা বা English)', all: 'সব', add: 'যোগ করুন', itm: 'টি আইটেম', none: 'কিছু পাওয়া যায়নি।', fail: 'লোড করা যায়নি। একটু পরে আবার চেষ্টা করুন।',
+  dine: '🍽️ বসে খাব', parcel: '🥡 পার্সেল / ডেলিভারি', tbl: 'টেবিল', tblno: 'টেবিল নম্বর', name: 'আপনার নাম', mob: 'মোবাইল (01XXXXXXXXX)', dist: 'জেলা বাছুন', upz: 'উপজেলা', vil: 'গ্রাম / এলাকা', road: 'রোড / বাড়ি নং', note: 'নোট (যেমন: ঝাল কম)', when: 'কখন নেবেন? (ঐচ্ছিক, আগে থেকে অর্ডার)',
+  pay: 'পেমেন্ট', cod: 'ক্যাশ (হাতে হাতে)', paynote: 'নম্বরে টাকা পাঠিয়ে Transaction ID লিখুন', trx: 'Transaction ID', total: 'মোট', send: 'অর্ডার পাঠান', sending: 'পাঠানো হচ্ছে…', confirm: 'অর্ডার নিশ্চিত করুন',
+  ok: 'অর্ডার সফল হয়েছে! 🎉', ono: 'অর্ডার নং', track: 'অর্ডার ট্র্যাকিং', trk: 'ট্র্যাক করুন', ent: 'অর্ডার নম্বর', recent: 'সাম্প্রতিক অর্ডার', cancelled: 'অর্ডার বাতিল হয়েছে',
+  st: { pending: 'পেন্ডিং', preparing: 'প্রস্তুত হচ্ছে', ready: 'রেডি', done: 'সম্পন্ন' }, bt: 'টেবিল বুকিং', guests: 'কতজন', date: 'তারিখ', time: 'সময়', bsend: 'বুকিং পাঠান', bok: 'বুকিং পাঠানো হয়েছে! নিশ্চিত করতে আমরা ফোন করব।',
+  rv: 'রিভিউ ও মন্তব্য', yo: 'আপনার মতামত দিন', nm: 'আপনার নাম (ঐচ্ছিক)', cm: 'আপনার মন্তব্য লিখুন…', sub: 'জমা দিন', norv: 'এখনো কোনো রিভিউ নেই।', rate: 'আগে তারা (★) দিয়ে রেটিং দিন', thx: 'ধন্যবাদ! রিভিউ জমা হয়েছে।',
+  set: 'সেটিংস', lang: 'ভাষা', theme: 'থিম', auto: 'অটো', light: 'লাইট', dark: 'ডার্ক', dig: 'সংখ্যা', snd: 'নোটিফিকেশন সাউন্ড', on: 'চালু', off: 'বন্ধ', tone: 'সাউন্ড নম্বর (১–১৫০)', vol: 'ভলিউম', gl: 'লগইন (ঐচ্ছিক)', lo: 'লগআউট', my: 'আমার অর্ডার', close: 'বন্ধ করুন', offer: 'অফার', ad: 'বিজ্ঞাপন', vid: '▶ ভিডিও', about: 'আমাদের সম্পর্কে', more: 'আরও পড়ুন', less: 'কম দেখান',
+  closed: 'এই মুহূর্তে অর্ডার নেওয়া বন্ধ।', guest: 'লগইন ছাড়াই অর্ডার ও বুকিং করা যায়।', fill: 'সব ঘর ঠিকভাবে পূরণ করুন', nf: 'অর্ডার পাওয়া যায়নি', itemsw: { restaurant: 'খাবার', grocery: 'পণ্য', vegetable: 'সবজি', pharmacy: 'পণ্য', bakery: 'আইটেম', other: 'পণ্য' } },
+en: { wel: 'Welcome to', book: 'Book a Table', ord: 'Order Now', srch: '🔍 Search… (Bangla or English)', all: 'All', add: 'Add', itm: 'items', none: 'Nothing found.', fail: 'Could not load. Please try again shortly.',
+  dine: '🍽️ Dine in', parcel: '🥡 Parcel / Delivery', tbl: 'Table', tblno: 'Table number', name: 'Your name', mob: 'Mobile (01XXXXXXXXX)', dist: 'Select district', upz: 'Upazila', vil: 'Village / Area', road: 'Road / House no.', note: 'Note (e.g. less spicy)', when: 'When do you want it? (optional, pre-order)',
+  pay: 'Payment', cod: 'Cash', paynote: 'Send the money to this number, then enter the Transaction ID', trx: 'Transaction ID', total: 'Total', send: 'Place order', sending: 'Sending…', confirm: 'Confirm order',
+  ok: 'Order placed! 🎉', ono: 'Order no.', track: 'Order tracking', trk: 'Track', ent: 'Order number', recent: 'Recent orders', cancelled: 'Order cancelled',
+  st: { pending: 'Pending', preparing: 'Preparing', ready: 'Ready', done: 'Done' }, bt: 'Table booking', guests: 'Guests', date: 'Date', time: 'Time', bsend: 'Send booking', bok: 'Booking sent! We will call you to confirm.',
+  rv: 'Reviews & comments', yo: 'Share your opinion', nm: 'Your name (optional)', cm: 'Write your comment…', sub: 'Submit', norv: 'No reviews yet.', rate: 'Please select a star rating first', thx: 'Thank you! Review submitted.',
+  set: 'Settings', lang: 'Language', theme: 'Theme', auto: 'Auto', light: 'Light', dark: 'Dark', dig: 'Numbers', snd: 'Notification sound', on: 'On', off: 'Off', tone: 'Sound number (1–150)', vol: 'Volume', gl: 'Login (optional)', lo: 'Log out', my: 'My orders', close: 'Close', offer: 'Offer', ad: 'Ad', vid: '▶ Video', about: 'About us', more: 'Read more', less: 'Show less',
+  closed: 'Ordering is currently closed.', guest: 'You can order and book without logging in.', fill: 'Please fill all fields correctly', nf: 'Order not found', itemsw: { restaurant: 'dishes', grocery: 'products', vegetable: 'vegetables', pharmacy: 'products', bakery: 'items', other: 'products' } } };
+const t = (k) => L[P.lang][k];
+const num = (x) => (P.digits === 'bn' ? String(x).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]) : String(x)); // normal 123 by default
+const money = (n) => '৳' + num(Math.round(n * 100) / 100);
+const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+const DISTRICTS = 'বাগেরহাট|Bagerhat;বান্দরবান|Bandarban;বরগুনা|Barguna;বরিশাল|Barishal;ভোলা|Bhola;বগুড়া|Bogura;ব্রাহ্মণবাড়িয়া|Brahmanbaria;চাঁদপুর|Chandpur;চাঁপাইনবাবগঞ্জ|Chapainawabganj;চট্টগ্রাম|Chattogram;চুয়াডাঙ্গা|Chuadanga;কক্সবাজার|Cox\'s Bazar;কুমিল্লা|Cumilla;ঢাকা|Dhaka;দিনাজপুর|Dinajpur;ফরিদপুর|Faridpur;ফেনী|Feni;গাইবান্ধা|Gaibandha;গাজীপুর|Gazipur;গোপালগঞ্জ|Gopalganj;হবিগঞ্জ|Habiganj;জামালপুর|Jamalpur;যশোর|Jashore;ঝালকাঠি|Jhalokathi;ঝিনাইদহ|Jhenaidah;জয়পুরহাট|Joypurhat;খাগড়াছড়ি|Khagrachhari;খুলনা|Khulna;কিশোরগঞ্জ|Kishoreganj;কুড়িগ্রাম|Kurigram;কুষ্টিয়া|Kushtia;লক্ষ্মীপুর|Lakshmipur;লালমনিরহাট|Lalmonirhat;মাদারীপুর|Madaripur;মাগুরা|Magura;মানিকগঞ্জ|Manikganj;মেহেরপুর|Meherpur;মৌলভীবাজার|Moulvibazar;মুন্সিগঞ্জ|Munshiganj;ময়মনসিংহ|Mymensingh;নওগাঁ|Naogaon;নড়াইল|Narail;নারায়ণগঞ্জ|Narayanganj;নরসিংদী|Narsingdi;নাটোর|Natore;নেত্রকোণা|Netrokona;নীলফামারী|Nilphamari;নোয়াখালী|Noakhali;পাবনা|Pabna;পঞ্চগড়|Panchagarh;পটুয়াখালী|Patuakhali;পিরোজপুর|Pirojpur;রাজবাড়ী|Rajbari;রাজশাহী|Rajshahi;রাঙ্গামাটি|Rangamati;রংপুর|Rangpur;সাতক্ষীরা|Satkhira;শরীয়তপুর|Shariatpur;শেরপুর|Sherpur;সিরাজগঞ্জ|Sirajganj;সুনামগঞ্জ|Sunamganj;সিলেট|Sylhet;টাঙ্গাইল|Tangail;ঠাকুরগাঁও|Thakurgaon'.split(';').map((x) => x.split('|'));
+
+// ---------- smart search: Bangla, English and Banglish all find the same item ----------
+const BM = { 'অ': 'o', 'আ': 'a', 'ই': 'i', 'ঈ': 'i', 'উ': 'u', 'ঊ': 'u', 'ঋ': 'ri', 'এ': 'e', 'ঐ': 'oi', 'ও': 'o', 'ঔ': 'ou', 'ক': 'k', 'খ': 'kh', 'গ': 'g', 'ঘ': 'gh', 'ঙ': 'ng', 'চ': 'ch', 'ছ': 'ch', 'জ': 'j', 'ঝ': 'jh', 'ঞ': 'n', 'ট': 't', 'ঠ': 'th', 'ড': 'd', 'ঢ': 'dh', 'ণ': 'n', 'ত': 't', 'থ': 'th', 'দ': 'd', 'ধ': 'dh', 'ন': 'n', 'প': 'p', 'ফ': 'ph', 'ব': 'b', 'ভ': 'bh', 'ম': 'm', 'য': 'y', '\u09df': 'y', '\u09dc': 'r', '\u09dd': 'r', 'র': 'r', 'ল': 'l', 'শ': 'sh', 'ষ': 'sh', 'স': 's', 'হ': 'h', 'ৎ': 't', 'ং': 'ng', 'ঃ': 'h', 'া': 'a', 'ি': 'i', 'ী': 'i', 'ু': 'u', 'ূ': 'u', 'ৃ': 'ri', 'ে': 'e', 'ৈ': 'oi', 'ো': 'o', 'ৌ': 'ou', '়': '', '্': '', 'ঁ': '' };
+function skel(s) { // reduce any text to its consonant "sound skeleton"
+  s = [...String(s).replace(/(^|\s)য/g, '$1জ')].map((c) => (c in BM ? BM[c] : '০১২৩৪৫৬৭৮৯'.includes(c) ? '০১২৩৪৫৬৭৮৯'.indexOf(c) : c)).join('').toLowerCase();
+  return s.replace(/ck/g, 'k').replace(/ph/g, 'p').replace(/sh|ch/g, 's').replace(/[tdbkg]h/g, (m) => m[0]).replace(/[cqx]/g, 'k').replace(/z/g, 'j').replace(/f/g, 'p').replace(/v/g, 'b').replace(/w/g, 'u').replace(/[aeiouyh\s\W_]/g, '').replace(/(.)\1+/g, '$1');
+}
+const norm = (s) => String(s).toLowerCase().replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+function match(i, qy) {
+  if (norm(i.name + ' ' + i.name_en + ' ' + i.category + ' ' + i.description).includes(qy)) return true;
+  const k = skel(qy); return k.length > 1 && i._k.includes(k);
+}
+
+// ---------- sounds: 150 notification tones + 150 alarm tones, generated in the browser ----------
+const AC = () => window._ac || (window._ac = new (window.AudioContext || window.webkitAudioContext)());
+function melody(n, alarm) { const k = n % 15, v = Math.floor(n / 15), W = ['sine', 'triangle', 'square', 'sawtooth'], B = [392, 440, 494, 523, 587];
+  return { notes: Array.from({ length: 3 + k % 3 }, (_, i) => ((k + 1) * (i + 2) * (alarm ? 7 : 5)) % 13), d: alarm ? .1 + (k % 3) * .03 : .14 + (k % 4) * .04, w: W[(alarm ? v + 1 : v) % 4], b: B[(alarm ? v + 2 : v) % 5] }; }
+function playTone(n, alarm, vol) {
+  const c = AC(), m = melody(n, alarm); c.resume(); let tm = c.currentTime + .02;
+  for (let r = 0; r < (alarm ? 3 : 1); r++) { m.notes.forEach((s) => { const o = c.createOscillator(), g = c.createGain(); o.type = m.w; o.frequency.value = m.b * 2 ** (s / 12);
+    g.gain.setValueAtTime(0, tm); g.gain.linearRampToValueAtTime(vol * (alarm ? .8 : .5), tm + .02); g.gain.exponentialRampToValueAtTime(.001, tm + m.d); o.connect(g).connect(c.destination); o.start(tm); o.stop(tm + m.d + .02); tm += m.d * 1.1; }); tm += .15; }
+  return tm - c.currentTime;
+}
+const ping = () => { if (P.sound) try { playTone(P.tone, false, P.vol); } catch (e) {} };
+const savePref = () => { localStorage.setItem('pref', JSON.stringify(P)); document.documentElement.setAttribute('lang', P.lang === 'en' ? 'en' : 'bn'); P.theme === 'auto' ? document.documentElement.removeAttribute('data-theme') : document.documentElement.setAttribute('data-theme', P.theme); };
+
+// ---------- helpers ----------
+const modal = (h) => { $('#ovb').innerHTML = h; $('#ov').classList.add('on'); };
+const closeM = () => { clearInterval(TK); $('#ov').classList.remove('on'); $('#ovb').innerHTML = ''; };
+function toast(m) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 3000); }
+const hdr = () => ({ 'Content-Type': 'application/json', ...(localStorage.ct ? { 'X-Customer': localStorage.ct } : {}) });
+const post = async (path, body) => { const r = await fetch(API + path, { method: 'POST', headers: hdr(), body: JSON.stringify(body) }), d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Error'); return d; };
+
+// ---------- load ----------
+async function load() {
+  try {
+    const r = await fetch(`${API}/api/menu?r=${encodeURIComponent(slug)}`), d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    D = d; D.items.forEach((i) => { i._k = skel(i.name + ' ' + i.name_en + ' ' + i.category + ' ' + i.description); });
+    savePref(); theme(); draw(); splash();
+  } catch (e) { $('#splash').remove(); $('#menu').innerHTML = `<p class="msg">${t('fail')}</p>`; }
+}
+function lum(h) { const c = [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16) / 255).map((v) => (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+function theme() {
+  const c = D.settings.color, s = document.documentElement.style; s.setProperty('--pri', c); s.setProperty('--on', lum(c) > .5 ? '#111' : '#fff');
+  $('#rname').textContent = D.restaurant; document.title = D.restaurant;
+  if (D.settings.logo) { $('#logo').src = IMG(D.settings.logo); $('#logo').classList.remove('hide'); }
+}
+function splash() {
+  const el = $('#splash'); if (!el) return;
+  if (!D.settings.features.welcome || sessionStorage.getItem('sp_' + slug)) { el.remove(); return; }
+  const wt = D.settings.welcome || t('wel');
+  el.innerHTML = `<div class="sp"><div class="sw">${esc(wt)}</div><h1>${D.restaurant.split(' ').map((w, i) => `<span style="animation-delay:${.3 + i * .18}s">${esc(w)}</span>`).join(' ')}</h1><div class="sl"></div></div>`;
+  sessionStorage.setItem('sp_' + slug, 1); setTimeout(() => el.classList.add('out'), 2600); setTimeout(() => el.remove(), 3300);
+}
+function draw() {
+  const s = D.settings, f = s.features;
+  $('#hw').textContent = s.welcome || t('wel'); $('#hn').textContent = D.restaurant; $('#ht').textContent = s.tagline;
+  $('#hero').style.backgroundImage = s.hero ? `linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.6)),url('${IMG(s.hero)}')` : '';
+  $('#cBook').textContent = '📅 ' + t('book'); $('#cOrd').textContent = '🍴 ' + t('ord'); $('#goB').textContent = t('ord');
+  $('#cBook').classList.toggle('hide', !f.booking); $('#bBook').classList.toggle('hide', !f.booking); $('#bTrk').classList.toggle('hide', !f.tracking);
+  $('#tbl').textContent = t('tbl') + ' ' + num(tableQ); $('#tbl').classList.toggle('hide', !tableQ);
+  $('#sr').placeholder = t('srch'); $('#srw').classList.toggle('hide', !f.search);
+  banners(); offers(); chips(); menu(); about(); reviews(); foot(); bar();
+}
+const goMenu = () => $('#menu').scrollIntoView({ behavior: 'smooth' });
+
+// ---------- banners, offers, ads ----------
+const kind = (k) => D.posts.filter((p) => p.kind === k);
+function banners() {
+  const l = D.settings.features.banners ? kind('banner') : []; $('#banners').classList.toggle('hide', !l.length);
+  $('#banners').innerHTML = l.map((p) => `<div class="bn" onclick="openPost(${p.id})" ${p.image ? `style="background-image:url('${esc(IMG(p.image))}')"` : ''}><div class="t"><b>${esc(p.title)}</b>${esc(p.body)}</div></div>`).join('');
+}
+function offers() {
+  const l = D.posts.filter((p) => p.kind === 'offer' || (p.kind === 'ad' && D.settings.features.ads));
+  $('#offers').innerHTML = l.map((p) => `<div class="offer" onclick="openPost(${p.id})">${p.image ? `<img src="${esc(IMG(p.image))}" alt="">` : ''}<div><span class="tag ${p.kind === 'ad' ? 'ad' : ''}">${p.kind === 'ad' ? t('ad') : '📌 ' + t('offer')}</span><b>${esc(p.title)}</b><small style="display:block;color:var(--mut)">${esc(p.body)}</small></div></div>`).join('');
+}
+function openPost(id) { const p = D.posts.find((x) => x.id === id); if (p && p.link) { fetch(`${API}/api/click/${id}`, { method: 'POST' }).catch(() => {}); window.open(p.link, '_blank', 'noopener'); } }
+
+// ---------- category chips + menu grid ----------
+function chips() {
+  $('#chips').innerHTML = [''].concat(D.categories).map((c) => `<button class="${cat === c ? 'on' : ''}" onclick="cat=this.dataset.c;chips();menu()" data-c="${esc(c)}">${c ? esc(c) : t('all')}</button>`).join('');
+}
+const ctl = (i) => cart[i.id] ? `<button class="q" onclick="chg(${i.id},-1)">−</button><span class="n">${num(cart[i.id])}</span><button class="q" onclick="chg(${i.id},1)">+</button>` : `<button class="add" onclick="chg(${i.id},1)">+ ${t('add')}</button>`;
+const card = (i) => `<div class="it">${i.image ? `<img class="im" src="${esc(IMG(i.image))}" alt="${esc(i.name)}" loading="lazy" onclick="show(${i.id})">` : `<div class="im ph" onclick="show(${i.id})">${D.settings.shop_type === 'restaurant' ? '🍽️' : '🛒'}</div>`}<div class="ib"><b>${esc(i.name)}</b>${i.name_en ? `<small>${esc(i.name_en)}</small>` : ''}${i.description ? `<span class="d">${esc(i.description)}</span>` : ''}<div class="pr"><strong>${money(i.price)}${i.unit ? `<small>/${esc(i.unit)}</small>` : ''}</strong><div class="ctl" id="c${i.id}">${ctl(i)}</div></div></div></div>`;
+function menu() {
+  const qy = norm(term.trim()), l = D.items.filter((i) => (!cat || i.category === cat) && (!qy || match(i, qy)));
+  $('#menu').innerHTML = l.length ? [...new Set(l.map((i) => i.category))].sort((a, b) => D.categories.indexOf(a) - D.categories.indexOf(b)).map((c) => `<h3 class="cn">${esc(c)}</h3><div class="grid">${l.filter((i) => i.category === c).map(card).join('')}</div>`).join('') : `<p class="msg">${t('none')}</p>`;
+}
+function show(id) { // big square photo + video
+  const i = D.items.find((x) => x.id === id), v = D.settings.features.video && i.video, m = v && i.video.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
+  modal(`${i.image ? `<img class="sqv" src="${esc(IMG(i.image))}" alt="">` : ''}<h3>${esc(i.name)}${i.name_en ? ` <small style="color:var(--mut)">(${esc(i.name_en)})</small>` : ''}</h3><p style="color:var(--mut)">${esc(i.description)}</p><p><b>${money(i.price)}${i.unit ? '/' + esc(i.unit) : ''}</b></p>${v ? (m ? `<iframe class="sqv" src="https://www.youtube.com/embed/${m[1]}" allowfullscreen></iframe>` : /\.(mp4|webm)(\?|$)/i.test(i.video) ? `<video class="sqv" src="${esc(i.video)}" controls playsinline></video>` : `<a href="${esc(i.video)}" target="_blank" rel="noopener">${t('vid')}</a>`) : ''}<button class="go wide" onclick="chg(${i.id},1);closeM()">+ ${t('add')}</button>`);
+}
+function chg(id, d) { cart[id] = (cart[id] || 0) + d; if (cart[id] <= 0) delete cart[id]; const el = $('#c' + id); if (el) el.innerHTML = ctl(D.items.find((i) => i.id === id)); bar(); }
+const total = () => D.items.reduce((s, i) => s + (cart[i.id] || 0) * i.price, 0);
+function bar() { const n = Object.values(cart).reduce((a, b) => a + b, 0); $('#bar').classList.toggle('on', n > 0); $('#cnt').textContent = num(n) + ' ' + t('itm'); $('#tot').textContent = money(total()); }
+
+// ---------- about / reviews / footer ----------
+function about() {
+  const a = D.settings.about; $('#about').innerHTML = a ? `<div class="about"><h3>${t('about')}</h3><p id="ap" style="max-height:5.2em;overflow:hidden">${esc(a)}</p>${a.length > 140 ? `<button class="go" onclick="const p=$('#ap'),o=p.style.maxHeight;p.style.maxHeight=o?'':'5.2em';this.textContent=o?'${t('less')}':'${t('more')}'">${t('more')}</button>` : ''}</div>` : '';
+}
+function reviews() {
+  const el = $('#rv'); if (!D.settings.features.reviews) { el.innerHTML = ''; return; } const r = D.reviews;
+  el.innerHTML = `<h3 class="cn">${t('rv')}</h3>${r.count ? `<p><span class="star">${stars(Math.round(r.avg))}</span> <b>${num(r.avg)}</b> (${num(r.count)})</p>` : `<p class="msg">${t('norv')}</p>`}
+  <div class="card box2"><b>${t('yo')}</b><div id="stars"></div><input id="rn" maxlength="40" placeholder="${t('nm')}" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin:6px 0"><textarea id="rc" maxlength="300" rows="2" placeholder="${t('cm')}" style="width:100%;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin-bottom:8px;font:inherit"></textarea><button class="go wide" onclick="sendReview()">${t('sub')}</button></div>
+  <div style="margin-top:10px">${r.list.map((v) => `<div class="rv"><span class="star">${stars(v.rating)}</span> <b>${esc(v.name)}</b>${v.comment ? `<p style="margin:6px 0 0">${esc(v.comment)}</p>` : ''}</div>`).join('')}</div>`;
+  starBtns();
+}
+const starBtns = () => { $('#stars').innerHTML = [1, 2, 3, 4, 5].map((n) => `<button class="st" onclick="rate=${n};starBtns()">${n <= rate ? '★' : '☆'}</button>`).join(''); };
+async function sendReview() {
+  if (!rate) return toast(t('rate'));
+  try { await post('/api/review', { restaurant: slug, rating: rate, name: $('#rn').value, comment: $('#rc').value }); rate = 0; toast(t('thx')); load(); } catch (e) { toast(e.message); }
+}
+function foot() {
+  const s = D.settings;
+  $('#ft').innerHTML = [s.address && `<p>📍 ${esc(s.address)}</p>`, s.hours && `<p>🕒 ${esc(s.hours)}</p>`, s.phone && `<p>📞 <a href="tel:${esc(s.phone)}">${esc(s.phone)}</a></p>`, (s.facebook || s.instagram) && `<p>${s.facebook ? `<a href="${esc(s.facebook)}" target="_blank" rel="noopener">Facebook</a>` : ''}${s.instagram ? `<a href="${esc(s.instagram)}" target="_blank" rel="noopener">Instagram</a>` : ''}</p>`].filter(Boolean).join('');
+  if (s.whatsapp) { $('#wa').href = 'https://wa.me/' + s.whatsapp; $('#wa').classList.remove('hide'); }
+}
+
+// ---------- checkout: dine-in needs only table; parcel needs contact + address ----------
+const inp = (k, ph, ty = 'text') => `<input type="${ty}" value="${esc(F[k] || '')}" placeholder="${esc(ph)}" oninput="F.${k}=this.value">`;
+function methods() { const s = D.settings, m = []; if (s.pay.cod) m.push({ id: 'cod', name: t('cod') }); if (s.features.pay) s.pay.methods.forEach((x) => { if (x.account) m.push(x); }); return m; }
+function checkout() {
+  const f = D.settings.features, m = methods(); if (!m.length || (!f.dinein && !f.parcel)) return toast(t('closed'));
+  if (type === 'dine-in' && !f.dinein) type = 'parcel'; if (type === 'parcel' && !f.parcel) type = 'dine-in';
+  if (!m.some((x) => x.id === pay)) pay = m[0].id; const cur = m.find((x) => x.id === pay);
+  modal(`<h3>${t('confirm')}</h3><div class="opt">${f.dinein ? `<button class="${type === 'dine-in' ? 'on' : ''}" onclick="type='dine-in';checkout()">${t('dine')}</button>` : ''}${f.parcel ? `<button class="${type === 'parcel' ? 'on' : ''}" onclick="type='parcel';checkout()">${t('parcel')}</button>` : ''}</div>
+  ${type === 'dine-in' ? (tableQ ? `<div class="note">${t('tbl')} ${num(tableQ)}</div>` : inp('table', t('tblno'), 'number')) : `${inp('name', t('name'))}${inp('phone', t('mob'), 'tel')}<select onchange="F.district=this.value"><option value="">${t('dist')}</option>${DISTRICTS.map((d) => `<option value="${d[0]}" ${F.district === d[0] ? 'selected' : ''}>${P.lang === 'en' ? d[1] : d[0]}</option>`).join('')}</select>${inp('upazila', t('upz'))}${inp('village', t('vil'))}${inp('road', t('road'))}<label style="color:var(--mut);font-size:.85rem">${t('when')}</label>${inp('when_at', '', 'datetime-local')}`}
+  ${inp('note', t('note'))}<b>${t('pay')}</b><div class="opt">${m.map((x) => `<button class="${pay === x.id ? 'on' : ''}" onclick="pay='${esc(x.id)}';checkout()">${esc(x.name)}</button>`).join('')}</div>
+  ${pay !== 'cod' ? `<div class="note"><b>${esc(cur.name)}: ${esc(cur.account)}</b><br>${esc(cur.note)}<br>${money(total())} — ${t('paynote')}</div>${inp('trx', t('trx'))}` : ''}
+  <p><b>${t('total')}: ${money(total())}</b></p><button class="go wide" id="pl" onclick="place()">${t('send')}</button><p class="msg" style="padding:6px">${t('guest')}</p>`);
+}
+async function place() {
+  const b = $('#pl'); b.disabled = true; b.textContent = t('sending');
+  try {
+    const items = Object.entries(cart).map(([id, qty]) => ({ id: +id, qty }));
+    const d = await post('/api/order', { restaurant: slug, type, table: tableQ || F.table, items, name: F.name, phone: F.phone, district: F.district, upazila: F.upazila, village: F.village, road: F.road, when_at: F.when_at, note: F.note, payment: pay, trx: F.trx });
+    const rec = JSON.parse(localStorage.getItem('rec_' + slug) || '[]'); rec.unshift(d.id); localStorage.setItem('rec_' + slug, JSON.stringify(rec.slice(0, 8)));
+    cart = {}; F.trx = ''; menu(); bar();
+    modal(`<h3 style="text-align:center">${t('ok')}</h3><p style="text-align:center">${t('ono')} #${num(d.id)} · ${money(d.total)}</p><button class="go wide" onclick="openTrack(${d.id})">📦 ${t('trk')}</button><p></p><button class="add wide" style="width:100%" onclick="closeM()">${t('close')}</button>`);
+  } catch (e) { toast(e.message); b.disabled = false; b.textContent = t('send'); }
+}
+
+// ---------- order tracking (live) ----------
+const STEPS = ['pending', 'preparing', 'ready', 'done'];
+async function openTrack(id) {
+  const rec = JSON.parse(localStorage.getItem('rec_' + slug) || '[]'); let mine = [];
+  if (localStorage.ct) { try { mine = await (await fetch(`${API}/api/me/orders?r=${slug}`, { headers: hdr() })).json(); } catch (e) {} }
+  modal(`<h3>📦 ${t('track')}</h3><div style="display:flex;gap:8px"><input id="tn" type="number" placeholder="${t('ent')}" value="${id || ''}" style="margin:0"><button class="go" onclick="trk(+$('#tn').value)">${t('trk')}</button></div>
+  ${rec.length ? `<p style="color:var(--mut)">${t('recent')}</p><div class="opt">${rec.map((r) => `<button onclick="trk(${r})">#${num(r)}</button>`).join('')}</div>` : ''}
+  ${mine.length ? `<p style="color:var(--mut)">${t('my')}</p><div class="opt">${mine.map((r) => `<button onclick="trk(${r.id})">#${num(r.id)} · ${t('st')[r.status] || ''}</button>`).join('')}</div>` : ''}<div id="trr"></div>`);
+  if (id) trk(id);
+}
+let lastSt = '';
+async function trk(id) {
+  if (!id) return; clearInterval(TK); lastSt = '';
+  const go = async () => {
+    try {
+      const r = await fetch(`${API}/api/track/${id}?r=${slug}`), o = await r.json(); if (!r.ok) throw new Error(o.error); const el = $('#trr'); if (!el) return clearInterval(TK);
+      if (lastSt && lastSt !== o.status) { ping(); toast(t('st')[o.status] || t('cancelled')); } lastSt = o.status; const i = STEPS.indexOf(o.status);
+      el.innerHTML = `<div class="card"><b>#${num(o.id)}</b> · ${o.order_type === 'parcel' ? t('parcel') : t('dine')} · ${money(o.total)}${o.status === 'cancelled' ? `<p style="color:#e03131"><b>${t('cancelled')}</b></p>` : `<div class="steps">${STEPS.map((s, k) => `<div class="stp ${k <= i ? 'on' : ''}"><i>${k <= i ? '✓' : num(k + 1)}</i>${t('st')[s]}</div>`).join('')}</div>`}<ul style="margin:6px 0;padding-left:18px">${o.items.map((x) => `<li>${esc(x.name)} × ${num(x.qty)}</li>`).join('')}</ul></div>`;
+    } catch (e) { const el = $('#trr'); if (el) el.innerHTML = `<p class="msg">${t('nf')}</p>`; clearInterval(TK); }
+  };
+  go(); TK = setInterval(go, 8000);
+}
+
+// ---------- table booking (no login needed) ----------
+function openBook() {
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  modal(`<h3>📅 ${t('bt')}</h3>${inp('bn', t('name'))}${inp('bp', t('mob'), 'tel')}<label style="color:var(--mut)">${t('guests')}</label><input id="bg" type="number" min="1" max="200" value="2"><label style="color:var(--mut)">${t('date')}</label><input id="bd" type="date" min="${today}" value="${today}"><label style="color:var(--mut)">${t('time')}</label><input id="bt" type="time" value="19:00">${inp('bnote', t('note'))}<button class="go wide" onclick="sendBook()">${t('bsend')}</button><p class="msg" style="padding:6px">${t('guest')}</p>`);
+}
+async function sendBook() {
+  try { await post('/api/booking', { restaurant: slug, name: F.bn, phone: F.bp, guests: $('#bg').value, date: $('#bd').value, time: $('#bt').value, note: F.bnote }); modal(`<h3 style="text-align:center">✅</h3><p style="text-align:center">${t('bok')}</p><button class="go wide" onclick="closeM()">${t('close')}</button>`); } catch (e) { toast(e.message === 'Please fill all fields correctly' ? t('fill') : e.message); }
+}
+
+// ---------- customer settings: language, theme, digits, sound, optional Google login ----------
+function openSet() {
+  const seg = (k, opts) => `<div class="opt">${opts.map(([v, l]) => `<button class="${P[k] === v ? 'on' : ''}" onclick="P.${k}=${typeof v === 'string' ? `'${v}'` : v};savePref();draw();openSet()">${l}</button>`).join('')}</div>`;
+  modal(`<h3>⚙️ ${t('set')}</h3><b>${t('lang')}</b>${seg('lang', [['bn', 'বাংলা'], ['en', 'English']])}<b>${t('theme')}</b>${seg('theme', [['auto', t('auto')], ['light', t('light')], ['dark', t('dark')]])}<b>${t('dig')}</b>${seg('digits', [['en', '123'], ['bn', '১২৩']])}
+  <b>${t('snd')}</b>${seg('sound', [[true, t('on')], [false, t('off')]])}<b>${t('tone')}</b><div style="display:flex;gap:8px"><input id="tone" type="number" min="1" max="150" value="${P.tone + 1}" onchange="P.tone=Math.max(0,Math.min(149,(+this.value||1)-1));savePref()" style="margin:0"><button class="go" onclick="P.tone=Math.max(0,Math.min(149,(+$('#tone').value||1)-1));savePref();playTone(P.tone,false,P.vol)">▶ ${num('')}</button></div>
+  <p><b>${t('vol')}</b><input type="range" min="0.1" max="1" step="0.1" value="${P.vol}" oninput="P.vol=+this.value;savePref()"></p>
+  <div id="gl">${localStorage.ct ? `<p>👤 ${esc(localStorage.cn || '')}</p><button class="add" onclick="localStorage.removeItem('ct');openSet()">${t('lo')}</button>` : cfg.google ? `<b>${t('gl')}</b><div id="gbtn" style="margin-top:8px"></div>` : ''}</div><p></p><button class="go wide" onclick="closeM()">${t('close')}</button>`);
+  if (cfg.google && !localStorage.ct) gInit();
+}
+function gInit() {
+  const go = () => { google.accounts.id.initialize({ client_id: cfg.google, callback: async (r) => { try { const d = await post('/api/auth/google', { credential: r.credential }); localStorage.ct = d.token; localStorage.cn = d.name; F.name = F.name || d.name; openSet(); } catch (e) { toast(e.message); } } }); google.accounts.id.renderButton($('#gbtn'), { theme: 'outline', size: 'large' }); };
+  if (window.google && google.accounts) go(); else { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = go; document.head.appendChild(s); }
+}
+document.addEventListener('click', () => { try { AC().resume(); } catch (e) {} }, { once: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && D && !$('#ov').classList.contains('on')) load(); }); // live feature changes apply when the customer returns
+savePref();
+fetch(API + '/api/config').then((r) => r.json()).then((c) => { cfg = c; }).catch(() => {});
+load();
+</script>
+</body>
+</html>
