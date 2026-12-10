@@ -1,4 +1,4 @@
-// QR Restaurant SaaS Pro v3.0 - Express + SQLite
+// QR Restaurant SaaS Ultra v4.0 - Express + SQLite
 const express = require('express');
 const cors = require('cors');
 const sqlite3 = require('sqlite3').verbose();
@@ -38,7 +38,7 @@ const verify = (pw, stored) => {
 const safeUrl = (u) => {
   const s = String(u || '').trim();
   if (!s) return '';
-  if (/^(https?:\/\/|data:image\/(png|jpeg|jpg|webp|gif);base64,|data:video\/(mp4|webm);base64,)/i.test(s)) {
+  if (/^(https?:\/\/|mailto:|data:image\/(png|jpeg|jpg|webp|gif);base64,|data:video\/(mp4|webm);base64,)/i.test(s)) {
     return s;
   }
   return '';
@@ -46,16 +46,14 @@ const safeUrl = (u) => {
 
 const DEFAULT_SETTINGS = {
   theme: 'dark',
-  accent: '#f59e0b',
   currency: '৳',
-  service_charge: 0,
-  min_order: 0,
+  delivery_charge: 0,
   accept_orders: true,
   google_url: 'https://accounts.google.com',
   facebook_url: 'https://www.facebook.com',
   gmail_url: 'https://mail.google.com',
   ad_active: true,
-  ad_title: 'স্পেশাল কম্বো অফার! আজকের অর্ডারে ফ্রি ড্রিংকস',
+  ad_title: 'স্পেশাল অফার! আজকের খাবারে দারুণ ডিল',
   ad_badge: 'HOT DEAL',
   ad_media: '',
   ad_link: ''
@@ -64,9 +62,11 @@ const DEFAULT_SETTINGS = {
 function parseSettings(raw) {
   let obj = {};
   try { obj = JSON.parse(raw || '{}'); } catch (e) { obj = {}; }
+  const charge = obj.delivery_charge !== undefined ? Number(obj.delivery_charge) : Number(obj.service_charge || 0);
   return {
     ...DEFAULT_SETTINGS,
     ...obj,
+    delivery_charge: Number.isFinite(charge) && charge >= 0 ? charge : 0,
     google_url: safeUrl(obj.google_url) || DEFAULT_SETTINGS.google_url,
     facebook_url: safeUrl(obj.facebook_url) || DEFAULT_SETTINGS.facebook_url,
     gmail_url: safeUrl(obj.gmail_url) || DEFAULT_SETTINGS.gmail_url,
@@ -130,6 +130,8 @@ async function init() {
     guests INTEGER DEFAULT 1,
     session_key TEXT NOT NULL,
     items TEXT NOT NULL,
+    subtotal REAL DEFAULT 0,
+    delivery_charge REAL DEFAULT 0,
     total REAL NOT NULL,
     note TEXT DEFAULT '',
     status TEXT DEFAULT 'pending',
@@ -166,6 +168,8 @@ async function init() {
   await ensureColumn('menu_items', 'media_url', "TEXT DEFAULT ''");
   await ensureColumn('menu_items', 'media_type', "TEXT DEFAULT 'image'");
   await ensureColumn('menu_items', 'description', "TEXT DEFAULT ''");
+  await ensureColumn('orders', 'subtotal', 'REAL DEFAULT 0');
+  await ensureColumn('orders', 'delivery_charge', 'REAL DEFAULT 0');
 
   if (!(await get('SELECT id FROM restaurants LIMIT 1'))) {
     const r = await createRestaurant(
@@ -180,9 +184,9 @@ async function init() {
     );
     await run(
       'INSERT INTO reviews(restaurant_id,customer_name,rating,comment) VALUES(?,?,?,?)',
-      [r, 'রাফি আহমেদ', 5, 'খাবারের মান, ছবি/মেনু অভিজ্ঞতা এবং সার্ভিস একদম প্রফেশনাল!']
+      [r, 'রাফি আহমেদ', 5, 'অর্ডার সিস্টেম, মেনু ও সার্ভিস দারুণ!']
     );
-    console.log('Seeded demo restaurant -> slug: demo / email: demo@restaurant.com / password: demo123');
+    console.log('Seeded demo restaurant -> slug: demo');
   }
 }
 
@@ -236,7 +240,6 @@ const auth = async (req, res, next) => {
   }
 };
 
-// ---------- Auth Endpoints ----------
 app.post('/api/signup', wrap(async (req, res) => {
   const { slug, name, email, password, address, phone, code } = req.body;
   if (SIGNUP_CODE && code !== SIGNUP_CODE) return res.status(403).json({ error: 'সাইনআপ কোড সঠিক নয়' });
@@ -310,7 +313,6 @@ app.post('/api/logout', auth, wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
-// ---------- Admin Profile & Settings ----------
 app.get('/api/admin/profile', auth, wrap(async (req, res) => {
   const r = await get('SELECT * FROM restaurants WHERE id=?', [req.rid]);
   res.json({
@@ -352,7 +354,6 @@ app.put('/api/admin/profile', auth, wrap(async (req, res) => {
   });
 }));
 
-// ---------- Categories Management ----------
 app.get('/api/admin/categories', auth, wrap(async (req, res) => {
   const cats = await all('SELECT * FROM categories WHERE restaurant_id=? ORDER BY position ASC, id ASC', [req.rid]);
   res.json(cats);
@@ -372,7 +373,6 @@ app.delete('/api/admin/categories/:id', auth, wrap(async (req, res) => {
   r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'ক্যাটাগরি পাওয়া যায়নি' });
 }));
 
-// ---------- Public Menu, Categories & Reviews ----------
 app.get('/api/menu', wrap(async (req, res) => {
   const r = await getRest(req.query.r);
   if (!r) return res.status(404).json({ error: 'রেস্টুরেন্ট পাওয়া যায়নি' });
@@ -393,7 +393,6 @@ app.get('/api/menu', wrap(async (req, res) => {
   });
 }));
 
-// ---------- Place Order ----------
 app.post('/api/order', wrap(async (req, res) => {
   const {
     restaurant, order_type = 'dine-in', table, customer_name = '', customer_phone = '',
@@ -438,12 +437,12 @@ app.post('/api/order', wrap(async (req, res) => {
     subtotal += m.price * qty;
   }
 
-  const sc = Number(cfg.service_charge) || 0;
-  const total = subtotal > 0 ? Math.round((subtotal + sc) * 100) / 100 : 0;
+  const deliveryCharge = subtotal > 0 ? (Number(cfg.delivery_charge) || 0) : 0;
+  const total = Math.round((subtotal + deliveryCharge) * 100) / 100;
 
   const o = await run(
-    `INSERT INTO orders(restaurant_id,order_type,table_no,customer_name,customer_phone,delivery_address,booking_date,booking_time,guests,session_key,items,total,note)
-     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    `INSERT INTO orders(restaurant_id,order_type,table_no,customer_name,customer_phone,delivery_address,booking_date,booking_time,guests,session_key,items,subtotal,delivery_charge,total,note)
+     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     [
       r.id, order_type, t,
       String(customer_name).trim().slice(0, 60),
@@ -454,27 +453,27 @@ app.post('/api/order', wrap(async (req, res) => {
       Math.max(1, parseInt(guests, 10) || 1),
       String(session_key).slice(0, 80),
       JSON.stringify(lines),
+      subtotal,
+      deliveryCharge,
       total,
       String(note || '').slice(0, 250)
     ]
   );
-  res.json({ id: o.lastID, total });
+  res.json({ id: o.lastID, subtotal, delivery_charge: deliveryCharge, total });
 }));
 
-// ---------- Privacy Protected My Orders ----------
 app.get('/api/my-orders', wrap(async (req, res) => {
   const r = await getRest(req.query.r);
   const sk = String(req.query.sk || '');
   if (!r || sk.length < 8) return res.json([]);
   const rows = await all(
-    `SELECT id, order_type, table_no, customer_name, booking_date, booking_time, guests, items, total, note, status, updated_at, created_at
+    `SELECT id, order_type, table_no, customer_name, booking_date, booking_time, guests, items, subtotal, delivery_charge, total, note, status, updated_at, created_at
      FROM orders WHERE restaurant_id=? AND session_key=? ORDER BY id DESC LIMIT 30`,
     [r.id, sk]
   );
   res.json(rows.map((o) => ({ ...o, items: JSON.parse(o.items) })));
 }));
 
-// ---------- Messaging ----------
 app.get('/api/messages', wrap(async (req, res) => {
   const r = await getRest(req.query.r);
   const sk = String(req.query.sk || '');
@@ -498,7 +497,6 @@ app.post('/api/messages', wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
-// ---------- Reviews ----------
 app.get('/api/reviews', wrap(async (req, res) => {
   const r = await getRest(req.query.r);
   if (!r) return res.json([]);
@@ -519,7 +517,6 @@ app.post('/api/reviews', wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
-// ---------- Admin Orders, Messages & Menu ----------
 app.get('/api/orders', auth, wrap(async (req, res) => {
   const rows = await all('SELECT * FROM orders WHERE restaurant_id=? ORDER BY (status="done" OR status="cancelled"), id DESC LIMIT 200', [req.rid]);
   res.json(rows.map((o) => ({ ...o, items: JSON.parse(o.items) })));
@@ -600,7 +597,7 @@ app.delete('/api/admin/menu/:id', auth, wrap(async (req, res) => {
   r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'আইটেম পাওয়া যায়নি' });
 }));
 
-app.get('/', (_, res) => res.send('QR Restaurant SaaS Pro v3.0 API is running'));
+app.get('/', (_, res) => res.send('QR Restaurant SaaS Ultra v4.0 API is running'));
 
 init()
   .then(() => app.listen(PORT, () => console.log('API running on port ' + PORT)))
