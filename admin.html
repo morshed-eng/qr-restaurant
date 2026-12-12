@@ -135,6 +135,7 @@ button{cursor:pointer;font:inherit}
 .admin-nav button.on{color:var(--pri)}
 .admin-nav button i{font-style:normal;font-size:1.1rem}
 
+/* Print 1 QR per page with zero blank extra pages */
 @media print{
   @page{size:auto;margin:10mm}
   body{background:#fff !important;color:#000 !important;padding:0 !important;margin:0 !important}
@@ -149,8 +150,7 @@ button{cursor:pointer;font:inherit}
     page-break-after:always !important;break-after:page !important;
     page-break-inside:avoid !important;break-inside:avoid !important;
     display:flex !important;flex-direction:column !important;
-    align-items:center !important;justify-content:center !important;
-    min-height:82vh !important
+    align-items:center !important;justify-content:center !important
   }
   .qr-card:last-child{page-break-after:auto !important;break-after:auto !important}
   .qr-card .qr-rest-name{color:#000 !important;font-size:1.4rem !important;margin-top:14px !important}
@@ -239,7 +239,7 @@ button{cursor:pointer;font:inherit}
         <option value="video">🎬 ভিডিও (Video)</option>
       </select>
       <input id="editMediaUrl" placeholder="ছবি বা ভিডিওর লিংক (URL)">
-      <input id="editMediaFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" onchange="handleEditFile(this)">
+      <input id="editMediaFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" onchange="handleSafeMediaFile(this,'edit')">
       <input id="editDesc" placeholder="বিবরণ">
       <div style="display:flex;gap:8px">
         <button class="btn" style="flex:1" type="button" onclick="saveEditedItem()">আপডেট সেভ করুন</button>
@@ -250,7 +250,7 @@ button{cursor:pointer;font:inherit}
 
   <!-- DASHBOARD PAGES -->
   <section id="app" class="hide">
-    <!-- PAGE 1: SEPARATE TABS FOR FOOD ORDER / PARCEL ORDER / TABLE BOOKING -->
+    <!-- PAGE 1: ORDERS / PARCEL / BOOKING -->
     <div id="p-orders">
       <div class="stats-grid">
         <div class="stat-box"><span class="mut">মোট এন্ট্রি</span><b id="stOrders">০</b></div>
@@ -262,7 +262,7 @@ button{cursor:pointer;font:inherit}
       <div class="card page-head">
         <div>
           <b>লাইভ ড্যাশবোর্ড</b>
-          <div class="mut">খাবার অর্ডার, পার্সেল অর্ডার ও টেবিল বুকিং আলাদাভাবে দেখুন</div>
+          <div class="mut">অর্ডার হিস্ট্রি স্থায়ীভাবে থাকে—শুধু আপনি চাইলে ডিলিট করতে পারবেন</div>
         </div>
         <button class="btn warn" type="button" onclick="enableSound()">🔊 সাউন্ড টেস্ট</button>
       </div>
@@ -288,7 +288,7 @@ button{cursor:pointer;font:inherit}
       </div>
 
       <div class="card">
-        <h3>🍔 নতুন খাবার (ইমেজ / ২০০ MB পর্যন্ত ভিডিও)</h3>
+        <h3>🍔 নতুন খাবার (ইমেজ / ভিডিও URL বা ছোট ফাইল)</h3>
         <div class="grid2">
           <input id="mName" placeholder="খাবারের নাম *">
           <input id="mPrice" type="number" step="0.5" placeholder="দাম *">
@@ -298,8 +298,8 @@ button{cursor:pointer;font:inherit}
             <option value="video">🎬 ভিডিও (Video)</option>
           </select>
         </div>
-        <input id="mMediaUrl" placeholder="ছবি বা ভিডিওর লিংক (URL) অথবা নিচে ফাইল দিন (সর্বোচ্চ ২০০ MB)">
-        <input id="mFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" onchange="handleMediaFile(this)">
+        <input id="mMediaUrl" placeholder="ছবি বা ভিডিওর সরাসরি লিংক (URL) দিন (বড় ভিডিওর জন্য URL সবচেয়ে নিরাপদ)">
+        <input id="mFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" onchange="handleSafeMediaFile(this,'add')">
         <input id="mDesc" placeholder="সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)">
         <button class="btn" type="button" onclick="addItem()">মেনুতে যুক্ত করুন</button>
       </div>
@@ -328,7 +328,7 @@ button{cursor:pointer;font:inherit}
       </div>
 
       <div class="card">
-        <h3>❓ Help পেজ এডিট / ডিলিট (রেস্টুরেন্ট মালিক গাইড)</h3>
+        <h3>❓ Help পেজ এডিট / ডিলিট</h3>
         <input id="helpTitle" placeholder="Help শিরোনাম">
         <textarea id="helpText" rows="4" placeholder="ওয়েবসাইট ব্যবহারের নির্দেশিকা (Text) লিখুন..."></textarea>
         <div class="grid2">
@@ -336,9 +336,9 @@ button{cursor:pointer;font:inherit}
             <option value="image">🖼️ ছবি (Image)</option>
             <option value="video">🎬 ভিডিও (Video)</option>
           </select>
-          <input id="helpMediaFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" onchange="handleHelpFile(this)">
+          <input id="helpMediaFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" onchange="handleSafeMediaFile(this,'help')">
         </div>
-        <input id="helpMediaUrl" placeholder="ছবি বা ভিডিওর লিংক (URL) অথবা ফাইল সিলেক্ট করুন (২০০ MB পর্যন্ত)">
+        <input id="helpMediaUrl" placeholder="ছবি বা ভিডিওর লিংক (URL) দিন (বড় ভিডিওর জন্য URL দিন যাতে ফোন হ্যাং না করে)">
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn" type="button" onclick="saveHelpGuide()">Help সেভ / আপডেট করুন</button>
           <button class="btn bad" type="button" onclick="deleteHelpGuide()">🗑️ Help মুছে ফেলুন</button>
@@ -356,7 +356,7 @@ button{cursor:pointer;font:inherit}
       <div class="card">
         <div class="no-print">
           <h3>📱 ব্যাচ টেবিল QR কোড জেনারেটর</h3>
-          <p class="mut">শুরুর টেবিল ("x") ও শেষ টেবিল ("xxx") দিয়ে Generate চাপুন। ডিফল্ট QR সাইজ <b>240px</b> রাখা হয়েছে।</p>
+          <p class="mut">শুরুর টেবিল ("x") ও শেষ টেবিল ("xxx") দিয়ে Generate চাপুন। প্রতিটি QR ঠিক ১টি পেজে প্রিন্ট হবে[span_3](start_span)[span_3](end_span)।</p>
           <div class="grid2">
             <div>
               <label class="mut">শুরুর টেবিল নম্বর ("x")</label>
@@ -380,16 +380,24 @@ button{cursor:pointer;font:inherit}
       </div>
     </div>
 
-    <!-- PAGE 5: SETTINGS, LANGUAGE SEARCH, THEME, SIZES & SOCIAL LINKS -->
+    <!-- PAGE 5: SETTINGS, WHATSAPP, LANGUAGE SEARCH, THEME & SIZES -->
     <div id="p-settings" class="hide">
       <div class="card">
-        <h3>⚙️ রেস্টুরেন্ট সেটিংস, ভাষা, থিম, সাইজ ও ডেলিভারি চার্জ</h3>
+        <h3>⚙️ রেস্টুরেন্ট তথ্য, WhatsApp, ভাষা ও থিম</h3>
         <p class="mut">রেস্টুরেন্ট আইডি: <b id="setSlug"></b></p>
         <div class="grid2">
           <input id="setName" placeholder="রেস্টুরেন্টের নাম *">
           <input id="setTag" placeholder="স্লোগান / ট্যাগলাইন">
           <input id="setPhone" placeholder="ফোন নম্বর">
           <input id="setAddr" placeholder="ঠিকানা">
+        </div>
+
+        <div class="card" style="background:var(--card2);margin-top:8px">
+          <b>🟢 WhatsApp নম্বর ও নাম সেটিংস</b>
+          <div class="grid2" style="margin-top:8px">
+            <input id="setWaName" placeholder="WhatsApp নাম (যেমন: Royal Bistro WhatsApp)" style="margin:0">
+            <input id="setWaPhone" placeholder="WhatsApp নম্বর (যেমন: 8801712345678)" style="margin:0">
+          </div>
         </div>
 
         <div class="card" style="background:var(--card2);margin-top:8px">
@@ -465,7 +473,8 @@ button{cursor:pointer;font:inherit}
 
 <script>
 const API = 'https://qr-restaurant-qzs7.onrender.com';
-const MAX_VIDEO_BYTES = 200 * 1024 * 1024;
+// Safe threshold so long videos never freeze mobile memory
+const SAFE_DIRECT_UPLOAD_BYTES = 12 * 1024 * 1024;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const bn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
@@ -584,7 +593,7 @@ function enableSound() {
     Notification.requestPermission().catch(() => {});
   }
   alarmToneOnce();
-  showToast('🔊 অর্ডার অ্যালার্ট ও নোটিফিকেশন সক্রিয় হয়েছে!');
+  showToast('🔊 অর্ডার/মেসেজ অ্যালার্ট ও নোটিফিকেশন সক্রিয় হয়েছে!');
 }
 
 function ringBell(times = 4, alertMsg = '🔔 নতুন আপডেট এসেছে!') {
@@ -739,6 +748,8 @@ async function loadProfile() {
   $('#setTag').value = restInfo.tagline || '';
   $('#setPhone').value = restInfo.phone || '';
   $('#setAddr').value = restInfo.address || '';
+  if ($('#setWaName')) $('#setWaName').value = cfg.whatsapp_name || '';
+  if ($('#setWaPhone')) $('#setWaPhone').value = cfg.whatsapp_phone || '';
   renderAdminLangSelect(cfg.language || 'bn');
   $('#setTheme').value = cfg.theme || 'dark';
   $('#setDeliveryCharge').value = cfg.delivery_charge || 0;
@@ -760,21 +771,26 @@ async function loadProfile() {
   $('#helpTitle').value = hg.title || '';
   $('#helpText').value = hg.text || '';
   $('#helpMediaType').value = hg.media_type || 'image';
-  $('#helpMediaUrl').value = hg.media_url || '';
+  $('#helpMediaUrl').value = (hg.media_url && hg.media_url.startsWith('data:video/') && hg.media_url.length > 4000000) ? '' : (hg.media_url || '');
 }
 
-function handleHelpFile(input) {
+// Prevent phone freeze when picking large videos from gallery
+function handleSafeMediaFile(input, target) {
   const file = input.files && input.files[0];
   if (!file) return;
-  if (file.size > MAX_VIDEO_BYTES) {
-    alert('ফাইলটি ২০০ MB-এর কম হতে হবে অথবা সরাসরি URL দিন');
+  const isVideo = file.type.startsWith('video/');
+  if (file.size > SAFE_DIRECT_UPLOAD_BYTES) {
+    alert('বড় ভিডিও বা ফাইল ব্রাউজারে লোড করলে ফোন হ্যাং করতে পারে। অনুগ্রহ করে সরাসরি ভিডিওর লিংক (URL) বক্সে বসান।');
     input.value = '';
     return;
   }
+  const urlInput = target === 'edit' ? $('#editMediaUrl') : (target === 'help' ? $('#helpMediaUrl') : $('#mMediaUrl'));
+  const typeSelect = target === 'edit' ? $('#editMediaType') : (target === 'help' ? $('#helpMediaType') : $('#mMediaType'));
+  if (typeSelect) typeSelect.value = isVideo ? 'video' : 'image';
+
   const reader = new FileReader();
   reader.onload = () => {
-    $('#helpMediaUrl').value = reader.result;
-    $('#helpMediaType').value = file.type.startsWith('video/') ? 'video' : 'image';
+    if (urlInput) urlInput.value = reader.result;
   };
   reader.readAsDataURL(file);
 }
@@ -848,6 +864,8 @@ async function saveSettings() {
       newPassword: $('#setPass').value,
       settings: {
         ...curCfg,
+        whatsapp_name: ($('#setWaName') ? $('#setWaName').value.trim() : '') || curCfg.whatsapp_name || 'রেস্টুরেন্ট',
+        whatsapp_phone: ($('#setWaPhone') ? $('#setWaPhone').value.trim() : '') || curCfg.whatsapp_phone || '8801700000000',
         language: $('#adminLangSelect').value || 'bn',
         theme: chosenTheme,
         delivery_charge: Math.max(0, Number($('#setDeliveryCharge').value) || 0),
@@ -867,7 +885,7 @@ async function saveSettings() {
   restInfo = d.restaurant;
   applyTheme(restInfo.settings.theme);
   $('#hdrTitle').textContent = `${restInfo.name} (${restInfo.slug})`;
-  showToast('✅ সেটিংস সেভ হয়েছে!');
+  showToast('✅ সেটিংস সেভ হয়েছে ও কাস্টমার পেজে আপডেট হয়েছে!');
 }
 
 async function saveAds() {
@@ -937,38 +955,6 @@ async function delCategory(id) {
   }
 }
 
-function handleMediaFile(input) {
-  const file = input.files && input.files[0];
-  if (!file) return;
-  if (file.size > MAX_VIDEO_BYTES) {
-    alert('ফাইলটি ২০০ MB-এর কম হতে হবে অথবা সরাসরি URL দিন');
-    input.value = '';
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = () => {
-    $('#mMediaUrl').value = reader.result;
-    $('#mMediaType').value = file.type.startsWith('video/') ? 'video' : 'image';
-  };
-  reader.readAsDataURL(file);
-}
-
-function handleEditFile(input) {
-  const file = input.files && input.files[0];
-  if (!file) return;
-  if (file.size > MAX_VIDEO_BYTES) {
-    alert('ফাইলটি ২০০ MB-এর কম হতে হবে');
-    input.value = '';
-    return;
-  }
-  const reader = new FileReader();
-  reader.onload = () => {
-    $('#editMediaUrl').value = reader.result;
-    $('#editMediaType').value = file.type.startsWith('video/') ? 'video' : 'image';
-  };
-  reader.readAsDataURL(file);
-}
-
 function openEditModal(item) {
   $('#editId').value = item.id;
   $('#editName').value = item.name || '';
@@ -1026,6 +1012,18 @@ const statusLabel = {
   cancelled: '❌ বাতিল'
 };
 
+async function deleteOrderPermanent(orderId) {
+  if (!confirm(`অর্ডার #${bn(orderId)} কি স্থায়ীভাবে ডিলিট করতে চান?`)) return;
+  const r = await fetch(API + '/api/order/' + orderId, {
+    method: 'DELETE',
+    headers: { Authorization: 'Bearer ' + token }
+  });
+  if (r.ok) {
+    showToast('🗑️ অর্ডার হিস্ট্রি থেকে ডিলিট হয়েছে');
+    pollOrders();
+  }
+}
+
 function renderOrdersList() {
   ['dine-in', 'parcel', 'booking'].forEach((t) => {
     const b = $('#ot-' + t);
@@ -1048,6 +1046,7 @@ function renderOrdersList() {
       <div class="eta-box">
         <input id="eta_${o.id}" value="${esc(o.delivery_eta || '')}" placeholder="ডেলিভারি টাইম লিখুন (যেমন: ৩০ মিনিট বা সন্ধ্যা ৬:৩০)" style="margin:0;flex:1;min-width:200px">
         <button class="btn" type="button" onclick="saveDeliveryEta(${o.id})">⏱️ টাইম সেট করুন</button>
+        <button class="btn bad" type="button" onclick="deleteOrderPermanent(${o.id})">🗑️ ডিলিট</button>
       </div>
     ` : `
       <div class="o-actions">
@@ -1055,6 +1054,7 @@ function renderOrdersList() {
         <button class="btn" type="button" onclick="setStatus(${o.id},'ready')">রেডি</button>
         <button class="btn sec" type="button" onclick="setStatus(${o.id},'done')">সম্পন্ন</button>
         <button class="btn bad" type="button" onclick="setStatus(${o.id},'cancelled')">বাতিল</button>
+        <button class="btn bad" type="button" onclick="deleteOrderPermanent(${o.id})">🗑️ ডিলিট</button>
       </div>
     `;
 
