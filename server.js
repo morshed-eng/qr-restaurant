@@ -1,4 +1,4 @@
-// QR Restaurant SaaS Ultra v7.0 - Express + SQLite
+// QR Restaurant SaaS Ultra v8.0 - Express + SQLite
 const express = require('express');
 const cors = require('cors');
 const sqlite3 = require('sqlite3').verbose();
@@ -8,10 +8,12 @@ const PORT = process.env.PORT || 3000;
 const DB_PATH = process.env.DB_PATH || './restaurant.db';
 const SIGNUP_CODE = process.env.SIGNUP_CODE || '';
 const ORIGIN = process.env.FRONTEND_ORIGIN || '*';
+const OTP_WEBHOOK_URL = (process.env.OTP_WEBHOOK_URL || '').trim();
+const OTP_WEBHOOK_TOKEN = (process.env.OTP_WEBHOOK_TOKEN || '').trim();
 
 const app = express();
 app.use(cors({ origin: ORIGIN }));
-app.use(express.json({ limit: '250mb' }));
+app.use(express.json({ limit: '50mb' }));
 
 const db = new sqlite3.Database(DB_PATH);
 const run = (s, p = []) => new Promise((ok, no) => db.run(s, p, function (e) { e ? no(e) : ok(this); }));
@@ -49,7 +51,7 @@ const otpStore = new Map();
 const DEFAULT_HELP = {
   enabled: true,
   title: 'রেস্টুরেন্ট মালিক ও ব্যবহার নির্দেশিকা',
-  text: '১. অ্যাডমিন প্যানেলে লগইন করে মেনু ও ক্যাটাগরি সাজান।\n২. QR সেকশনে শুরুর টেবিল (x) ও শেষ টেবিল (xxx) লিখে QR জেনারেট ও প্রিন্ট করুন।\n৩. পার্সেল অর্ডারে ডেলিভারি টাইম সেট করুন এবং খাবার অর্ডার ও টেবিল বুকিং আলাদা ট্যাবে দেখুন।',
+  text: '১. অ্যাডমিন প্যানেলে লগইন করে মেনু ও ক্যাটাগরি সাজান।\n২. QR সেকশনে শুরুর টেবিল (x) ও শেষ টেবিল (xxx) লিখে QR জেনারেট ও প্রিন্ট করুন।\n৩. পার্সেল অর্ডারে ডেলিভারি টাইম সেট করুন।',
   media_url: '',
   media_type: 'image'
 };
@@ -63,6 +65,8 @@ const DEFAULT_SETTINGS = {
   menu_img_size: '1 / 1',
   banner_size: 'medium',
   qr_size: 240,
+  whatsapp_phone: '8801700000000',
+  whatsapp_name: 'রেস্টুরেন্ট সাপোর্ট',
   google_url: 'https://accounts.google.com',
   facebook_url: 'https://www.facebook.com',
   gmail_url: 'https://mail.google.com',
@@ -101,6 +105,8 @@ function parseSettings(raw) {
     qr_size: qrSize,
     menu_img_size: allowedRatio.includes(obj.menu_img_size) ? obj.menu_img_size : '1 / 1',
     banner_size: allowedBanner.includes(obj.banner_size) ? obj.banner_size : 'medium',
+    whatsapp_phone: String(obj.whatsapp_phone || DEFAULT_SETTINGS.whatsapp_phone).replace(/[^\d+]/g, '').slice(0, 25),
+    whatsapp_name: String(obj.whatsapp_name || DEFAULT_SETTINGS.whatsapp_name).trim().slice(0, 80),
     google_url: safeUrl(obj.google_url) || DEFAULT_SETTINGS.google_url,
     facebook_url: safeUrl(obj.facebook_url) || DEFAULT_SETTINGS.facebook_url,
     gmail_url: safeUrl(obj.gmail_url) || DEFAULT_SETTINGS.gmail_url,
@@ -276,17 +282,40 @@ const auth = async (req, res, next) => {
   }
 };
 
-// OTP Send & Verify for phone validation
+// OTP sent to selected country phone number (never returned to website UI)
+async function dispatchOtpToPhone(phone, code) {
+  if (!OTP_WEBHOOK_URL) return;
+  const headers = { 'Content-Type': 'application/json' };
+  if (OTP_WEBHOOK_TOKEN) headers['Authorization'] = `Bearer ${OTP_WEBHOOK_TOKEN}`;
+  await fetch(OTP_WEBHOOK_URL, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      to: phone,
+      otp: code,
+      message: `আপনার ভেরিফিকেশন OTP কোড: ${code}`
+    })
+  });
+}
+
 app.post('/api/otp/send', wrap(async (req, res) => {
   const phone = String(req.body.phone || '').trim();
   const digits = phone.replace(/\D/g, '');
   if (digits.length < 7) {
-    return res.status(400).json({ error: 'সঠিক মোবাইল নম্বর লিখুন' });
+    return res.status(400).json({ error: 'সঠিক দেশের মোবাইল নম্বর লিখুন' });
   }
-  const code = String(Math.floor(100000 + Math.random() * 900000));
+  const code = String(crypto.randomInt(100000, 1000000));
   const key = `${String(req.body.session_key || 'anon')}:${digits}`;
-  otpStore.set(key, { code, expiresAt: Date.now() + 5 * 60 * 1000 });
-  res.json({ ok: true, demo_otp: code, message: `OTP পাঠানো হয়েছে (${code})` });
+  otpStore.set(key, { code, expiresAt: Date.now() + 5 * 60 * 1000, verified: false });
+
+  try {
+    await dispatchOtpToPhone(phone, code);
+  } catch (e) {
+    console.error('OTP dispatch error:', e);
+  }
+
+  // Never send OTP code back to the webpage
+  res.json({ ok: true, message: 'আপনার সিলেক্ট করা নম্বরে OTP পাঠানো হয়েছে। ফোনের নোটিফিকেশন থেকে কোডটি লিখে যাচাই করুন।' });
 }));
 
 app.post('/api/otp/verify', wrap(async (req, res) => {
@@ -447,7 +476,8 @@ app.get('/api/menu', wrap(async (req, res) => {
     [r.id]
   );
   const categories = await all('SELECT id,name FROM categories WHERE restaurant_id=? ORDER BY position ASC, id ASC', [r.id]);
-  const reviews = await all('SELECT id,customer_name,rating,comment,created_at FROM reviews WHERE restaurant_id=? ORDER BY id DESC LIMIT 30', [r.id]);
+  const reviews = await all('SELECT id,customer_name,rating,comment,created_at FROM reviews WHERE restaurant_id=? ORDER BY id DESC LIMIT 50', [r.id]);
+  const latestReview = reviews.length ? reviews[0] : null;
   res.json({
     restaurant: {
       slug: r.slug, name: r.name, address: r.address, phone: r.phone, tagline: r.tagline,
@@ -455,7 +485,8 @@ app.get('/api/menu', wrap(async (req, res) => {
     },
     categories,
     items,
-    reviews
+    reviews,
+    latest_review: latestReview
   });
 }));
 
@@ -486,7 +517,7 @@ app.post('/api/order', wrap(async (req, res) => {
     const otpEntry = otpStore.get(otpKey);
     const validOtp = (otpEntry && otpEntry.verified) || (otpEntry && otp_code && String(otp_code).trim() === otpEntry.code);
     if (!validOtp) {
-      return res.status(400).json({ error: 'মোবাইল নম্বরের OTP যাচাই করুন' });
+      return res.status(400).json({ error: 'ফোনে আসা OTP যাচাই করুন' });
     }
     if (order_type === 'booking' && (!String(booking_date).trim() || !String(booking_time).trim())) {
       return res.status(400).json({ error: 'টেবিল বুকিংয়ের তারিখ ও সময় দিন' });
@@ -498,14 +529,13 @@ app.post('/api/order', wrap(async (req, res) => {
   if (order_type !== 'booking' && (!Array.isArray(items) || !items.length)) {
     return res.status(400).json({ error: 'অন্তত একটি খাবার নির্বাচন করুন' });
   }
-  if (items.length > 50) return res.status(400).json({ error: 'একসাথে সর্বোচ্চ ৫০টি আইটেম অর্ডার করা যাবে' });
 
   const lines = [];
   let subtotal = 0;
   for (const it of items) {
     const qty = parseInt(it.qty, 10);
     const m = await get('SELECT * FROM menu_items WHERE id=? AND restaurant_id=? AND available=1', [it.id, r.id]);
-    if (!m || !(qty >= 1 && qty <= 50)) return res.status(400).json({ error: 'নির্বাচিত কোনো একটি খাবার বর্তমানে পাওয়া যাচ্ছে না' });
+    if (!m || !(qty >= 1 && qty <= 200)) return res.status(400).json({ error: 'নির্বাচিত কোনো একটি খাবার বর্তমানে পাওয়া যাচ্ছে না' });
     lines.push({ id: m.id, name: m.name, price: m.price, qty });
     subtotal += m.price * qty;
   }
@@ -544,7 +574,7 @@ app.get('/api/my-orders', wrap(async (req, res) => {
   const rows = await all(
     `SELECT id, order_type, table_no, customer_name, delivery_address, delivery_eta, booking_date, booking_time, guests, items, subtotal, delivery_charge, total, note, status, updated_at, created_at,
             strftime('%s', created_at) AS created_unix, strftime('%s', 'now') AS now_unix
-     FROM orders WHERE restaurant_id=? AND session_key=? ORDER BY id DESC LIMIT 30`,
+     FROM orders WHERE restaurant_id=? AND session_key=? ORDER BY id DESC`,
     [r.id, sk]
   );
   res.json(rows.map((o) => ({
@@ -611,7 +641,7 @@ app.get('/api/messages', wrap(async (req, res) => {
   const sk = String(req.query.sk || '');
   if (!r || sk.length < 8) return res.json([]);
   res.json(await all(
-    'SELECT id, sender, customer_label, text, created_at FROM messages WHERE restaurant_id=? AND session_key=? ORDER BY id ASC LIMIT 100',
+    'SELECT id, sender, customer_label, text, created_at FROM messages WHERE restaurant_id=? AND session_key=? ORDER BY id ASC LIMIT 200',
     [r.id, sk]
   ));
 }));
@@ -632,7 +662,7 @@ app.post('/api/messages', wrap(async (req, res) => {
 app.get('/api/reviews', wrap(async (req, res) => {
   const r = await getRest(req.query.r);
   if (!r) return res.json([]);
-  res.json(await all('SELECT id,customer_name,rating,comment,created_at FROM reviews WHERE restaurant_id=? ORDER BY id DESC LIMIT 30', [r.id]));
+  res.json(await all('SELECT id,customer_name,rating,comment,created_at FROM reviews WHERE restaurant_id=? ORDER BY id DESC LIMIT 50', [r.id]));
 }));
 
 app.post('/api/reviews', wrap(async (req, res) => {
@@ -642,16 +672,22 @@ app.post('/api/reviews', wrap(async (req, res) => {
   if (!r || !String(customer_name || '').trim() || !(rt >= 1 && rt <= 5) || !String(comment || '').trim()) {
     return res.status(400).json({ error: 'নাম, রেটিং (১-৫) এবং মন্তব্য দিন' });
   }
-  await run(
+  const ins = await run(
     'INSERT INTO reviews(restaurant_id,customer_name,rating,comment) VALUES(?,?,?,?)',
     [r.id, String(customer_name).trim().slice(0, 50), rt, String(comment).trim().slice(0, 300)]
   );
-  res.json({ ok: true });
+  res.json({ ok: true, id: ins.lastID, rating: rt, customer_name: String(customer_name).trim() });
 }));
 
+// Order history is permanent unless admin explicitly deletes an order
 app.get('/api/orders', auth, wrap(async (req, res) => {
-  const rows = await all('SELECT * FROM orders WHERE restaurant_id=? ORDER BY (status="done" OR status="cancelled"), id DESC LIMIT 200', [req.rid]);
+  const rows = await all('SELECT * FROM orders WHERE restaurant_id=? ORDER BY (status="done" OR status="cancelled"), id DESC', [req.rid]);
   res.json(rows.map((o) => ({ ...o, items: JSON.parse(o.items) })));
+}));
+
+app.delete('/api/order/:id', auth, wrap(async (req, res) => {
+  const r = await run('DELETE FROM orders WHERE id=? AND restaurant_id=?', [req.params.id, req.rid]);
+  r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'অর্ডার পাওয়া যায়নি' });
 }));
 
 app.patch('/api/order/:id', auth, wrap(async (req, res) => {
@@ -739,7 +775,7 @@ app.delete('/api/admin/menu/:id', auth, wrap(async (req, res) => {
   r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'আইটেম পাওয়া যায়নি' });
 }));
 
-app.get('/', (_, res) => res.send('QR Restaurant SaaS Ultra v7.0 API is running'));
+app.get('/', (_, res) => res.send('QR Restaurant SaaS Ultra v8.0 API is running'));
 
 init()
   .then(() => app.listen(PORT, () => console.log('API running on port ' + PORT)))
