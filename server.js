@@ -1,4 +1,4 @@
-// QR Restaurant SaaS Ultra v9.0 - Direct Phone SMS/OTP (No WhatsApp Bot Needed) + Hardened Security
+// QR Restaurant SaaS Ultra v9.2 - Safe Data Migration + Direct Phone OTP + Delivery Charge + Dynamic WhatsApp
 const express = require('express');
 const cors = require('cors');
 const sqlite3 = require('sqlite3').verbose();
@@ -26,7 +26,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use(cors({ origin: ORIGIN === '*' ? true : ORIGIN.split(',').map((s) => s.trim()) }));
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '15mb' }));
 
 const db = new sqlite3.Database(DB_PATH);
 const run = (s, p = []) => new Promise((ok, no) => db.run(s, p, function (e) { e ? no(e) : ok(this); }));
@@ -34,7 +34,7 @@ const all = (s, p = []) => new Promise((ok, no) => db.all(s, p, (e, r) => (e ? n
 const get = (s, p = []) => new Promise((ok, no) => db.get(s, p, (e, r) => (e ? no(e) : ok(r))));
 const wrap = (fn) => (req, res) => fn(req, res).catch((e) => {
   console.error('Server error:', e && e.message ? e.message : e);
-  res.status(500).json({ error: 'সার্ভারে সমস্যা হয়েছে' });
+  res.status(500).json({ error: e && e.message ? e.message : 'সার্ভারে সমস্যা হয়েছে' });
 });
 
 const hash = (pw) => {
@@ -53,7 +53,12 @@ const verify = (pw, stored) => {
 const safeUrl = (u) => {
   const s = String(u || '').trim();
   if (!s) return '';
-  if (/^https?:\/\/[^\s"'<>]+$/i.test(s) || /^mailto:[^\s"'<>@]+@[^\s"'<>]+\.[^\s"'<>]+$/i.test(s) || /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)) {
+  if (
+    /^https?:\/\/[^\s"'<>]+$/i.test(s) ||
+    /^mailto:[^\s"'<>@]+@[^\s"'<>]+\.[^\s"'<>]+$/i.test(s) ||
+    /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s) ||
+    /^data:video\/(mp4|webm|ogg|quicktime);base64,[A-Za-z0-9+/=]+$/i.test(s)
+  ) {
     return s;
   }
   return '';
@@ -148,7 +153,7 @@ async function sendOtpSmsToPhone(phoneDigits, message) {
     return;
   }
 
-  throw new Error('SMS গেটওয়ে কনফিগার করা নেই (SMS_API_KEY / SMS_PROVIDER সেট করুন)');
+  throw new Error('SMS গেটওয়ে কনফিগার করা নেই: Render-এ SMS_PROVIDER এবং SMS_API_KEY সেট করুন');
 }
 
 const DEFAULT_HELP = {
@@ -194,7 +199,11 @@ function parseHelp(rawHelp) {
 
 function parseSettings(raw) {
   let obj = {};
-  try { obj = JSON.parse(raw || '{}'); } catch (_) { obj = {}; }
+  if (typeof raw === 'string') {
+    try { obj = JSON.parse(raw || '{}'); } catch (_) { obj = {}; }
+  } else if (raw && typeof raw === 'object') {
+    obj = raw;
+  }
   const charge = obj.delivery_charge !== undefined ? Number(obj.delivery_charge) : Number(obj.service_charge || 0);
   const qrSize = Math.min(420, Math.max(140, parseInt(obj.qr_size, 10) || 240));
   const allowedRatio = ['1 / 1', '4 / 3', '16 / 10', '3 / 4'];
@@ -390,7 +399,7 @@ const auth = async (req, res, next) => {
 
 app.post('/api/otp/send', wrap(async (req, res) => {
   const ip = req.ip || 'ip';
-  if (!checkRateLimit(`otp_send:${ip}`, 8, 10 * 60 * 1000)) {
+  if (!checkRateLimit(`otp_send:${ip}`, 10, 10 * 60 * 1000)) {
     return res.status(429).json({ error: 'অনেকবার OTP অনুরোধ করা হয়েছে। কিছুক্ষণ পর চেষ্টা করুন।' });
   }
   const phone = String(req.body.phone || '').trim();
@@ -400,10 +409,11 @@ app.post('/api/otp/send', wrap(async (req, res) => {
   }
   const code = String(crypto.randomInt(100000, 1000000));
   const key = `${String(req.body.session_key || 'anon').slice(0, 80)}:${digits}`;
-  otpStore.set(key, { code, expiresAt: Date.now() + 5 * 60 * 1000, verified: false, attempts: 0 });
 
   await sendOtpSmsToPhone(digits, `আপনার ভেরিফিকেশন OTP কোড: ${code} (৫ মিনিট মেয়াদ)`);
-  res.json({ ok: true, message: 'আপনার নম্বরে SMS/OTP পাঠানো হয়েছে। ফোনের নোটিফিকেশন দেখে কোডটি লিখুন।' });
+
+  otpStore.set(key, { code, expiresAt: Date.now() + 5 * 60 * 1000, verified: false, attempts: 0 });
+  res.json({ ok: true, message: 'আপনার নম্বরে SMS/OTP পাঠানো হয়েছে।' });
 }));
 
 app.post('/api/otp/verify', wrap(async (req, res) => {
@@ -464,7 +474,7 @@ app.post('/api/signup', wrap(async (req, res) => {
 
 app.post('/api/login', wrap(async (req, res) => {
   const identifier = String(req.body.slug || '').trim().toLowerCase();
-  if (!checkRateLimit(`login:${req.ip || 'ip'}:${identifier}`, 10, 15 * 60 * 1000)) {
+  if (!checkRateLimit(`login:${req.ip || 'ip'}:${identifier}`, 15, 15 * 60 * 1000)) {
     return res.status(429).json({ error: 'অনেকবার ভুল লগইন চেষ্টা হয়েছে, ১৫ মিনিট পর চেষ্টা করুন' });
   }
   const r = await get('SELECT * FROM restaurants WHERE slug=? OR email=?', [identifier, identifier]);
@@ -878,7 +888,7 @@ app.delete('/api/admin/menu/:id', auth, wrap(async (req, res) => {
   r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'আইটেম পাওয়া যায়নি' });
 }));
 
-app.get('/', (_, res) => res.send('QR Restaurant SaaS Ultra v9.0 API is running'));
+app.get('/', (_, res) => res.send('QR Restaurant SaaS Ultra v9.2 API is running'));
 
 init()
   .then(() => app.listen(PORT, () => console.log('API running on port ' + PORT)))
