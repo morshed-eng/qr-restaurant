@@ -249,14 +249,6 @@ input,textarea,select{
   border:1px solid var(--line);background:var(--card2);margin:10px 0
 }
 .wa-svg{width:22px;height:22px;display:block;flex-shrink:0}
-.float-wa-btn{
-  position:fixed;right:14px;bottom:78px;z-index:24;
-  width:56px;height:56px;border-radius:50%;border:0;
-  background:var(--wa);color:#ffffff;
-  box-shadow:0 10px 24px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;
-  text-decoration:none
-}
-.float-wa-btn .wa-svg{width:30px;height:30px}
 .bar{
   position:fixed;left:0;right:0;bottom:62px;
   background:var(--glass);backdrop-filter:blur(12px);
@@ -508,11 +500,6 @@ input,textarea,select{
   </section>
 </main>
 
-<!-- WHATSAPP LOGO FLOATING BUTTON -->
-<a class="float-wa-btn" id="floatWaBtn" href="https://wa.me/8801700000000" target="_blank" rel="noopener" title="WhatsApp">
-  <svg class="wa-svg" aria-hidden="true"><use href="#icon-whatsapp-logo"></use></svg>
-</a>
-
 <div class="bar" id="bar">
   <div class="in">
     <div>
@@ -748,10 +735,10 @@ async function sendOtp(prefix) {
       return;
     }
     $('#' + prefix + 'OtpInput').value = '';
-    st.textContent = `📲 ${phone} নম্বরে SMS/OTP পাঠানো হয়েছে। ফোনের মেসেজ/নোটিফিকেশন থেকে কোড লিখে "যাচাই" চাপুন।`;
+    st.textContent = `📲 ${phone} নম্বরে SMS/OTP পাঠানো হয়েছে। ফোনের মেসেজ থেকে কোড লিখে "যাচাই" চাপুন।`;
     showToast(`📲 ${phone} নম্বরে OTP পাঠানো হয়েছে`);
   } catch (_) {
-    st.textContent = 'সার্ভারে সমস্যা হয়েছে';
+    st.textContent = 'সার্ভারে সংযোগ করা যাচ্ছে না';
   }
 }
 
@@ -783,6 +770,8 @@ async function verifyOtp(prefix) {
 renderCountryList('p', '');
 renderCountryList('b', '');
 
+const savedWaGlobal = localStorage.getItem('custom_wa_phone_' + slug) || localStorage.getItem('custom_wa_phone_global') || '';
+
 let menu = [], categories = [], cart = {}, activeCat = 'ALL';
 let restSettings = {
   currency: '৳',
@@ -790,7 +779,7 @@ let restSettings = {
   menu_img_size: '1 / 1',
   banner_size: 'medium',
   qr_size: 240,
-  whatsapp_phone: '8801700000000',
+  whatsapp_phone: savedWaGlobal || '8801700000000',
   whatsapp_name: 'রেস্টুরেন্ট সাপোর্ট',
   help_guide: {
     enabled: true,
@@ -826,18 +815,18 @@ applyTheme(localStorage.getItem('theme_' + slug) || 'dark');
 $('#tblBadge').textContent = urlTable ? 'টেবিল ' + bn(urlTable) : 'অনলাইন';
 
 function updateWhatsAppLinks(cfg) {
-  const digits = String((cfg && cfg.whatsapp_phone) || '8801700000000').replace(/\D/g, '') || '8801700000000';
+  const localPhone = localStorage.getItem('custom_wa_phone_' + slug) || localStorage.getItem('custom_wa_phone_global') || '';
+  const rawPhone = (cfg && cfg.whatsapp_phone) || localPhone || '8801700000000';
+  const digits = String(rawPhone).replace(/\D/g, '') || '8801700000000';
   const waName = (cfg && cfg.whatsapp_name) || 'রেস্টুরেন্ট';
   const href = `https://wa.me/${digits}?text=${encodeURIComponent(`হ্যালো ${waName}, আমি অর্ডার/তথ্যের জন্য যোগাযোগ করছি।`)}`;
-  if ($('#floatWaBtn')) {
-    $('#floatWaBtn').href = href;
-    $('#floatWaBtn').title = waName;
-  }
   if ($('#navWaLink')) {
     $('#navWaLink').href = href;
-    $('#navWaLink').title = waName;
+    $('#navWaLink').title = `${waName} (${digits})`;
   }
 }
+
+updateWhatsAppLinks(restSettings);
 
 function openStarPopup() {
   highlightStars(selectedRating, starTouched);
@@ -1052,6 +1041,10 @@ async function loadInitial() {
     const d = await r.json();
     if (!r.ok) throw new Error(d.error);
     restSettings = { ...restSettings, ...(d.restaurant.settings || {}) };
+    if (d.restaurant.settings && d.restaurant.settings.whatsapp_phone) {
+      localStorage.setItem('custom_wa_phone_' + slug, d.restaurant.settings.whatsapp_phone);
+      localStorage.setItem('custom_wa_phone_global', d.restaurant.settings.whatsapp_phone);
+    }
     if (d.restaurant.settings && d.restaurant.settings.help_guide) {
       restSettings.help_guide = d.restaurant.settings.help_guide;
     }
