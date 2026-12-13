@@ -1,4 +1,4 @@
-// QR Restaurant SaaS Ultra v8.0 - Express + SQLite
+// QR Restaurant SaaS Ultra v9.0 - Direct Phone SMS/OTP (No WhatsApp Bot Needed) + Hardened Security
 const express = require('express');
 const cors = require('cors');
 const sqlite3 = require('sqlite3').verbose();
@@ -8,45 +8,148 @@ const PORT = process.env.PORT || 3000;
 const DB_PATH = process.env.DB_PATH || './restaurant.db';
 const SIGNUP_CODE = process.env.SIGNUP_CODE || '';
 const ORIGIN = process.env.FRONTEND_ORIGIN || '*';
-const OTP_WEBHOOK_URL = (process.env.OTP_WEBHOOK_URL || '').trim();
-const OTP_WEBHOOK_TOKEN = (process.env.OTP_WEBHOOK_TOKEN || '').trim();
+
+const SMS_PROVIDER = (process.env.SMS_PROVIDER || 'alpha').trim().toLowerCase();
+const SMS_API_KEY = (process.env.SMS_API_KEY || '').trim();
+const SMS_SENDER_ID = (process.env.SMS_SENDER_ID || '').trim();
+const SMS_WEBHOOK_URL = (process.env.SMS_WEBHOOK_URL || '').trim();
+const TWILIO_SID = (process.env.TWILIO_SID || '').trim();
+const TWILIO_AUTH_TOKEN = (process.env.TWILIO_AUTH_TOKEN || '').trim();
+const TWILIO_FROM = (process.env.TWILIO_FROM || '').trim();
 
 const app = express();
-app.use(cors({ origin: ORIGIN }));
-app.use(express.json({ limit: '50mb' }));
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+app.use(cors({ origin: ORIGIN === '*' ? true : ORIGIN.split(',').map((s) => s.trim()) }));
+app.use(express.json({ limit: '10mb' }));
 
 const db = new sqlite3.Database(DB_PATH);
 const run = (s, p = []) => new Promise((ok, no) => db.run(s, p, function (e) { e ? no(e) : ok(this); }));
 const all = (s, p = []) => new Promise((ok, no) => db.all(s, p, (e, r) => (e ? no(e) : ok(r))));
 const get = (s, p = []) => new Promise((ok, no) => db.get(s, p, (e, r) => (e ? no(e) : ok(r))));
 const wrap = (fn) => (req, res) => fn(req, res).catch((e) => {
-  console.error(e);
+  console.error('Server error:', e && e.message ? e.message : e);
   res.status(500).json({ error: 'সার্ভারে সমস্যা হয়েছে' });
 });
 
 const hash = (pw) => {
   const s = crypto.randomBytes(16).toString('hex');
-  return s + ':' + crypto.scryptSync(pw, s, 32).toString('hex');
+  return s + ':' + crypto.scryptSync(String(pw), s, 32).toString('hex');
 };
 
 const verify = (pw, stored) => {
   if (!stored || !stored.includes(':')) return false;
   const [s, h] = stored.split(':');
   const a = Buffer.from(h, 'hex');
-  const b = crypto.scryptSync(pw, s, 32);
+  const b = crypto.scryptSync(String(pw), s, 32);
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 };
 
 const safeUrl = (u) => {
   const s = String(u || '').trim();
   if (!s) return '';
-  if (/^(https?:\/\/|mailto:|data:image\/(png|jpeg|jpg|webp|gif);base64,|data:video\/(mp4|webm|quicktime);base64,)/i.test(s)) {
+  if (/^https?:\/\/[^\s"'<>]+$/i.test(s) || /^mailto:[^\s"'<>@]+@[^\s"'<>]+\.[^\s"'<>]+$/i.test(s) || /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(s)) {
     return s;
   }
   return '';
 };
 
+const rateMap = new Map();
+function checkRateLimit(bucket, maxHits, windowMs) {
+  const now = Date.now();
+  const cur = rateMap.get(bucket);
+  if (!cur || now > cur.resetAt) {
+    rateMap.set(bucket, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  if (cur.count >= maxHits) return false;
+  cur.count += 1;
+  return true;
+}
+
 const otpStore = new Map();
+
+function normalizePhoneDigits(rawPhone) {
+  let digits = String(rawPhone || '').replace(/\D/g, '');
+  if (digits.startsWith('01') && digits.length === 11) {
+    digits = '880' + digits.slice(1);
+  }
+  return digits;
+}
+
+async function sendOtpSmsToPhone(phoneDigits, message) {
+  if (!phoneDigits || phoneDigits.length < 7 || phoneDigits.length > 16) {
+    throw new Error('সঠিক মোবাইল নম্বর দিন');
+  }
+
+  if (SMS_PROVIDER === 'twilio' && TWILIO_SID && TWILIO_AUTH_TOKEN && TWILIO_FROM) {
+    const url = `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(TWILIO_SID)}/Messages.json`;
+    const body = new URLSearchParams({
+      To: '+' + phoneDigits,
+      From: TWILIO_FROM,
+      Body: message
+    });
+    const authHeader = 'Basic ' + Buffer.from(`${TWILIO_SID}:${TWILIO_AUTH_TOKEN}`).toString('base64');
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { Authorization: authHeader, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body.toString()
+    });
+    if (!r.ok) throw new Error('Twilio SMS পাঠানো যায়নি');
+    return;
+  }
+
+  if (SMS_PROVIDER === 'bulksmsbd' && SMS_API_KEY) {
+    const params = new URLSearchParams({
+      api_key: SMS_API_KEY,
+      type: 'text',
+      number: phoneDigits,
+      message
+    });
+    if (SMS_SENDER_ID) params.append('senderid', SMS_SENDER_ID);
+    const r = await fetch('https://bulksmsbd.net/api/smsapi', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString()
+    });
+    if (!r.ok) throw new Error('BulkSMSBD SMS পাঠানো যায়নি');
+    return;
+  }
+
+  if (SMS_PROVIDER === 'alpha' && SMS_API_KEY) {
+    const payload = { api_key: SMS_API_KEY, msg: message, to: phoneDigits };
+    if (SMS_SENDER_ID) payload.sender_id = SMS_SENDER_ID;
+    const r = await fetch('https://api.sms.net.bd/sendsms', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok || (data.error !== undefined && Number(data.error) !== 0)) {
+      throw new Error(data.msg || 'Alpha SMS পাঠানো যায়নি');
+    }
+    return;
+  }
+
+  if (SMS_WEBHOOK_URL && /^https?:\/\//i.test(SMS_WEBHOOK_URL)) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (SMS_API_KEY) headers.Authorization = `Bearer ${SMS_API_KEY}`;
+    const r = await fetch(SMS_WEBHOOK_URL, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ to: '+' + phoneDigits, phone: phoneDigits, message })
+    });
+    if (!r.ok) throw new Error('SMS webhook থেকে SMS পাঠানো যায়নি');
+    return;
+  }
+
+  throw new Error('SMS গেটওয়ে কনফিগার করা নেই (SMS_API_KEY / SMS_PROVIDER সেট করুন)');
+}
 
 const DEFAULT_HELP = {
   enabled: true,
@@ -91,25 +194,28 @@ function parseHelp(rawHelp) {
 
 function parseSettings(raw) {
   let obj = {};
-  try { obj = JSON.parse(raw || '{}'); } catch (e) { obj = {}; }
+  try { obj = JSON.parse(raw || '{}'); } catch (_) { obj = {}; }
   const charge = obj.delivery_charge !== undefined ? Number(obj.delivery_charge) : Number(obj.service_charge || 0);
   const qrSize = Math.min(420, Math.max(140, parseInt(obj.qr_size, 10) || 240));
   const allowedRatio = ['1 / 1', '4 / 3', '16 / 10', '3 / 4'];
   const allowedBanner = ['compact', 'medium', 'large'];
   return {
-    ...DEFAULT_SETTINGS,
-    ...obj,
     theme: obj.theme === 'light' ? 'light' : 'dark',
     language: String(obj.language || 'bn').slice(0, 16),
-    delivery_charge: Number.isFinite(charge) && charge >= 0 ? charge : 0,
-    qr_size: qrSize,
+    currency: String(obj.currency || '৳').trim().slice(0, 6) || '৳',
+    delivery_charge: Number.isFinite(charge) && charge >= 0 ? Math.min(100000, charge) : 0,
+    accept_orders: obj.accept_orders !== false,
     menu_img_size: allowedRatio.includes(obj.menu_img_size) ? obj.menu_img_size : '1 / 1',
     banner_size: allowedBanner.includes(obj.banner_size) ? obj.banner_size : 'medium',
+    qr_size: qrSize,
     whatsapp_phone: String(obj.whatsapp_phone || DEFAULT_SETTINGS.whatsapp_phone).replace(/[^\d+]/g, '').slice(0, 25),
     whatsapp_name: String(obj.whatsapp_name || DEFAULT_SETTINGS.whatsapp_name).trim().slice(0, 80),
     google_url: safeUrl(obj.google_url) || DEFAULT_SETTINGS.google_url,
     facebook_url: safeUrl(obj.facebook_url) || DEFAULT_SETTINGS.facebook_url,
     gmail_url: safeUrl(obj.gmail_url) || DEFAULT_SETTINGS.gmail_url,
+    ad_active: obj.ad_active !== false,
+    ad_title: String(obj.ad_title !== undefined ? obj.ad_title : DEFAULT_SETTINGS.ad_title).trim().slice(0, 180),
+    ad_badge: String(obj.ad_badge !== undefined ? obj.ad_badge : DEFAULT_SETTINGS.ad_badge).trim().slice(0, 40),
     ad_media: safeUrl(obj.ad_media) || '',
     ad_link: safeUrl(obj.ad_link) || '',
     help_guide: parseHelp(obj.help_guide)
@@ -271,63 +377,52 @@ const newSession = async (rid) => {
 
 const auth = async (req, res, next) => {
   try {
-    const token = (req.headers.authorization || '').replace('Bearer ', '').trim();
-    const s = token && await get("SELECT restaurant_id FROM sessions WHERE token=? AND created_at > datetime('now','-30 days')", [token]);
+    const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+    const s = token && await get("SELECT restaurant_id FROM sessions WHERE token=? AND created_at > datetime('now','-7 days')", [token]);
     if (!s) return res.status(401).json({ error: 'দয়া করে আবার লগইন করুন' });
     req.rid = s.restaurant_id;
     req.token = token;
     next();
-  } catch (e) {
+  } catch (_) {
     res.status(500).json({ error: 'সার্ভারে সমস্যা হয়েছে' });
   }
 };
 
-// OTP sent to selected country phone number (never returned to website UI)
-async function dispatchOtpToPhone(phone, code) {
-  if (!OTP_WEBHOOK_URL) return;
-  const headers = { 'Content-Type': 'application/json' };
-  if (OTP_WEBHOOK_TOKEN) headers['Authorization'] = `Bearer ${OTP_WEBHOOK_TOKEN}`;
-  await fetch(OTP_WEBHOOK_URL, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({
-      to: phone,
-      otp: code,
-      message: `আপনার ভেরিফিকেশন OTP কোড: ${code}`
-    })
-  });
-}
-
 app.post('/api/otp/send', wrap(async (req, res) => {
+  const ip = req.ip || 'ip';
+  if (!checkRateLimit(`otp_send:${ip}`, 8, 10 * 60 * 1000)) {
+    return res.status(429).json({ error: 'অনেকবার OTP অনুরোধ করা হয়েছে। কিছুক্ষণ পর চেষ্টা করুন।' });
+  }
   const phone = String(req.body.phone || '').trim();
-  const digits = phone.replace(/\D/g, '');
-  if (digits.length < 7) {
+  const digits = normalizePhoneDigits(phone);
+  if (digits.length < 7 || digits.length > 16) {
     return res.status(400).json({ error: 'সঠিক দেশের মোবাইল নম্বর লিখুন' });
   }
   const code = String(crypto.randomInt(100000, 1000000));
-  const key = `${String(req.body.session_key || 'anon')}:${digits}`;
-  otpStore.set(key, { code, expiresAt: Date.now() + 5 * 60 * 1000, verified: false });
+  const key = `${String(req.body.session_key || 'anon').slice(0, 80)}:${digits}`;
+  otpStore.set(key, { code, expiresAt: Date.now() + 5 * 60 * 1000, verified: false, attempts: 0 });
 
-  try {
-    await dispatchOtpToPhone(phone, code);
-  } catch (e) {
-    console.error('OTP dispatch error:', e);
-  }
-
-  // Never send OTP code back to the webpage
-  res.json({ ok: true, message: 'আপনার সিলেক্ট করা নম্বরে OTP পাঠানো হয়েছে। ফোনের নোটিফিকেশন থেকে কোডটি লিখে যাচাই করুন।' });
+  await sendOtpSmsToPhone(digits, `আপনার ভেরিফিকেশন OTP কোড: ${code} (৫ মিনিট মেয়াদ)`);
+  res.json({ ok: true, message: 'আপনার নম্বরে SMS/OTP পাঠানো হয়েছে। ফোনের নোটিফিকেশন দেখে কোডটি লিখুন।' });
 }));
 
 app.post('/api/otp/verify', wrap(async (req, res) => {
   const phone = String(req.body.phone || '').trim();
-  const digits = phone.replace(/\D/g, '');
+  const digits = normalizePhoneDigits(phone);
   const otp = String(req.body.otp || '').trim();
-  const key = `${String(req.body.session_key || 'anon')}:${digits}`;
+  const key = `${String(req.body.session_key || 'anon').slice(0, 80)}:${digits}`;
   const entry = otpStore.get(key);
   if (!entry || Date.now() > entry.expiresAt) {
+    otpStore.delete(key);
     return res.status(400).json({ error: 'OTP মেয়াদ শেষ হয়েছে, আবার OTP পাঠান' });
   }
-  if (!otp || otp !== entry.code) {
+  if (entry.attempts >= 5) {
+    otpStore.delete(key);
+    return res.status(429).json({ error: 'ভুল OTP চেষ্টার সীমা পার হয়েছে, নতুন OTP পাঠান' });
+  }
+  if (!/^\d{6}$/.test(otp) || otp !== entry.code) {
+    entry.attempts += 1;
+    otpStore.set(key, entry);
     return res.status(400).json({ error: 'ভুল OTP কোড দিয়েছেন' });
   }
   entry.verified = true;
@@ -336,6 +431,9 @@ app.post('/api/otp/verify', wrap(async (req, res) => {
 }));
 
 app.post('/api/signup', wrap(async (req, res) => {
+  if (!checkRateLimit(`signup:${req.ip || 'ip'}`, 10, 60 * 60 * 1000)) {
+    return res.status(429).json({ error: 'সাইনআপের চেষ্টা সীমা ছাড়িয়ে গেছে' });
+  }
   const { slug, name, email, password, address, phone, code } = req.body;
   if (SIGNUP_CODE && code !== SIGNUP_CODE) return res.status(403).json({ error: 'সাইনআপ কোড সঠিক নয়' });
   if (!/^[a-z0-9-]{3,30}$/.test(slug || '')) return res.status(400).json({ error: 'আইডি ৩-৩০ অক্ষরের (a-z, 0-9, -) হতে হবে' });
@@ -366,6 +464,9 @@ app.post('/api/signup', wrap(async (req, res) => {
 
 app.post('/api/login', wrap(async (req, res) => {
   const identifier = String(req.body.slug || '').trim().toLowerCase();
+  if (!checkRateLimit(`login:${req.ip || 'ip'}:${identifier}`, 10, 15 * 60 * 1000)) {
+    return res.status(429).json({ error: 'অনেকবার ভুল লগইন চেষ্টা হয়েছে, ১৫ মিনিট পর চেষ্টা করুন' });
+  }
   const r = await get('SELECT * FROM restaurants WHERE slug=? OR email=?', [identifier, identifier]);
   if (!r || !verify(String(req.body.password || ''), r.password)) {
     return res.status(401).json({ error: 'ভুল আইডি/ইমেইল বা পাসওয়ার্ড' });
@@ -378,19 +479,21 @@ app.post('/api/login', wrap(async (req, res) => {
 
 app.post('/api/oauth-login', wrap(async (req, res) => {
   const { provider, email, name, oauthId, slug } = req.body;
-  if (!['google', 'facebook', 'gmail', 'apple'].includes(provider)) {
+  if (!['google', 'facebook', 'gmail'].includes(provider)) {
     return res.status(400).json({ error: 'অসমর্থিত লগইন মাধ্যম' });
   }
   const cleanEmail = String(email || '').trim().toLowerCase();
-  if (!cleanEmail || !cleanEmail.includes('@')) return res.status(400).json({ error: 'সঠিক ইমেইল/জিমেইল প্রয়োজন' });
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    return res.status(400).json({ error: 'সঠিক ইমেইল/জিমেইল প্রয়োজন' });
+  }
 
   let r = await get('SELECT * FROM restaurants WHERE email=?', [cleanEmail]);
   if (!r) {
-    const baseSlug = (slug || cleanEmail.split('@')[0]).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20) || 'rest';
-    let finalSlug = baseSlug;
+    const baseSlug = String(slug || cleanEmail.split('@')[0]).toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20) || 'rest';
+    let finalSlug = baseSlug.length >= 3 ? baseSlug : (baseSlug + '123').slice(0, 10);
     let counter = 1;
     while (await getRest(finalSlug)) {
-      finalSlug = `${baseSlug}-${counter++}`;
+      finalSlug = `${baseSlug.slice(0, 16)}-${counter++}`;
     }
     const restName = (String(name || '').trim() || cleanEmail.split('@')[0]) + ' রেস্টুরেন্ট';
     const randPass = crypto.randomBytes(16).toString('hex');
@@ -420,7 +523,7 @@ app.get('/api/admin/profile', auth, wrap(async (req, res) => {
 app.put('/api/admin/profile', auth, wrap(async (req, res) => {
   const { name, address, phone, tagline, newPassword, settings } = req.body;
   const cur = await get('SELECT * FROM restaurants WHERE id=?', [req.rid]);
-  const cleanName = String(name || cur.name || '').trim().slice(0, 80);
+  const cleanName = String(name !== undefined ? name : cur.name || '').trim().slice(0, 80);
   if (!cleanName) return res.status(400).json({ error: 'রেস্টুরেন্টের নাম আবশ্যক' });
 
   const mergedSettings = parseSettings({ ...parseSettings(cur.settings_json), ...(settings || {}) });
@@ -450,8 +553,7 @@ app.put('/api/admin/profile', auth, wrap(async (req, res) => {
 }));
 
 app.get('/api/admin/categories', auth, wrap(async (req, res) => {
-  const cats = await all('SELECT * FROM categories WHERE restaurant_id=? ORDER BY position ASC, id ASC', [req.rid]);
-  res.json(cats);
+  res.json(await all('SELECT * FROM categories WHERE restaurant_id=? ORDER BY position ASC, id ASC', [req.rid]));
 }));
 
 app.post('/api/admin/categories', auth, wrap(async (req, res) => {
@@ -477,7 +579,6 @@ app.get('/api/menu', wrap(async (req, res) => {
   );
   const categories = await all('SELECT id,name FROM categories WHERE restaurant_id=? ORDER BY position ASC, id ASC', [r.id]);
   const reviews = await all('SELECT id,customer_name,rating,comment,created_at FROM reviews WHERE restaurant_id=? ORDER BY id DESC LIMIT 50', [r.id]);
-  const latestReview = reviews.length ? reviews[0] : null;
   res.json({
     restaurant: {
       slug: r.slug, name: r.name, address: r.address, phone: r.phone, tagline: r.tagline,
@@ -486,7 +587,7 @@ app.get('/api/menu', wrap(async (req, res) => {
     categories,
     items,
     reviews,
-    latest_review: latestReview
+    latest_review: reviews.length ? reviews[0] : null
   });
 }));
 
@@ -505,17 +606,18 @@ app.post('/api/order', wrap(async (req, res) => {
 
   let t = 0;
   if (order_type === 'dine-in') {
-    t = parseInt(table, 10);
-    if (!(t >= 1 && t <= 9999)) return res.status(400).json({ error: 'সঠিক টেবিল নম্বর দিন' });
+    t = Number(table);
+    if (!Number.isInteger(t) || t < 1 || t > 9999) return res.status(400).json({ error: 'সঠিক টেবিল নম্বর দিন' });
   } else if (order_type === 'parcel' || order_type === 'booking') {
     const cleanPhone = String(customer_phone).trim();
-    const digits = cleanPhone.replace(/\D/g, '');
+    const digits = normalizePhoneDigits(cleanPhone);
     if (!String(customer_name).trim() || digits.length < 7) {
       return res.status(400).json({ error: 'সঠিক নাম ও মোবাইল নম্বর দিন' });
     }
-    const otpKey = `${String(session_key)}:${digits}`;
+    const otpKey = `${String(session_key).slice(0, 80)}:${digits}`;
     const otpEntry = otpStore.get(otpKey);
-    const validOtp = (otpEntry && otpEntry.verified) || (otpEntry && otp_code && String(otp_code).trim() === otpEntry.code);
+    const notExpired = otpEntry && Date.now() <= otpEntry.expiresAt;
+    const validOtp = notExpired && (otpEntry.verified || (otp_code && String(otp_code).trim() === otpEntry.code));
     if (!validOtp) {
       return res.status(400).json({ error: 'ফোনে আসা OTP যাচাই করুন' });
     }
@@ -533,15 +635,18 @@ app.post('/api/order', wrap(async (req, res) => {
   const lines = [];
   let subtotal = 0;
   for (const it of items) {
-    const qty = parseInt(it.qty, 10);
-    const m = await get('SELECT * FROM menu_items WHERE id=? AND restaurant_id=? AND available=1', [it.id, r.id]);
-    if (!m || !(qty >= 1 && qty <= 200)) return res.status(400).json({ error: 'নির্বাচিত কোনো একটি খাবার বর্তমানে পাওয়া যাচ্ছে না' });
-    lines.push({ id: m.id, name: m.name, price: m.price, qty });
-    subtotal += m.price * qty;
+    const qty = Number(it.qty);
+    const m = await get('SELECT id, name, price FROM menu_items WHERE id=? AND restaurant_id=? AND available=1', [it.id, r.id]);
+    if (!m || !Number.isInteger(qty) || qty < 1 || qty > 100) {
+      return res.status(400).json({ error: 'নির্বাচিত কোনো একটি খাবার বা পরিমাণ সঠিক নয়' });
+    }
+    lines.push({ id: m.id, name: m.name, price: Number(m.price), qty });
+    subtotal += Number(m.price) * qty;
   }
 
   const deliveryCharge = subtotal > 0 ? (Number(cfg.delivery_charge) || 0) : 0;
   const total = Math.round((subtotal + deliveryCharge) * 100) / 100;
+  const guestCount = Math.min(100, Math.max(1, parseInt(guests, 10) || 1));
 
   const o = await run(
     `INSERT INTO orders(restaurant_id,order_type,table_no,customer_name,customer_phone,delivery_address,delivery_eta,booking_date,booking_time,guests,session_key,items,subtotal,delivery_charge,total,note)
@@ -554,13 +659,13 @@ app.post('/api/order', wrap(async (req, res) => {
       '',
       String(booking_date).trim().slice(0, 30),
       String(booking_time).trim().slice(0, 30),
-      Math.max(1, parseInt(guests, 10) || 1),
+      guestCount,
       String(session_key).slice(0, 80),
       JSON.stringify(lines),
       subtotal,
       deliveryCharge,
       total,
-      String(note || '').slice(0, 250)
+      String(note || '').trim().slice(0, 250)
     ]
   );
   const created = await get('SELECT strftime("%s", created_at) AS created_unix, strftime("%s", "now") AS now_unix FROM orders WHERE id=?', [o.lastID]);
@@ -605,14 +710,11 @@ app.post('/api/my-orders/:id/cancel-item', wrap(async (req, res) => {
   }
 
   let items = [];
-  try { items = JSON.parse(order.items || '[]'); } catch (e) { items = []; }
+  try { items = JSON.parse(order.items || '[]'); } catch (_) { items = []; }
 
   if (itemIndex >= 0 && itemIndex < items.length) {
-    if (items[itemIndex].qty > 1) {
-      items[itemIndex].qty -= 1;
-    } else {
-      items.splice(itemIndex, 1);
-    }
+    if (items[itemIndex].qty > 1) items[itemIndex].qty -= 1;
+    else items.splice(itemIndex, 1);
   } else {
     items = [];
   }
@@ -668,8 +770,8 @@ app.get('/api/reviews', wrap(async (req, res) => {
 app.post('/api/reviews', wrap(async (req, res) => {
   const { restaurant, customer_name, rating, comment } = req.body;
   const r = await getRest(restaurant);
-  const rt = parseInt(rating, 10);
-  if (!r || !String(customer_name || '').trim() || !(rt >= 1 && rt <= 5) || !String(comment || '').trim()) {
+  const rt = Number(rating);
+  if (!r || !String(customer_name || '').trim() || !Number.isInteger(rt) || rt < 1 || rt > 5 || !String(comment || '').trim()) {
     return res.status(400).json({ error: 'নাম, রেটিং (১-৫) এবং মন্তব্য দিন' });
   }
   const ins = await run(
@@ -679,7 +781,6 @@ app.post('/api/reviews', wrap(async (req, res) => {
   res.json({ ok: true, id: ins.lastID, rating: rt, customer_name: String(customer_name).trim() });
 }));
 
-// Order history is permanent unless admin explicitly deletes an order
 app.get('/api/orders', auth, wrap(async (req, res) => {
   const rows = await all('SELECT * FROM orders WHERE restaurant_id=? ORDER BY (status="done" OR status="cancelled"), id DESC', [req.rid]);
   res.json(rows.map((o) => ({ ...o, items: JSON.parse(o.items) })));
@@ -731,7 +832,9 @@ const cleanItem = async (rid, b) => {
   const name = String(b.name || '').trim();
   const category = String(b.category || '').trim();
   const price = Number(b.price);
-  if (!name || !category || name.length > 80 || category.length > 40 || !(price >= 0 && price < 1e6)) return null;
+  if (!name || !category || name.length > 80 || category.length > 40 || !Number.isFinite(price) || price < 0 || price >= 1e6) {
+    return null;
+  }
   const existsCat = await get('SELECT id FROM categories WHERE restaurant_id=? AND LOWER(name)=LOWER(?)', [rid, category]);
   if (!existsCat) {
     await run('INSERT INTO categories(restaurant_id,name,position) VALUES(?,?,?)', [rid, category, 999]);
@@ -775,7 +878,7 @@ app.delete('/api/admin/menu/:id', auth, wrap(async (req, res) => {
   r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'আইটেম পাওয়া যায়নি' });
 }));
 
-app.get('/', (_, res) => res.send('QR Restaurant SaaS Ultra v8.0 API is running'));
+app.get('/', (_, res) => res.send('QR Restaurant SaaS Ultra v9.0 API is running'));
 
 init()
   .then(() => app.listen(PORT, () => console.log('API running on port ' + PORT)))
