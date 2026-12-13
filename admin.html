@@ -23,27 +23,22 @@ body.light{
 html,body{width:100%;max-width:100%;overflow-x:hidden;margin:0}
 body{
   font-family:"Hind Siliguri",system-ui,-apple-system,sans-serif;
-  background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:76px
+  background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:84px
 }
 header{
   position:sticky;top:0;z-index:20;
   background:var(--glass);backdrop-filter:blur(12px);
   border-bottom:1px solid var(--line);
-  padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap
+  padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px
 }
-header h1{margin:0;font-size:1.05rem}
-.h-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-main{max-width:1160px;margin:0 auto;padding:16px}
+.h-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+header h1{margin:0;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+main{max-width:1160px;margin:0 auto;padding:14px}
 .card{
   background:var(--card);border:1px solid var(--line);
-  border-radius:16px;padding:18px;margin-bottom:14px
+  border-radius:16px;padding:16px;margin-bottom:14px
 }
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.tab{
-  background:var(--card);color:var(--ink);border:1px solid var(--line);
-  border-radius:12px;padding:8px 14px;font-weight:700;font-size:.9rem
-}
-.tab.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
 .grid2{display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:720px){.grid2{grid-template-columns:1fr 1fr}}
 input,select,textarea{
@@ -76,18 +71,15 @@ button{font:inherit;cursor:pointer}
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
 .auth-tabs button{padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-weight:700}
 .auth-tabs button.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
-.oauth-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
-@media(min-width:600px){.oauth-grid{grid-template-columns:repeat(3,1fr)}}
-.oauth-btn{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-weight:700}
 .alarm-bar{
   position:sticky;top:52px;z-index:19;
   background:linear-gradient(90deg,#b91c1c,#ea580c);color:#fff;
   padding:10px 16px;display:none;justify-content:space-between;align-items:center;gap:10px
 }
 .alarm-bar.on{display:flex}
-.wa-svg{width:20px;height:20px;display:block;flex-shrink:0}
+.wa-svg{width:22px;height:22px;display:block;flex-shrink:0}
 .qr-sheet{
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
   gap:14px;margin-top:14px
 }
 .qr-card{
@@ -97,18 +89,28 @@ button{font:inherit;cursor:pointer}
   break-inside:avoid;page-break-inside:avoid
 }
 .qr-box{background:#fff;padding:10px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center}
-.msg-box{max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
-.bubble{padding:10px 12px;border-radius:12px;max-width:85%}
-.bubble.cust{background:var(--card2);align-self:flex-start}
-.bubble.adm{background:rgba(16,185,129,.18);border:1px solid var(--pri);align-self:flex-end}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;padding:20px;z-index:40}
-.ov.on{display:flex}
-.ov-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:420px;width:100%}
+
+/* Bottom Navigation like Customer Page: Orders & Booking | Menu & Category | Table QR | Review | WhatsApp (right) */
+.nav{
+  position:fixed;left:0;right:0;bottom:0;width:100%;
+  background:var(--glass);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(5,1fr);z-index:25;
+  padding-bottom:env(safe-area-inset-bottom,0px)
+}
+.nav button,.nav a{
+  background:none;border:0;padding:8px 2px;color:var(--mut);
+  font-size:.7rem;font-weight:700;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;text-decoration:none;text-align:center
+}
+.nav button.on{color:var(--pri)}
+.nav .wa-tab{color:var(--wa)}
+.nav button i,.nav a i{font-style:normal;font-size:1.12rem;display:flex;align-items:center;justify-content:center}
 
 @media print{
   @page{size:A4 portrait;margin:8mm}
   html,body{background:#fff !important;color:#000 !important;padding:0 !important;margin:0 !important;height:auto !important;overflow:visible !important}
-  header,.alarm-bar,.tabs,#pg-orders,#pg-menu,#pg-messages,#pg-reviews,#pg-qr .no-print{display:none !important}
+  header,.alarm-bar,.nav,#pg-orders,#pg-menu,#pg-reviews,#pg-settings,#pg-qr .no-print{display:none !important}
   main{max-width:100% !important;width:100% !important;padding:0 !important;margin:0 !important}
   #pg-qr{display:block !important}
   #pg-qr .card{background:#fff !important;border:0 !important;padding:0 !important;margin:0 !important}
@@ -141,19 +143,18 @@ button{font:inherit;cursor:pointer}
 </svg>
 
 <header>
-  <h1 id="hdrTitle">🍽️ রেস্টুরেন্ট অ্যাডমিন</h1>
+  <div class="h-left">
+    <h1 id="hdrTitle">🍽️ রেস্টুরেন্ট অ্যাডমিন</h1>
+  </div>
   <div class="h-actions">
     <button class="btn-mut btn-sm" type="button" onclick="toggleTheme()">☀️/🌙</button>
-    <a class="btn-mut btn-sm" id="adminWaLink" href="https://wa.me/8801700000000" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;color:var(--wa)">
-      <svg class="wa-svg" aria-hidden="true"><use href="#icon-whatsapp-logo"></use></svg> WhatsApp
-    </a>
-    <button class="btn-mut btn-sm hide" id="btnCustView" type="button" onclick="openCustomerView()">🔗 কাস্টমার পেজ</button>
+    <button class="btn-mut btn-sm hide" id="btnSettingsTop" type="button" onclick="showTab('settings')" title="Settings">⚙️ Settings</button>
     <button class="btn-bad btn-sm hide" id="btnLogout" type="button" onclick="logout()">লগআউট</button>
   </div>
 </header>
 
 <div class="alarm-bar" id="alarmBar">
-  <span id="alarmMsg" style="font-weight:700">🚨 নতুন অর্ডার / মেসেজ এসেছে!</span>
+  <span id="alarmMsg" style="font-weight:700">🚨 নতুন অর্ডার এসেছে!</span>
   <button class="btn btn-sm" style="background:#fff;color:#991b1b" type="button" onclick="stopAlarm()">🔕 Alarm Off</button>
 </div>
 
@@ -184,48 +185,31 @@ button{font:inherit;cursor:pointer}
       <input id="sCode" placeholder="সাইনআপ কোড (প্রযোজ্য হলে)">
       <button class="btn-acc" style="width:100%" type="button" onclick="signup()">অ্যাকাউন্ট তৈরি করুন</button>
     </div>
-
-    <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">
-      <div class="mut" style="margin-bottom:6px">অথবা দ্রুত লগইন / সাইনআপ করুন:</div>
-      <div class="oauth-grid">
-        <button class="oauth-btn" type="button" onclick="openOAuth('google')">🌐 Google</button>
-        <button class="oauth-btn" type="button" onclick="openOAuth('facebook')">📘 Facebook</button>
-        <button class="oauth-btn" type="button" onclick="openOAuth('gmail')">✉️ Gmail</button>
-      </div>
-    </div>
   </section>
 
   <!-- DASHBOARD -->
   <section id="dash" class="hide">
-    <div class="tabs">
-      <button class="tab on" id="t-orders" type="button" onclick="showTab('orders')">📋 অর্ডার ও বুকিং</button>
-      <button class="tab" id="t-menu" type="button" onclick="showTab('menu')">🍔 মেনু ও ক্যাটাগরি</button>
-      <button class="tab" id="t-qr" type="button" onclick="showTab('qr')">📱 টেবিল QR কোড</button>
-      <button class="tab" id="t-messages" type="button" onclick="showTab('messages')">💬 মেসেজ</button>
-      <button class="tab" id="t-reviews" type="button" onclick="showTab('reviews')">⭐ রিভিউ</button>
-      <button class="tab" id="t-settings" type="button" onclick="showTab('settings')">⚙️ সেটিংস ও Help</button>
-    </div>
-
     <div class="card" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
       <div>
         <strong id="restBannerName"></strong>
         <span class="mut" id="restBannerSlug"></span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-sm" type="button" onclick="enableSound()">🔊 সাউন্ড চালু করুন</button>
+        <button class="btn-mut btn-sm" type="button" onclick="openCustomerView()">🔗 কাস্টমার পেজ</button>
+        <button class="btn btn-sm" type="button" onclick="enableSound()">🔊 সাউন্ড চালু</button>
         <button class="btn-bad btn-sm" type="button" onclick="stopAlarm()">🔕 Alarm Off</button>
       </div>
     </div>
 
-    <!-- ORDERS -->
+    <!-- 1. ORDERS & BOOKING -->
     <div id="pg-orders">
       <div id="orders"></div>
     </div>
 
-    <!-- MENU & CATEGORIES -->
+    <!-- 2. MENU & CATEGORY -->
     <div id="pg-menu" class="hide">
       <div class="card">
-        <h3>📂 নতুন ক্যাটাগরি যোগ করুন</h3>
+        <h3>📂 ক্যাটাগরি যোগ করুন</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <input id="newCatName" placeholder="ক্যাটাগরির নাম (যেমন: কাবাব, পিজ্জা, জুস)" style="margin:0;flex:1;min-width:200px">
           <button class="btn-acc" type="button" onclick="addCategory()">+ ক্যাটাগরি যোগ</button>
@@ -270,11 +254,11 @@ button{font:inherit;cursor:pointer}
       </div>
     </div>
 
-    <!-- TABLE QR GENERATOR (x to xxx range + single-page print) -->
+    <!-- 3. TABLE QR CODE -->
     <div id="pg-qr" class="hide">
       <div class="card no-print">
-        <h3>📱 টেবিল QR কোড জেনারেটর (শুরুর টেবিল থেকে শেষ টেবিল)</h3>
-        <p class="mut">শুরুর টেবিল নম্বর (x) এবং শেষ টেবিল নম্বর (xxx) দিন। প্রতিটি QR স্ক্যান করলে কাস্টমার সরাসরি সেই টেবিল নম্বরসহ মেনু পেজে যাবে।</p>
+        <h3>📱 টেবিল QR কোড জেনারেটর</h3>
+        <p class="mut">শুরুর টেবিল নম্বর (x) এবং শেষ টেবিল নম্বর (xxx) দিন। প্রতিটি QR স্ক্যান করলে কাস্টমার সরাসরি সঠিক টেবিল ও রেস্টুরেন্ট পেজে যাবে।</p>
         <div class="grid2">
           <div>
             <label class="mut">শুরুর টেবিল নম্বর (x):</label>
@@ -295,28 +279,7 @@ button{font:inherit;cursor:pointer}
       </div>
     </div>
 
-    <!-- MESSAGES -->
-    <div id="pg-messages" class="hide">
-      <div class="card">
-        <h3>💬 কাস্টমার মেসেজ ও রিপ্লাই</h3>
-        <div class="grid2">
-          <div>
-            <label class="mut">কাস্টমার সেশন নির্বাচন করুন:</label>
-            <select id="msgSessionSelect" onchange="renderAdminThread()"></select>
-          </div>
-          <div>
-            <label class="mut">রিপ্লাই লিখুন:</label>
-            <div style="display:flex;gap:8px">
-              <input id="msgReplyInput" placeholder="কাস্টমারকে উত্তর দিন..." style="margin:0;flex:1">
-              <button class="btn" type="button" onclick="sendAdminReply()">পাঠান</button>
-            </div>
-          </div>
-        </div>
-        <div class="msg-box" id="adminMsgThread" style="margin-top:12px"></div>
-      </div>
-    </div>
-
-    <!-- REVIEWS -->
+    <!-- 4. REVIEW -->
     <div id="pg-reviews" class="hide">
       <div class="card">
         <h3>⭐ কাস্টমার রিভিউসমূহ</h3>
@@ -324,18 +287,18 @@ button{font:inherit;cursor:pointer}
       </div>
     </div>
 
-    <!-- SETTINGS & HELP GUIDE -->
+    <!-- TOP ICON: SETTINGS -->
     <div id="pg-settings" class="hide">
       <div class="card">
-        <h3>⚙️ রেস্টুরেন্ট প্রোফাইল, থিম, চার্জ ও সাইজ সেটিংস</h3>
+        <h3>⚙️ রেস্টুরেন্ট প্রোফাইল, ডেলিভারি চার্জ ও WhatsApp সেটিংস</h3>
         <div class="grid2">
           <div>
             <label class="mut">রেস্টুরেন্টের নাম:</label>
             <input id="setName" placeholder="রেস্টুরেন্টের নাম">
           </div>
           <div>
-            <label class="mut">নতুন পাসওয়ার্ড (পরিবর্তন করতে চাইলে):</label>
-            <input id="setPass" type="password" placeholder="নতুন পাসওয়ার্ড (ঐচ্ছিক)">
+            <label class="mut">ডেলিভারি / সার্ভিস চার্জ:</label>
+            <input id="setDeliveryCharge" type="number" min="0" step="1" placeholder="0">
           </div>
         </div>
         <div class="grid2">
@@ -354,20 +317,33 @@ button{font:inherit;cursor:pointer}
             <input id="setTagline" placeholder="ট্যাগলাইন">
           </div>
           <div>
-            <label class="mut">ডেলিভারি / সার্ভিস চার্জ:</label>
-            <input id="setDeliveryCharge" type="number" min="0" step="1" placeholder="0">
+            <label class="mut">কারেন্সি চিহ্ন:</label>
+            <input id="setCurrency" placeholder="৳">
           </div>
         </div>
         <div class="grid2">
           <div>
-            <label class="mut">কারেন্সি চিহ্ন:</label>
-            <input id="setCurrency" placeholder="৳">
+            <label class="mut">WhatsApp নম্বর (দেশের কোডসহ, যেমন: 88017xxxxxxxx):</label>
+            <input id="setWaPhone" placeholder="8801700000000">
           </div>
+          <div>
+            <label class="mut">WhatsApp নাম:</label>
+            <input id="setWaName" placeholder="রেস্টুরেন্ট সাপোর্ট">
+          </div>
+        </div>
+        <div class="grid2">
           <div>
             <label class="mut">ডিফল্ট থিম:</label>
             <select id="setTheme">
               <option value="dark">ডার্ক থিম (Dark)</option>
               <option value="light">লাইট থিম (Light)</option>
+            </select>
+          </div>
+          <div>
+            <label class="mut">অর্ডার গ্রহণ চালু থাকবে?</label>
+            <select id="setAcceptOrders">
+              <option value="true">হ্যাঁ, অর্ডার চালু</option>
+              <option value="false">না, সাময়িক বন্ধ</option>
             </select>
           </div>
         </div>
@@ -392,35 +368,22 @@ button{font:inherit;cursor:pointer}
         </div>
         <div class="grid2">
           <div>
-            <label class="mut">অর্ডার গ্রহণ চালু থাকবে?</label>
-            <select id="setAcceptOrders">
-              <option value="true">হ্যাঁ, অর্ডার চালু</option>
-              <option value="false">না, সাময়িক বন্ধ</option>
-            </select>
-          </div>
-          <div>
-            <label class="mut">WhatsApp নম্বর (দেশের কোডসহ, যেমন: 88017xxxxxxxx):</label>
-            <input id="setWaPhone" placeholder="8801700000000">
-          </div>
-        </div>
-        <div class="grid2">
-          <div>
-            <label class="mut">WhatsApp নাম:</label>
-            <input id="setWaName" placeholder="রেস্টুরেন্ট সাপোর্ট">
-          </div>
-          <div>
             <label class="mut">Google লিংক:</label>
             <input id="setGoogleUrl" placeholder="https://accounts.google.com">
           </div>
-        </div>
-        <div class="grid2">
           <div>
             <label class="mut">Facebook লিংক:</label>
             <input id="setFacebookUrl" placeholder="https://www.facebook.com">
           </div>
+        </div>
+        <div class="grid2">
           <div>
             <label class="mut">Gmail লিংক:</label>
             <input id="setGmailUrl" placeholder="https://mail.google.com">
+          </div>
+          <div>
+            <label class="mut">নতুন পাসওয়ার্ড (ঐচ্ছিক):</label>
+            <input id="setPass" type="password" placeholder="নতুন পাসওয়ার্ড (ঐচ্ছিক)">
           </div>
         </div>
 
@@ -487,19 +450,16 @@ button{font:inherit;cursor:pointer}
   </section>
 </main>
 
-<div class="ov" id="oauthOv">
-  <div class="ov-card">
-    <h3 id="oauthTitle" style="margin-top:0">লগইন</h3>
-    <p class="mut">আপনার ইমেইল/জিমেইল ও নাম দিন — অ্যাকাউন্ট থাকলে লগইন হবে, না থাকলে নতুন রেস্টুরেন্ট অ্যাকাউন্ট তৈরি হবে।</p>
-    <input id="oaEmail" type="email" placeholder="আপনার ইমেইল / জিমেইল *">
-    <input id="oaName" placeholder="আপনার বা রেস্টুরেন্টের নাম">
-    <input id="oaSlug" placeholder="পছন্দের রেস্টুরেন্ট আইডি (ঐচ্ছিক)">
-    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
-      <button class="btn-mut" type="button" onclick="closeOAuth()">বাতিল</button>
-      <button class="btn" type="button" onclick="submitOAuth()">চালিয়ে যান</button>
-    </div>
-  </div>
-</div>
+<!-- Bottom Navigation Bar: Orders & Booking | Menu & Category | Table QR | Review | WhatsApp -->
+<nav class="nav hide" id="bottomNav">
+  <button id="t-orders" class="on" type="button" onclick="showTab('orders')"><i>📋</i>Orders & Booking</button>
+  <button id="t-menu" type="button" onclick="showTab('menu')"><i>🍔</i>Menu & Category</button>
+  <button id="t-qr" type="button" onclick="showTab('qr')"><i>📱</i>Table QR</button>
+  <button id="t-reviews" type="button" onclick="showTab('reviews')"><i>⭐</i>Review</button>
+  <a class="wa-tab" id="adminWaLink" href="https://wa.me/8801700000000" target="_blank" rel="noopener">
+    <i><svg class="wa-svg" aria-hidden="true"><use href="#icon-whatsapp-logo"></use></svg></i>WhatsApp
+  </a>
+</nav>
 
 <script>
 const API = 'https://qr-restaurant-qzs7.onrender.com';
@@ -514,11 +474,8 @@ let restInfo = null;
 let categories = [];
 let menuItems = [];
 let ordersData = [];
-let messagesData = [];
 let knownOrderIds = new Set();
-let knownMsgIds = new Set();
 let initialPollDone = false;
-let oauthProvider = 'google';
 let uploadedMediaType = 'image';
 let uploadedHelpMediaType = 'image';
 
@@ -533,6 +490,20 @@ function toggleTheme() {
   applyTheme(document.body.classList.contains('light') ? 'dark' : 'light');
 }
 applyTheme(localStorage.getItem('adm_theme') || 'dark');
+
+function syncAdminWhatsAppLink(phone, name) {
+  const slugVal = (restInfo && restInfo.slug) || 'demo';
+  const savedLocal = localStorage.getItem('custom_wa_phone_' + slugVal) || localStorage.getItem('custom_wa_phone_global') || '';
+  const raw = phone || savedLocal || '8801700000000';
+  const digits = String(raw).replace(/\D/g, '') || '8801700000000';
+  const label = name || (restInfo && restInfo.settings && restInfo.settings.whatsapp_name) || 'রেস্টুরেন্ট';
+  if ($('#adminWaLink')) {
+    $('#adminWaLink').href = `https://wa.me/${digits}?text=${encodeURIComponent(`হ্যালো ${label}, আমি রেস্টুরেন্ট প্যানেল থেকে যোগাযোগ করছি।`)}`;
+    $('#adminWaLink').title = `${label} (${digits})`;
+  }
+}
+
+syncAdminWhatsAppLink();
 
 function beep() {
   try {
@@ -581,37 +552,6 @@ function switchAuth(mode) {
   $('#tabSignup').classList.toggle('on', mode === 'signup');
   $('#loginForm').classList.toggle('hide', mode !== 'login');
   $('#signupForm').classList.toggle('hide', mode !== 'signup');
-}
-
-function openOAuth(provider) {
-  oauthProvider = provider;
-  const labels = { google: 'Google', facebook: 'Facebook', gmail: 'Gmail' };
-  $('#oauthTitle').textContent = `${labels[provider] || provider} দিয়ে লগইন / সাইনআপ`;
-  $('#oauthOv').classList.add('on');
-}
-function closeOAuth() { $('#oauthOv').classList.remove('on'); }
-
-async function submitOAuth() {
-  const email = $('#oaEmail').value.trim();
-  const name = $('#oaName').value.trim();
-  const slug = $('#oaSlug').value.trim();
-  if (!email) return alert('ইমেইল/জিমেইল লিখুন');
-  try {
-    const r = await fetch(API + '/api/oauth-login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ provider: oauthProvider, email, name, slug })
-    });
-    const d = await r.json();
-    if (!r.ok) return alert(d.error);
-    token = d.token;
-    localStorage.setItem('adm_token', token);
-    restInfo = d.restaurant;
-    closeOAuth();
-    enterDash();
-  } catch (_) {
-    alert('লগইন করতে সমস্যা হয়েছে');
-  }
 }
 
 async function login() {
@@ -672,25 +612,36 @@ async function logout() {
 function enterDash() {
   $('#authBox').classList.add('hide');
   $('#dash').classList.remove('hide');
-  $('#btnCustView').classList.remove('hide');
+  $('#bottomNav').classList.remove('hide');
+  $('#btnSettingsTop').classList.remove('hide');
   $('#btnLogout').classList.remove('hide');
   loadProfileAndAll();
 }
 
+function getCustomerBaseUrl() {
+  if (location.protocol === 'file:') {
+    return 'https://morshed-eng.github.io/qr-restaurant/index.html';
+  }
+  const cleanDir = location.pathname.replace(/[^/]*$/, '');
+  return `${location.origin}${cleanDir}index.html`;
+}
+
 function openCustomerView() {
   const s = (restInfo && restInfo.slug) || 'demo';
-  window.open(`${location.origin}/index.html?r=${encodeURIComponent(s)}`, '_blank');
+  window.open(`${getCustomerBaseUrl()}?r=${encodeURIComponent(s)}`, '_blank');
 }
 
 function showTab(t) {
-  ['orders', 'menu', 'qr', 'messages', 'reviews', 'settings'].forEach((x) => {
-    $('#pg-' + x).classList.toggle('hide', x !== t);
-    $('#t-' + x).classList.toggle('on', x === t);
+  ['orders', 'menu', 'qr', 'reviews', 'settings'].forEach((x) => {
+    const pg = $('#pg-' + x);
+    if (pg) pg.classList.toggle('hide', x !== t);
+    const navBtn = $('#t-' + x);
+    if (navBtn) navBtn.classList.toggle('on', x === t);
   });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   if (t === 'qr') generateTableQRs();
   if (t === 'orders') loadOrders();
   if (t === 'menu') { loadCategories(); loadMenu(); }
-  if (t === 'messages') loadMessages();
   if (t === 'reviews') loadAdminReviews();
   if (t === 'settings') loadProfileToForm();
 }
@@ -705,6 +656,9 @@ async function loadProfileAndAll() {
       localStorage.removeItem('adm_token');
       $('#authBox').classList.remove('hide');
       $('#dash').classList.add('hide');
+      $('#bottomNav').classList.add('hide');
+      $('#btnSettingsTop').classList.add('hide');
+      $('#btnLogout').classList.add('hide');
       return;
     }
     restInfo = await r.json();
@@ -713,10 +667,13 @@ async function loadProfileAndAll() {
     $('#restBannerSlug').textContent = ` (ID: ${restInfo.slug})`;
     const cfg = restInfo.settings || {};
     if (cfg.theme) applyTheme(cfg.theme);
-    const waDigits = String(cfg.whatsapp_phone || '8801700000000').replace(/\D/g, '') || '8801700000000';
-    $('#adminWaLink').href = `https://wa.me/${waDigits}`;
+    if (cfg.whatsapp_phone) {
+      localStorage.setItem('custom_wa_phone_' + restInfo.slug, cfg.whatsapp_phone);
+      localStorage.setItem('custom_wa_phone_global', cfg.whatsapp_phone);
+    }
+    syncAdminWhatsAppLink(cfg.whatsapp_phone, cfg.whatsapp_name);
     loadProfileToForm();
-    await Promise.all([loadOrders(), loadCategories(), loadMenu(), loadMessages(), loadAdminReviews()]);
+    await Promise.all([loadOrders(), loadCategories(), loadMenu(), loadAdminReviews()]);
     generateTableQRs();
     initialPollDone = true;
   } catch (_) {}
@@ -736,7 +693,7 @@ function loadProfileToForm() {
   $('#setMenuImgSize').value = cfg.menu_img_size || '1 / 1';
   $('#setBannerSize').value = cfg.banner_size || 'medium';
   $('#setAcceptOrders').value = String(cfg.accept_orders !== false);
-  $('#setWaPhone').value = cfg.whatsapp_phone || '8801700000000';
+  $('#setWaPhone').value = cfg.whatsapp_phone || localStorage.getItem('custom_wa_phone_global') || '8801700000000';
   $('#setWaName').value = cfg.whatsapp_name || 'রেস্টুরেন্ট সাপোর্ট';
   $('#setGoogleUrl').value = cfg.google_url || 'https://accounts.google.com';
   $('#setFacebookUrl').value = cfg.facebook_url || 'https://www.facebook.com';
@@ -847,6 +804,10 @@ function handleHelpMediaFile(input) {
 }
 
 async function saveSettings() {
+  const waPhoneInput = $('#setWaPhone').value.trim();
+  const waNameInput = $('#setWaName').value.trim() || 'রেস্টুরেন্ট সাপোর্ট';
+  const slugVal = (restInfo && restInfo.slug) || 'demo';
+
   const payload = {
     name: $('#setName').value.trim(),
     address: $('#setAddr').value.trim(),
@@ -860,8 +821,8 @@ async function saveSettings() {
       menu_img_size: $('#setMenuImgSize').value,
       banner_size: $('#setBannerSize').value,
       accept_orders: $('#setAcceptOrders').value === 'true',
-      whatsapp_phone: $('#setWaPhone').value.trim(),
-      whatsapp_name: $('#setWaName').value.trim(),
+      whatsapp_phone: waPhoneInput,
+      whatsapp_name: waNameInput,
       google_url: $('#setGoogleUrl').value.trim(),
       facebook_url: $('#setFacebookUrl').value.trim(),
       gmail_url: $('#setGmailUrl').value.trim(),
@@ -888,11 +849,17 @@ async function saveSettings() {
     const d = await r.json();
     if (!r.ok) return alert(d.error);
     restInfo = d.restaurant;
+    const savedPhone = (restInfo.settings && restInfo.settings.whatsapp_phone) || waPhoneInput;
+    if (savedPhone) {
+      localStorage.setItem('custom_wa_phone_' + slugVal, savedPhone);
+      localStorage.setItem('custom_wa_phone_global', savedPhone);
+    }
+    syncAdminWhatsAppLink(savedPhone, waNameInput);
     $('#setPass').value = '';
     $('#hdrTitle').textContent = '🍽️ ' + restInfo.name;
     $('#restBannerName').textContent = restInfo.name;
     applyTheme(restInfo.settings.theme);
-    alert('✅ সেটিংস সংরক্ষণ হয়েছে ও কাস্টমার পেজে আপডেট হয়ে গেছে!');
+    alert('✅ সেটিংস, ডেলিভারি চার্জ ও WhatsApp নম্বর সংরক্ষণ হয়েছে!');
   } catch (_) {
     alert('সংরক্ষণ করতে সমস্যা হয়েছে');
   }
@@ -1134,10 +1101,11 @@ function generateTableQRs() {
   if (end - start > 149) end = start + 149;
 
   const s = (restInfo && restInfo.slug) || 'demo';
+  const baseUrl = getCustomerBaseUrl();
   sheet.innerHTML = '';
 
   for (let t = start; t <= end; t++) {
-    const url = `${location.origin}/index.html?r=${encodeURIComponent(s)}&table=${t}`;
+    const url = `${baseUrl}?r=${encodeURIComponent(s)}&table=${t}`;
     const card = document.createElement('div');
     card.className = 'qr-card';
     card.innerHTML = `
@@ -1152,63 +1120,6 @@ function generateTableQRs() {
       height: 156,
       correctLevel: QRCode.CorrectLevel.M
     });
-  }
-}
-
-async function loadMessages() {
-  try {
-    const r = await fetch(API + '/api/admin/messages', { headers: { Authorization: 'Bearer ' + token } });
-    if (!r.ok) return;
-    messagesData = await r.json();
-
-    let hasNewMsg = false;
-    messagesData.forEach((m) => {
-      if (initialPollDone && !knownMsgIds.has(m.id) && m.sender === 'customer') {
-        hasNewMsg = true;
-      }
-      knownMsgIds.add(m.id);
-    });
-    if (hasNewMsg) startAlarm('🚨 কাস্টমার থেকে নতুন মেসেজ এসেছে!');
-
-    const sessions = [...new Set(messagesData.map((m) => m.session_key))];
-    const sel = $('#msgSessionSelect');
-    const prev = sel.value;
-    sel.innerHTML = sessions.length
-      ? sessions.map((sk) => {
-          const last = messagesData.find((x) => x.session_key === sk);
-          return `<option value="${esc(sk)}">${esc((last && last.customer_label) || 'কাস্টমার')} (${esc(sk.slice(0, 10))})</option>`;
-        }).join('')
-      : '<option value="">কোনো মেসেজ নেই</option>';
-    if (sessions.includes(prev)) sel.value = prev;
-    renderAdminThread();
-  } catch (_) {}
-}
-
-function renderAdminThread() {
-  const sk = $('#msgSessionSelect').value;
-  const thread = messagesData.filter((m) => m.session_key === sk).sort((a, b) => a.id - b.id);
-  $('#adminMsgThread').innerHTML = thread.length
-    ? thread.map((m) => `
-        <div class="bubble ${m.sender === 'admin' ? 'adm' : 'cust'}">
-          <div style="font-size:.78rem;opacity:.8"><b>${esc(m.customer_label || (m.sender === 'admin' ? 'রেস্টুরেন্ট' : 'কাস্টমার'))}</b></div>
-          <div>${esc(m.text)}</div>
-        </div>
-      `).join('')
-    : '<p class="mut">এই সেশনে কোনো মেসেজ নেই।</p>';
-}
-
-async function sendAdminReply() {
-  const session_key = $('#msgSessionSelect').value;
-  const text = $('#msgReplyInput').value.trim();
-  if (!session_key || !text) return;
-  const r = await fetch(API + '/api/admin/messages/reply', {
-    method: 'POST',
-    headers: ah(),
-    body: JSON.stringify({ session_key, text })
-  });
-  if (r.ok) {
-    $('#msgReplyInput').value = '';
-    loadMessages();
   }
 }
 
@@ -1236,7 +1147,6 @@ if (token) {
 setInterval(() => {
   if (token) {
     loadOrders();
-    loadMessages();
   }
 }, 5000);
 </script>
