@@ -188,3 +188,1269 @@ button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .add{
   background:var(--pri);color:var(--pri-ink);border:0;
+  border-radius:10px;padding:8px 14px;font-weight:700
+}
+.cancel-sm{
+  background:rgba(239,68,68,.15);color:var(--bad);border:1px solid rgba(239,68,68,.35);
+  border-radius:8px;padding:3px 9px;font-size:.78rem;font-weight:700
+}
+.q{
+  width:32px;height:32px;border-radius:50%;
+  border:1.5px solid var(--pri);background:transparent;
+  color:var(--pri);font-size:1.15rem;font-weight:700;line-height:1
+}
+.n{min-width:18px;text-align:center;font-weight:700}
+input,textarea,select{
+  width:100%;padding:10px 12px;border:1px solid var(--line);
+  border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:8px
+}
+.otp-row{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}
+.phone-wrap{position:relative;margin-bottom:8px}
+.phone-row{display:flex;gap:8px;align-items:stretch}
+.dial-btn{
+  background:var(--card2);color:var(--ink);border:1px solid var(--line);
+  border-radius:10px;padding:0 10px;font-weight:700;white-space:nowrap;
+  min-width:98px;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:.9rem
+}
+.country-dropdown{
+  position:absolute;top:46px;left:0;right:0;z-index:28;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:10px;box-shadow:0 14px 32px rgba(0,0,0,.35)
+}
+.country-list{max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.country-opt{
+  padding:8px 10px;border-radius:8px;border:0;background:transparent;
+  color:var(--ink);text-align:left;font-size:.9rem;display:flex;justify-content:space-between
+}
+.country-opt:hover{background:var(--card2)}
+.mode-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.mode-pills button{
+  padding:10px 8px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font-weight:700;font-size:.88rem
+}
+.mode-pills button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.star-picker-btn{
+  width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card2);color:var(--ink);font-weight:700;margin-bottom:8px;
+  display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.9rem
+}
+.star-pop-stars{display:flex;justify-content:center;gap:4px;margin:12px 0 8px;flex-wrap:nowrap}
+.star-choice{
+  font-size:1.65rem;background:var(--card2);border:1px solid var(--line);
+  border-radius:10px;padding:6px;line-height:1;transition:transform .12s;flex:0 0 auto
+}
+.star-choice:hover,.star-choice.picked{transform:scale(1.08);border-color:var(--acc);background:rgba(245,158,11,.2)}
+.emoji-reaction-row{
+  min-height:42px;display:flex;justify-content:center;align-items:center;
+  font-size:2rem;margin:8px 0 12px
+}
+.help-media{
+  width:100%;max-height:360px;border-radius:14px;object-fit:cover;
+  border:1px solid var(--line);background:var(--card2);margin:10px 0
+}
+.wa-svg{width:22px;height:22px;display:block;flex-shrink:0}
+.float-wa-btn{
+  position:fixed;right:14px;bottom:78px;z-index:24;
+  width:56px;height:56px;border-radius:50%;border:0;
+  background:var(--wa);color:#ffffff;
+  box-shadow:0 10px 24px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;
+  text-decoration:none
+}
+.float-wa-btn .wa-svg{width:30px;height:30px}
+.bar{
+  position:fixed;left:0;right:0;bottom:62px;
+  background:var(--glass);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);padding:10px 16px;display:none;z-index:18
+}
+.bar.on{display:block}
+.bar .in{
+  max-width:1180px;margin:0 auto;display:flex;
+  align-items:center;justify-content:space-between;gap:12px
+}
+.go{
+  background:var(--acc);color:var(--acc-ink);border:0;
+  border-radius:12px;padding:10px 20px;font-weight:700
+}
+.nav{
+  position:fixed;left:0;right:0;bottom:0;width:100%;
+  background:var(--glass);backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(5,1fr);z-index:19;
+  padding-bottom:env(safe-area-inset-bottom,0px)
+}
+.nav button,.nav a{
+  background:none;border:0;padding:8px 2px;color:var(--mut);
+  font-size:.74rem;font-weight:700;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;text-decoration:none
+}
+.nav button.on{color:var(--pri)}
+.nav .wa-tab{color:var(--wa)}
+.nav button i,.nav a i{font-style:normal;font-size:1.15rem;display:flex;align-items:center;justify-content:center}
+.badge{padding:4px 10px;border-radius:999px;font-size:.8rem;font-weight:700;background:var(--acc);color:var(--acc-ink)}
+.badge.done{background:var(--card2);color:var(--mut)}
+.badge.ready,.badge.preparing{background:var(--pri);color:var(--pri-ink)}
+.toast{
+  position:fixed;top:64px;left:50%;transform:translateX(-50%);
+  background:var(--acc);color:var(--acc-ink);padding:12px 18px;
+  border-radius:12px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.35);
+  z-index:30;display:none;max-width:92%;text-align:center
+}
+.toast.on{display:block}
+.mut{color:var(--mut);font-size:.88rem;white-space:pre-line}
+.hide{display:none !important}
+.ov{
+  position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;
+  align-items:center;justify-content:center;padding:20px;z-index:35
+}
+.ov.on{display:flex}
+.box{
+  background:var(--card);border:1px solid var(--line);
+  border-radius:18px;padding:22px 16px;text-align:center;max-width:360px;width:100%
+}
+
+.star-blast-layer{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.blast-star{
+  position:absolute;bottom:-40px;font-size:1.8rem;
+  animation:starBlastFly var(--dur,2.4s) ease-out forwards;
+  filter:drop-shadow(0 0 8px rgba(250,204,21,.85))
+}
+@keyframes starBlastFly{
+  0%{transform:translateY(0) translateX(0) scale(.5) rotate(0deg);opacity:1}
+  70%{opacity:1}
+  100%{transform:translateY(-110vh) translateX(var(--drift,40px)) scale(1.45) rotate(240deg);opacity:0}
+}
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="icon-whatsapp-logo" viewBox="0 0 32 32">
+    <path fill="currentColor" d="M16 3C8.82 3 3 8.82 3 16c0 2.3.6 4.55 1.74 6.53L3.1 28.9l6.55-1.62A12.92 12.92 0 0 0 16 29c7.18 0 13-5.82 13-13S23.18 3 16 3zm0 23.8c-2.02 0-4-.54-5.74-1.56l-.41-.24-3.89.96 1.04-3.79-.27-.43A10.74 10.74 0 0 1 5.2 16C5.2 10.05 10.05 5.2 16 5.2S26.8 10.05 26.8 16 21.95 26.8 16 26.8zm5.92-8.05c-.32-.16-1.92-.95-2.22-1.06-.3-.11-.52-.16-.74.16-.22.32-.85 1.06-1.04 1.28-.19.22-.38.24-.7.08-.32-.16-1.36-.5-2.59-1.6-.96-.85-1.6-1.91-1.79-2.23-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.22-.32.32-.54.11-.22.05-.41-.03-.57-.08-.16-.74-1.79-1.02-2.45-.27-.65-.54-.56-.74-.57h-.63c-.22 0-.57.08-.87.41-.3.32-1.14 1.12-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.49.21 2.05.13.63-.09 1.92-.78 2.19-1.54.27-.76.27-1.41.19-1.54-.08-.13-.3-.22-.62-.38z"/>
+  </symbol>
+</svg>
+
+<div class="star-blast-layer" id="starBlastLayer"></div>
+
+<header>
+  <div class="h-left">
+    <button class="back-btn" id="backBtn" type="button" onclick="goBack()">← পেছনে</button>
+    <h1 id="rname">রেস্টুরেন্ট</h1>
+  </div>
+  <div class="h-right">
+    <button class="icon-btn" id="themeBtn" type="button" onclick="toggleTheme()" title="থিম পরিবর্তন">☀️/🌙</button>
+    <button class="help-top-btn" id="helpTopBtn" type="button" onclick="nav('help')">❓ Help</button>
+    <div class="tbl" id="tblBadge">অনলাইন</div>
+  </div>
+</header>
+
+<div class="alarm-banner" id="alarmBanner">
+  <span id="alarmText" style="font-weight:700">🚨 নতুন আপডেট এসেছে!</span>
+  <button class="alarm-off-btn" type="button" onclick="stopAlarm()">🔕 Alarm Off</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<main>
+  <!-- HOME -->
+  <section id="pg-home">
+    <div class="welcome-anim" id="welcomeAnim">
+      <div class="welcome-txt" id="welcomeAnimatedText">✨ স্বাগতম! আমাদের রেস্টুরেন্টে আপনাকে আন্তরিক শুভেচ্ছা ✨</div>
+    </div>
+
+    <div id="adBanner" class="ad-banner hide"></div>
+
+    <div class="hero" id="heroBox">
+      <div>
+        <h2 id="heroName">রেস্টুরেন্ট</h2>
+        <p id="heroTag">প্রিমিয়াম স্বাদ ও দ্রুত সার্ভিস</p>
+        <div class="social-links">
+          <a class="s-link" id="lnkGoogle" href="https://accounts.google.com" target="_blank" rel="noopener">🌐 Google</a>
+          <a class="s-link" id="lnkFacebook" href="https://www.facebook.com" target="_blank" rel="noopener">📘 Facebook</a>
+          <a class="s-link" id="lnkGmail" href="https://mail.google.com" target="_blank" rel="noopener">✉️ Gmail</a>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <p>📍 <span id="heroAddr">ঢাকা, বাংলাদেশ</span></p>
+        <p>📞 <span id="heroPhone">01700-000000</span></p>
+        <p id="heroDelivery" style="margin-top:6px;font-weight:700"></p>
+      </div>
+    </div>
+
+    <div class="quick-grid">
+      <div class="qcard" onclick="nav('menu','dine-in')"><span>🍽️</span>খাবার অর্ডার (টেবিল)</div>
+      <div class="qcard" onclick="nav('menu','parcel')"><span>🥡</span>পার্সেল অর্ডার</div>
+      <div class="qcard" onclick="nav('menu','booking')"><span>📅</span>টেবিল বুকিং</div>
+      <div class="qcard" onclick="nav('reviews')"><span>⭐</span>Review পেজ</div>
+    </div>
+
+    <div class="card">
+      <h3>🌐 ভাষা / Language সেটিংস</h3>
+      <input id="langSearch" placeholder="ভাষা খুঁজুন (যেমন: বাংলা, English, Hindi, Arabic)..." oninput="renderLanguageSelect()">
+      <select id="langSelect" onchange="changeLanguage(this.value)"></select>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <h3 style="margin:0">⭐ সাম্প্রতিক কাস্টমার রিভিউ</h3>
+        <button class="add" type="button" onclick="nav('reviews')">সব রিভিউ ও নতুন রিভিউ দিন →</button>
+      </div>
+      <div id="homeReviewPreview" style="margin-top:10px"><p class="mut">রিভিউ লোড হচ্ছে...</p></div>
+    </div>
+  </section>
+
+  <!-- DEDICATED REVIEW PAGE -->
+  <section id="pg-reviews" class="hide">
+    <div class="card">
+      <h3>⭐ নতুন রিভিউ দিন</h3>
+      <input id="revName" placeholder="আপনার নাম" style="margin-top:8px">
+
+      <button class="star-picker-btn" id="openStarBtn" type="button" onclick="openStarPopup()">
+        <span>রেটিং দিন (১-৫ স্টার)</span>
+        <span id="revStarPreview" style="color:var(--acc);white-space:nowrap">⭐⭐⭐⭐⭐ (৫)</span>
+      </button>
+
+      <textarea id="revComment" rows="2" placeholder="খাবার ও সার্ভিস কেমন লাগল লিখুন..."></textarea>
+      <button class="add" type="button" onclick="postReview()">রিভিউ জমা দিন</button>
+    </div>
+
+    <div class="card">
+      <h3>💬 সকল কাস্টমার রিভিউ</h3>
+      <div id="reviewList"><p class="mut">এখনো কোনো রিভিউ নেই। প্রথম রিভিউটি দিন!</p></div>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section id="pg-menu" class="hide">
+    <div class="mode-pills">
+      <button id="m-dine-in" class="on" type="button" onclick="setMode('dine-in')">🍽️ টেবিল অর্ডার</button>
+      <button id="m-parcel" type="button" onclick="setMode('parcel')">🥡 পার্সেল</button>
+      <button id="m-booking" type="button" onclick="setMode('booking')">📅 টেবিল বুকিং</button>
+    </div>
+
+    <div id="box-parcel" class="card hide">
+      <h3>🥡 পার্সেল তথ্য ও ফোনের OTP যাচাই</h3>
+      <input id="pName" placeholder="আপনার নাম *">
+      <div class="phone-wrap" id="pPhoneWrap">
+        <div class="phone-row">
+          <button class="dial-btn" id="pDialBtn" type="button" onclick="toggleCountryBox('p')">🇧🇩 +880 ▾</button>
+          <input id="pPhone" placeholder="মোবাইল নম্বর *" style="margin:0;flex:1" oninput="resetOtpState('p')">
+        </div>
+        <div class="country-dropdown hide" id="pCountryBox">
+          <input id="pCountrySearch" placeholder="দেশ বা কোড খুঁজুন..." oninput="filterCountries('p')" style="margin-bottom:6px">
+          <div class="country-list" id="pCountryList"></div>
+        </div>
+      </div>
+      <div class="otp-row">
+        <input id="pOtpInput" placeholder="ফোনে আসা ৬ সংখ্যার OTP লিখুন" style="margin:0;flex:1">
+        <button class="add" type="button" onclick="sendOtp('p')">OTP পাঠান</button>
+        <button class="icon-btn" type="button" onclick="verifyOtp('p')">যাচাই</button>
+      </div>
+      <div class="mut" id="pOtpStatus" style="margin-bottom:8px">আপনার সিলেক্ট করা নম্বরে SMS/OTP যাবে</div>
+      <textarea id="pAddr" rows="2" placeholder="ডেলিভারি ঠিকানা (হোম ডেলিভারি চাইলে লিখুন)"></textarea>
+      <div class="mut" id="parcelChargeInfo"></div>
+    </div>
+
+    <div id="box-booking" class="card hide">
+      <h3>📅 টেবিল বুকিং তথ্য ও ফোনের OTP যাচাই</h3>
+      <input id="bName" placeholder="আপনার নাম *">
+      <div class="phone-wrap" id="bPhoneWrap">
+        <div class="phone-row">
+          <button class="dial-btn" id="bDialBtn" type="button" onclick="toggleCountryBox('b')">🇧🇩 +880 ▾</button>
+          <input id="bPhone" placeholder="মোবাইল নম্বর *" style="margin:0;flex:1" oninput="resetOtpState('b')">
+        </div>
+        <div class="country-dropdown hide" id="bCountryBox">
+          <input id="bCountrySearch" placeholder="দেশ বা কোড খুঁজুন..." oninput="filterCountries('b')" style="margin-bottom:6px">
+          <div class="country-list" id="bCountryList"></div>
+        </div>
+      </div>
+      <div class="otp-row">
+        <input id="bOtpInput" placeholder="ফোনে আসা ৬ সংখ্যার OTP লিখুন" style="margin:0;flex:1">
+        <button class="add" type="button" onclick="sendOtp('b')">OTP পাঠান</button>
+        <button class="icon-btn" type="button" onclick="verifyOtp('b')">যাচাই</button>
+      </div>
+      <div class="mut" id="bOtpStatus" style="margin-bottom:8px">আপনার সিলেক্ট করা নম্বরে SMS/OTP যাবে</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <input id="bDate" type="date">
+        <input id="bTime" type="time">
+      </div>
+      <input id="bGuests" type="number" min="1" max="50" value="2" placeholder="অতিথি সংখ্যা">
+    </div>
+
+    <div class="card">
+      <input id="searchMenuInput" placeholder="🔍 খাবার খুঁজুন (যেমন: বার্গার, বিরিয়ানি)..." oninput="renderMenu()" style="margin-bottom:8px">
+      <input id="orderNote" placeholder="স্পেশাল নোট লিখুন (যেমন: ঝাল কম হবে, অতিরিক্ত সস দিন...)" style="margin-bottom:0">
+    </div>
+
+    <div class="cat-bar" id="catBar"></div>
+    <div id="menuList"><p class="mut">মেনু লোড হচ্ছে...</p></div>
+  </section>
+
+  <!-- MY ORDER -->
+  <section id="pg-myorder" class="hide">
+    <div class="card">
+      <h3>🧾 আমার অর্ডার ও বুকিং তালিকা</h3>
+      <p class="mut">🔒 আপনার অর্ডার হিস্ট্রি স্থায়ীভাবে সংরক্ষিত থাকে। অর্ডার করার <b>২ মিনিটের মধ্যে</b> প্রতিটি খাবার বা পুরো অর্ডার ক্যান্সেল করতে পারবেন।</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="add" style="padding:7px 14px;font-size:.86rem" type="button" onclick="enableAudio()">🔊 সাউন্ড চালু করুন</button>
+        <button class="add" style="background:var(--bad);color:#fff;padding:7px 14px;font-size:.86rem" type="button" onclick="stopAlarm()">🔕 Alarm Off</button>
+      </div>
+    </div>
+    <div id="myOrderList"><div class="card"><p class="mut">আপনি এখনো কোনো অর্ডার বা বুকিং করেননি।</p></div></div>
+  </section>
+
+  <!-- HELP PAGE -->
+  <section id="pg-help" class="hide">
+    <div class="card" id="helpContentBox">
+      <h3 id="helpGuideTitle">❓ ব্যবহার নির্দেশিকা</h3>
+      <div id="helpGuideMediaWrap"></div>
+      <p class="mut" id="helpGuideText" style="margin-top:8px"></p>
+    </div>
+  </section>
+</main>
+
+<!-- WHATSAPP LOGO FLOATING BUTTON -->
+<a class="float-wa-btn" id="floatWaBtn" href="https://wa.me/8801700000000" target="_blank" rel="noopener" title="WhatsApp">
+  <svg class="wa-svg" aria-hidden="true"><use href="#icon-whatsapp-logo"></use></svg>
+</a>
+
+<div class="bar" id="bar">
+  <div class="in">
+    <div>
+      <small id="cnt" class="mut"></small>
+      <div id="delivLine" class="mut" style="font-size:.82rem"></div>
+      <strong id="tot" style="font-size:1.15rem;display:block"></strong>
+    </div>
+    <button class="go" id="goBtn" type="button" onclick="submitOrder()">অর্ডার নিশ্চিত করুন</button>
+  </div>
+</div>
+
+<nav class="nav">
+  <button id="nv-home" class="on" type="button" onclick="nav('home')"><i>🏠</i>Home</button>
+  <button id="nv-menu" type="button" onclick="nav('menu')"><i>🍔</i>Menu</button>
+  <button id="nv-reviews" type="button" onclick="nav('reviews')"><i>⭐</i>Review</button>
+  <button id="nv-myorder" type="button" onclick="nav('myorder')"><i>🧾</i>My Order</button>
+  <a class="wa-tab" id="navWaLink" href="https://wa.me/8801700000000" target="_blank" rel="noopener">
+    <i><svg class="wa-svg" aria-hidden="true"><use href="#icon-whatsapp-logo"></use></svg></i>WhatsApp
+  </a>
+</nav>
+
+<div class="ov" id="starOv">
+  <div class="box">
+    <h3 style="margin:0 0 4px">কত স্টার দিতে চান?</h3>
+    <p class="mut" style="margin:0">১ থেকে ৫ যেকোনো তারায় ক্লিক করুন</p>
+    <div class="star-pop-stars" id="starChoices">
+      <button class="star-choice" type="button" onclick="pickStar(1)">⭐</button>
+      <button class="star-choice" type="button" onclick="pickStar(2)">⭐</button>
+      <button class="star-choice" type="button" onclick="pickStar(3)">⭐</button>
+      <button class="star-choice" type="button" onclick="pickStar(4)">⭐</button>
+      <button class="star-choice" type="button" onclick="pickStar(5)">⭐</button>
+    </div>
+    <div class="emoji-reaction-row" id="emojiReactionRow"></div>
+    <div id="starSelectedText" style="font-weight:700;color:var(--acc);margin-bottom:12px">৫ স্টার নির্বাচিত</div>
+    <button class="add" type="button" onclick="closeStarPopup()">ঠিক আছে</button>
+  </div>
+</div>
+
+<div class="ov" id="ov">
+  <div class="box">
+    <h3 style="color:var(--pri);font-size:1.3rem">✅ সফল হয়েছে!</h3>
+    <p id="ovText"></p>
+    <button class="add" type="button" onclick="$('#ov').classList.remove('on');nav('myorder')">My Order দেখুন</button>
+  </div>
+</div>
+
+<script>
+const API = 'https://qr-restaurant-qzs7.onrender.com';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"'`]/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;'
+}[c]));
+const bn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
+const safeHref = (u) => {
+  const s = String(u || '').trim();
+  return /^https?:\/\/[^\s"'<>]+$/i.test(s) || /^mailto:[^\s"'<>@]+@[^\s"'<>]+\.[^\s"'<>]+$/i.test(s) ? s : '#';
+};
+
+const q = new URLSearchParams(location.search);
+const slug = q.get('r') || 'demo';
+const urlTable = q.get('table');
+
+function setTodayBookingDate() {
+  const bDateEl = $('#bDate');
+  if (!bDateEl) return;
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const todayStr = `${y}-${m}-${d}`;
+  bDateEl.value = todayStr;
+  bDateEl.min = todayStr;
+}
+setTodayBookingDate();
+
+function triggerStarBlast() {
+  const layer = $('#starBlastLayer');
+  if (!layer) return;
+  const stars = ['⭐', '🌟', '✨'];
+  for (let i = 0; i < 28; i++) {
+    const el = document.createElement('span');
+    el.className = 'blast-star';
+    el.textContent = stars[i % stars.length];
+    el.style.left = Math.round(Math.random() * 94 + 2) + '%';
+    el.style.setProperty('--drift', (Math.round(Math.random() * 140 - 70)) + 'px');
+    el.style.setProperty('--dur', (1.8 + Math.random() * 1.4).toFixed(2) + 's');
+    el.style.fontSize = (1.3 + Math.random() * 1.1).toFixed(2) + 'rem';
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 3400);
+  }
+}
+
+const LANGUAGES = [
+  { code: 'bn', name: 'বাংলা (Bengali)' },
+  { code: 'en', name: 'English' },
+  { code: 'hi', name: 'हिन्दी (Hindi)' },
+  { code: 'ar', name: 'العربية (Arabic)' },
+  { code: 'es', name: 'Español (Spanish)' },
+  { code: 'fr', name: 'Français (French)' },
+  { code: 'de', name: 'Deutsch (German)' },
+  { code: 'zh', name: '中文 (Chinese)' },
+  { code: 'ja', name: '日本語 (Japanese)' },
+  { code: 'ko', name: '한국어 (Korean)' },
+  { code: 'ur', name: 'اردو (Urdu)' },
+  { code: 'tr', name: 'Türkçe (Turkish)' },
+  { code: 'ms', name: 'Bahasa Melayu' },
+  { code: 'th', name: 'ไทย (Thai)' }
+];
+
+let currentLang = localStorage.getItem('cust_lang_' + slug) || 'bn';
+
+function renderLanguageSelect() {
+  const query = ($('#langSearch') ? $('#langSearch').value : '').trim().toLowerCase();
+  const list = LANGUAGES.filter((l) => l.name.toLowerCase().includes(query) || l.code.toLowerCase().includes(query));
+  const sel = $('#langSelect');
+  if (!sel) return;
+  sel.innerHTML = list.map((l) => `<option value="${l.code}" ${l.code === currentLang ? 'selected' : ''}>${esc(l.name)}</option>`).join('');
+  if (list.some((l) => l.code === currentLang)) sel.value = currentLang;
+}
+
+function changeLanguage(code) {
+  currentLang = code || 'bn';
+  localStorage.setItem('cust_lang_' + slug, currentLang);
+  document.documentElement.lang = currentLang;
+  showToast('🌐 ভাষা সেভ হয়েছে');
+}
+
+renderLanguageSelect();
+
+const COUNTRIES = [
+  { name: 'Bangladesh', code: '+880', flag: '🇧🇩' },
+  { name: 'India', code: '+91', flag: '🇮🇳' },
+  { name: 'United States', code: '+1', flag: '🇺🇸' },
+  { name: 'United Kingdom', code: '+44', flag: '🇬🇧' },
+  { name: 'Saudi Arabia', code: '+966', flag: '🇸🇦' },
+  { name: 'United Arab Emirates', code: '+971', flag: '🇦🇪' },
+  { name: 'Qatar', code: '+974', flag: '🇶🇦' },
+  { name: 'Kuwait', code: '+965', flag: '🇰🇼' },
+  { name: 'Oman', code: '+968', flag: '🇴🇲' },
+  { name: 'Bahrain', code: '+973', flag: '🇧🇭' },
+  { name: 'Malaysia', code: '+60', flag: '🇲🇾' },
+  { name: 'Singapore', code: '+65', flag: '🇸🇬' },
+  { name: 'Canada', code: '+1', flag: '🇨🇦' },
+  { name: 'Australia', code: '+61', flag: '🇦🇺' },
+  { name: 'Germany', code: '+49', flag: '🇩🇪' },
+  { name: 'France', code: '+33', flag: '🇫🇷' },
+  { name: 'Italy', code: '+39', flag: '🇮🇹' },
+  { name: 'Spain', code: '+34', flag: '🇪🇸' },
+  { name: 'Japan', code: '+81', flag: '🇯🇵' },
+  { name: 'South Korea', code: '+82', flag: '🇰🇷' },
+  { name: 'China', code: '+86', flag: '🇨🇳' },
+  { name: 'Pakistan', code: '+92', flag: '🇵🇰' },
+  { name: 'Nepal', code: '+977', flag: '🇳🇵' },
+  { name: 'Sri Lanka', code: '+94', flag: '🇱🇰' },
+  { name: 'Turkey', code: '+90', flag: '🇹🇷' },
+  { name: 'Thailand', code: '+66', flag: '🇹🇭' }
+];
+
+let selectedDial = { p: '+880', b: '+880' };
+let otpVerified = { p: false, b: false };
+
+function renderCountryList(prefix, query = '') {
+  const ql = query.trim().toLowerCase();
+  const matches = COUNTRIES.filter((c) =>
+    c.name.toLowerCase().includes(ql) || c.code.toLowerCase().includes(ql)
+  );
+  const listEl = $('#' + prefix + 'CountryList');
+  listEl.innerHTML = matches.map((c) => `
+    <button class="country-opt" type="button" onclick="selectCountry('${prefix}','${c.flag}','${c.code}')">
+      <span>${c.flag} ${esc(c.name)}</span>
+      <b>${esc(c.code)}</b>
+    </button>
+  `).join('') || '<div class="mut" style="padding:8px">কোনো দেশ পাওয়া যায়নি</div>';
+}
+
+function toggleCountryBox(prefix) {
+  const box = $('#' + prefix + 'CountryBox');
+  const isOpen = !box.classList.contains('hide');
+  $('#pCountryBox').classList.add('hide');
+  $('#bCountryBox').classList.add('hide');
+  if (!isOpen) {
+    box.classList.remove('hide');
+    $('#' + prefix + 'CountrySearch').value = '';
+    renderCountryList(prefix, '');
+    $('#' + prefix + 'CountrySearch').focus();
+  }
+}
+
+function filterCountries(prefix) {
+  renderCountryList(prefix, $('#' + prefix + 'CountrySearch').value);
+}
+
+function selectCountry(prefix, flag, code) {
+  selectedDial[prefix] = code;
+  $('#' + prefix + 'DialBtn').textContent = `${flag} ${code} ▾`;
+  $('#' + prefix + 'CountryBox').classList.add('hide');
+  resetOtpState(prefix);
+}
+
+function formatFullPhone(prefix, rawNum) {
+  const clean = String(rawNum || '').trim();
+  if (!clean) return '';
+  if (clean.startsWith('+')) return clean;
+  return `${selectedDial[prefix]} ${clean.replace(/^0+/, '')}`;
+}
+
+function resetOtpState(prefix) {
+  otpVerified[prefix] = false;
+  const st = $('#' + prefix + 'OtpStatus');
+  if (st) st.textContent = 'আপনার সিলেক্ট করা নম্বরে SMS/OTP যাবে';
+}
+
+let sessionKey = localStorage.getItem('cust_sk_' + slug);
+if (!sessionKey) {
+  sessionKey = 'sk_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  localStorage.setItem('cust_sk_' + slug, sessionKey);
+}
+
+async function sendOtp(prefix) {
+  const raw = $('#' + prefix + 'Phone').value;
+  const phone = formatFullPhone(prefix, raw);
+  const st = $('#' + prefix + 'OtpStatus');
+  st.textContent = 'আপনার নম্বরে OTP পাঠানো হচ্ছে...';
+  try {
+    const r = await fetch(API + '/api/otp/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone, session_key: sessionKey })
+    });
+    const d = await r.json();
+    if (!r.ok) {
+      st.textContent = '❌ ' + (d.error || 'OTP পাঠানো যায়নি');
+      return;
+    }
+    $('#' + prefix + 'OtpInput').value = '';
+    st.textContent = `📲 ${phone} নম্বরে SMS/OTP পাঠানো হয়েছে। ফোনের মেসেজ/নোটিফিকেশন থেকে কোড লিখে "যাচাই" চাপুন।`;
+    showToast(`📲 ${phone} নম্বরে OTP পাঠানো হয়েছে`);
+  } catch (_) {
+    st.textContent = 'সার্ভারে সমস্যা হয়েছে';
+  }
+}
+
+async function verifyOtp(prefix) {
+  const raw = $('#' + prefix + 'Phone').value;
+  const phone = formatFullPhone(prefix, raw);
+  const otp = $('#' + prefix + 'OtpInput').value.trim();
+  const st = $('#' + prefix + 'OtpStatus');
+  try {
+    const r = await fetch(API + '/api/otp/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone, otp, session_key: sessionKey })
+    });
+    const d = await r.json();
+    if (!r.ok) {
+      otpVerified[prefix] = false;
+      st.textContent = '❌ ' + (d.error || 'ভুল OTP');
+      return;
+    }
+    otpVerified[prefix] = true;
+    st.textContent = '✅ নম্বর OTP দিয়ে যাচাই সম্পন্ন হয়েছে';
+    showToast('✅ নম্বর যাচাই হয়েছে!');
+  } catch (_) {
+    st.textContent = 'যাচাই করতে সমস্যা হয়েছে';
+  }
+}
+
+renderCountryList('p', '');
+renderCountryList('b', '');
+
+let menu = [], categories = [], cart = {}, activeCat = 'ALL';
+let restSettings = {
+  currency: '৳',
+  delivery_charge: 0,
+  menu_img_size: '1 / 1',
+  banner_size: 'medium',
+  qr_size: 240,
+  whatsapp_phone: '8801700000000',
+  whatsapp_name: 'রেস্টুরেন্ট সাপোর্ট',
+  help_guide: {
+    enabled: true,
+    title: 'রেস্টুরেন্ট মালিক ও ব্যবহার নির্দেশিকা',
+    text: '১. অ্যাডমিন প্যানেলে লগইন করে মেনু ও ক্যাটাগরি সাজান।\n২. QR সেকশনে শুরুর টেবিল (x) ও শেষ টেবিল (xxx) লিখে QR জেনারেট ও প্রিন্ট করুন।\n৩. পার্সেল অর্ডারে ডেলিভারি টাইম সেট করুন।',
+    media_url: '',
+    media_type: 'image'
+  }
+};
+let orderMode = urlTable ? 'dine-in' : 'parcel';
+let pageHistory = ['home'], currentPage = 'home';
+let lastOrderStatuses = {};
+let lastSeenReviewId = null;
+let selectedRating = 5;
+let starTouched = false;
+const REVIEW_EMOJIS = ['😿', '😺', '😸', '😻', '🙀'];
+
+let audioCtx = null, alarmTimer = null, alarmRinging = false;
+
+const money = (n) => (restSettings.currency || '৳') + bn(Math.round((Number(n) || 0) * 100) / 100);
+
+function applyTheme(theme) {
+  const isLight = theme === 'light';
+  document.body.classList.toggle('light', isLight);
+  localStorage.setItem('theme_' + slug, isLight ? 'light' : 'dark');
+}
+
+function toggleTheme() {
+  applyTheme(document.body.classList.contains('light') ? 'dark' : 'light');
+}
+
+applyTheme(localStorage.getItem('theme_' + slug) || 'dark');
+$('#tblBadge').textContent = urlTable ? 'টেবিল ' + bn(urlTable) : 'অনলাইন';
+
+function updateWhatsAppLinks(cfg) {
+  const digits = String((cfg && cfg.whatsapp_phone) || '8801700000000').replace(/\D/g, '') || '8801700000000';
+  const waName = (cfg && cfg.whatsapp_name) || 'রেস্টুরেন্ট';
+  const href = `https://wa.me/${digits}?text=${encodeURIComponent(`হ্যালো ${waName}, আমি অর্ডার/তথ্যের জন্য যোগাযোগ করছি।`)}`;
+  if ($('#floatWaBtn')) {
+    $('#floatWaBtn').href = href;
+    $('#floatWaBtn').title = waName;
+  }
+  if ($('#navWaLink')) {
+    $('#navWaLink').href = href;
+    $('#navWaLink').title = waName;
+  }
+}
+
+function openStarPopup() {
+  highlightStars(selectedRating, starTouched);
+  $('#starOv').classList.add('on');
+}
+
+function pickStar(n) {
+  selectedRating = n;
+  starTouched = true;
+  highlightStars(n, true);
+  $('#starSelectedText').textContent = `${bn(n)} স্টার নির্বাচিত`;
+  $('#revStarPreview').textContent = `${'⭐'.repeat(n)} (${bn(n)})`;
+}
+
+function highlightStars(n, showEmoji) {
+  document.querySelectorAll('#starChoices .star-choice').forEach((btn, idx) => {
+    btn.classList.toggle('picked', idx < n);
+  });
+  const emojiRow = $('#emojiReactionRow');
+  if (!emojiRow) return;
+  emojiRow.textContent = showEmoji ? (REVIEW_EMOJIS[n - 1] || '') : '';
+}
+
+function closeStarPopup() {
+  $('#starOv').classList.remove('on');
+}
+
+function alarmToneOnce() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const notes = [880, 1174.66, 1567.98];
+    notes.forEach((freq, idx) => {
+      const start = audioCtx.currentTime + idx * 0.16;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.9, start);
+      gain.gain.exponentialRampToValueAtTime(0.01, start + 0.15);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(start);
+      osc.stop(start + 0.16);
+    });
+    if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 700]);
+  } catch (_) {}
+}
+
+function sendSystemPushAlert(title, body) {
+  try {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification(title, { body, vibrate: [500, 200, 500], requireInteraction: true });
+    }
+  } catch (_) {}
+}
+
+function enableAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission().catch(() => {});
+  }
+  alarmToneOnce();
+  showToast('🔊 নোটিফিকেশন ও অ্যালার্ট চালু হয়েছে!');
+}
+
+function triggerContinuousAlarm(message) {
+  alarmRinging = true;
+  $('#alarmText').textContent = message;
+  $('#alarmBanner').classList.add('on');
+  alarmToneOnce();
+  sendSystemPushAlert('🚨 রেস্টুরেন্ট আপডেট', message);
+  if (alarmTimer) clearInterval(alarmTimer);
+  alarmTimer = setInterval(() => {
+    if (alarmRinging) {
+      alarmToneOnce();
+      sendSystemPushAlert('🚨 রেস্টুরেন্ট আপডেট', message);
+    }
+  }, 1500);
+}
+
+function stopAlarm() {
+  alarmRinging = false;
+  if (alarmTimer) {
+    clearInterval(alarmTimer);
+    alarmTimer = null;
+  }
+  $('#alarmBanner').classList.remove('on');
+  showToast('🔕 Alarm বন্ধ করা হয়েছে');
+}
+
+function showToast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  setTimeout(() => t.classList.remove('on'), 5000);
+}
+
+function nav(page, modeOverride = null, pushHist = true) {
+  try {
+    if (!['home', 'menu', 'reviews', 'myorder', 'help'].includes(page)) page = 'home';
+    if (pushHist && currentPage !== page) pageHistory.push(page);
+    currentPage = page;
+
+    ['home', 'menu', 'reviews', 'myorder', 'help'].forEach((p) => {
+      const el = $('#pg-' + p);
+      if (el) el.classList.toggle('hide', p !== page);
+    });
+
+    document.querySelectorAll('.nav button').forEach((b) => b.classList.remove('on'));
+    if ($('#nv-' + page)) $('#nv-' + page).classList.add('on');
+
+    if ($('#backBtn')) {
+      $('#backBtn').classList.toggle('show', pageHistory.length > 1 && page !== 'home');
+    }
+    if (page === 'menu') setTodayBookingDate();
+    if (modeOverride) setMode(modeOverride);
+    updateBar();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (page === 'myorder') loadMyOrders();
+    if (page === 'reviews') loadReviews();
+    if (page === 'help') renderHelpPage();
+  } catch (_) {}
+}
+
+function goBack() {
+  if (pageHistory.length > 1) {
+    pageHistory.pop();
+    nav(pageHistory[pageHistory.length - 1] || 'home', null, false);
+  } else {
+    nav('home', null, false);
+  }
+}
+
+function setMode(m) {
+  orderMode = m;
+  ['dine-in', 'parcel', 'booking'].forEach((x) => {
+    const btn = $('#m-' + x);
+    if (btn) btn.classList.toggle('on', x === m);
+  });
+  if ($('#box-parcel')) $('#box-parcel').classList.toggle('hide', m !== 'parcel');
+  if ($('#box-booking')) $('#box-booking').classList.toggle('hide', m !== 'booking');
+  if (m === 'booking') setTodayBookingDate();
+  updateBar();
+}
+
+function applySizeSettings(cfg) {
+  document.documentElement.style.setProperty('--img-ratio', cfg.menu_img_size || '1 / 1');
+  const bSize = cfg.banner_size || 'medium';
+  [$('#heroBox'), $('#adBanner')].forEach((el) => {
+    if (!el) return;
+    el.classList.remove('banner-compact', 'banner-large');
+    if (bSize === 'compact') el.classList.add('banner-compact');
+    if (bSize === 'large') el.classList.add('banner-large');
+  });
+}
+
+function renderAdBanner(cfg) {
+  const el = $('#adBanner');
+  if (!el) return;
+  if (!cfg || cfg.ad_active === false || !cfg.ad_title) {
+    el.classList.add('hide');
+    return;
+  }
+  const mediaHtml = cfg.ad_media
+    ? `<img class="ad-media" src="${esc(cfg.ad_media)}" alt="Promo">`
+    : `<div class="ad-media" style="display:flex;align-items:center;justify-content:center;font-size:1.6rem">🎯</div>`;
+  const ctaHtml = cfg.ad_link
+    ? `<a class="add" style="text-decoration:none;display:inline-block;margin-top:6px" href="${esc(safeHref(cfg.ad_link))}" target="_blank" rel="noopener">অফার দেখুন</a>`
+    : '';
+  el.innerHTML = `
+    ${mediaHtml}
+    <div style="flex:1;min-width:200px">
+      <span class="ad-tag">${esc(cfg.ad_badge || 'SPECIAL OFFER')}</span>
+      <div style="font-weight:700;font-size:1.05rem">${esc(cfg.ad_title)}</div>
+      ${ctaHtml}
+    </div>
+  `;
+  el.classList.remove('hide');
+}
+
+function renderHelpPage() {
+  const hg = restSettings.help_guide || {};
+  if (hg.enabled === false || (!hg.title && !hg.text && !hg.media_url)) {
+    $('#helpGuideTitle').textContent = '❓ Help';
+    $('#helpGuideMediaWrap').innerHTML = '';
+    $('#helpGuideText').textContent = 'এই রেস্টুরেন্টের Help নির্দেশিকা বর্তমানে নেই।';
+    return;
+  }
+  $('#helpGuideTitle').textContent = hg.title || 'ব্যবহার নির্দেশিকা';
+  $('#helpGuideText').textContent = hg.text || '';
+  if (hg.media_url) {
+    $('#helpGuideMediaWrap').innerHTML = hg.media_type === 'video'
+      ? `<video class="help-media" src="${esc(hg.media_url)}" autoplay loop muted playsinline preload="metadata"></video>`
+      : `<img class="help-media" src="${esc(hg.media_url)}" alt="Help Guide">`;
+  } else {
+    $('#helpGuideMediaWrap').innerHTML = '';
+  }
+}
+
+function updateDeliveryTexts() {
+  const dc = Number(restSettings.delivery_charge) || 0;
+  const txt = dc > 0 ? `🚚 ডেলিভারি / সার্ভিস চার্জ: ${money(dc)}` : '🚚 ডেলিভারি চার্জ: ফ্রি';
+  $('#heroDelivery').textContent = txt;
+  $('#parcelChargeInfo').textContent = txt;
+}
+
+async function loadInitial() {
+  try {
+    const r = await fetch(`${API}/api/menu?r=${encodeURIComponent(slug)}&_t=${Date.now()}`, { cache: 'no-store' });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    restSettings = { ...restSettings, ...(d.restaurant.settings || {}) };
+    if (d.restaurant.settings && d.restaurant.settings.help_guide) {
+      restSettings.help_guide = d.restaurant.settings.help_guide;
+    }
+    if (d.restaurant.settings && d.restaurant.settings.theme) {
+      applyTheme(d.restaurant.settings.theme);
+    }
+    updateWhatsAppLinks(restSettings);
+    applySizeSettings(restSettings);
+    $('#rname').textContent = d.restaurant.name;
+    $('#heroName').textContent = d.restaurant.name;
+    $('#welcomeAnimatedText').textContent = `✨ স্বাগতম! ${d.restaurant.name}-এ আপনাকে আন্তরিক শুভেচ্ছা ✨`;
+    $('#heroTag').textContent = d.restaurant.tagline || '';
+    $('#heroAddr').textContent = d.restaurant.address || 'ঠিকানা দেওয়া হয়নি';
+    $('#heroPhone').textContent = d.restaurant.phone || 'ফোন নম্বর দেওয়া হয়নি';
+    updateDeliveryTexts();
+    updateBar();
+
+    $('#lnkGoogle').href = safeHref(restSettings.google_url || 'https://accounts.google.com');
+    $('#lnkFacebook').href = safeHref(restSettings.facebook_url || 'https://www.facebook.com');
+    $('#lnkGmail').href = safeHref(restSettings.gmail_url || 'https://mail.google.com');
+
+    document.title = d.restaurant.name;
+    renderAdBanner(restSettings);
+    renderHelpPage();
+    categories = (d.categories || []).map((c) => c.name);
+    menu = d.items || [];
+    renderCatBar();
+    renderMenu();
+    renderReviews(d.reviews || []);
+
+    if (d.latest_review) {
+      if (lastSeenReviewId !== null && Number(d.latest_review.id) > Number(lastSeenReviewId)) {
+        triggerStarBlast();
+        showToast(`⭐ ${d.latest_review.customer_name} ${bn(d.latest_review.rating)} স্টার রিভিউ দিয়েছেন!`);
+      }
+      lastSeenReviewId = Number(d.latest_review.id);
+    }
+    setMode(orderMode);
+  } catch (_) {
+    if (!menu.length) {
+      $('#menuList').innerHTML = '<div class="card"><p class="mut">মেনু লোড করা হচ্ছে বা সার্ভার রেসপন্স করছে...</p></div>';
+    }
+  }
+}
+
+function renderCatBar() {
+  const fromItems = menu.map((i) => i.category);
+  const allCats = ['ALL', ...new Set([...categories, ...fromItems])].filter(Boolean);
+  if (!allCats.includes(activeCat)) activeCat = 'ALL';
+  $('#catBar').innerHTML = allCats.map((c) =>
+    `<button class="cat-pill ${activeCat === c ? 'on' : ''}" type="button" onclick="selectCat('${esc(c)}')">${c === 'ALL' ? 'সব খাবার' : esc(c)}</button>`
+  ).join('');
+}
+
+function selectCat(c) {
+  activeCat = c;
+  renderCatBar();
+  renderMenu();
+}
+
+function attachVideoHoldListeners() {
+  document.querySelectorAll('.hold-video-box').forEach((box) => {
+    const vid = box.querySelector('video');
+    if (!vid) return;
+    vid.controls = false;
+    vid.muted = true;
+    vid.loop = true;
+    vid.playsInline = true;
+    vid.play().catch(() => {});
+
+    const pauseOnHold = (e) => { e.preventDefault(); vid.pause(); };
+    const resumeOnRelease = () => { vid.play().catch(() => {}); };
+
+    box.addEventListener('pointerdown', pauseOnHold, { passive: false });
+    box.addEventListener('pointerup', resumeOnRelease);
+    box.addEventListener('pointercancel', resumeOnRelease);
+    box.addEventListener('pointerleave', resumeOnRelease);
+    box.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+}
+
+function mediaHtml(item) {
+  if (item.media_url && item.media_type === 'video') {
+    return `<div class="media-box hold-video-box">
+      <video src="${esc(item.media_url)}" autoplay muted loop playsinline preload="metadata" disablePictureInPicture></video>
+      <span class="hold-hint">চেপে ধরলে থামবে</span>
+    </div>`;
+  }
+  if (item.media_url) {
+    return `<div class="media-box"><img src="${esc(item.media_url)}" alt="${esc(item.name)}" loading="lazy"></div>`;
+  }
+  return `<div class="media-box"><div class="media-placeholder">🍽️<small>ফুড কার্ড</small></div></div>`;
+}
+
+const ctlHtml = (i) => cart[i.id]
+  ? `<button class="q" type="button" onclick="chg(${i.id},-1)">−</button><span class="n">${bn(cart[i.id])}</span><button class="q" type="button" onclick="chg(${i.id},1)">+</button>`
+  : `<button class="add" type="button" onclick="chg(${i.id},1)">যোগ করুন</button>`;
+
+const foodCardHtml = (i) => `
+  <div class="food-card">
+    ${mediaHtml(i)}
+    <div class="food-body">
+      <div class="food-top">
+        <b>${esc(i.name)}</b>
+        <span class="price">${money(i.price)}</span>
+      </div>
+      ${i.description ? `<div class="mut">${esc(i.description)}</div>` : ''}
+      <div class="food-foot">
+        <span class="mut">${esc(i.category)}</span>
+        <div class="ctl" id="c${i.id}">${ctlHtml(i)}</div>
+      </div>
+    </div>
+  </div>
+`;
+
+function renderMenu() {
+  const sQuery = ($('#searchMenuInput') ? $('#searchMenuInput').value : '').trim().toLowerCase();
+  if (sQuery) {
+    const startsWithMatches = menu.filter((i) =>
+      i.name.toLowerCase().startsWith(sQuery) || i.category.toLowerCase().startsWith(sQuery)
+    );
+    const containsMatches = menu.filter((i) =>
+      !startsWithMatches.includes(i) && (
+        i.name.toLowerCase().includes(sQuery) ||
+        i.category.toLowerCase().includes(sQuery) ||
+        (i.description || '').toLowerCase().includes(sQuery)
+      )
+    );
+    const orderedMatches = [...startsWithMatches, ...containsMatches];
+    if (!orderedMatches.length) {
+      $('#menuList').innerHTML = '<div class="card"><p class="mut">খুঁজে পাওয়া যায়নি।</p></div>';
+      return;
+    }
+    $('#menuList').innerHTML =
+      `<h2 style="margin:8px 0 10px;font-size:1.12rem;border-left:4px solid var(--acc);padding-left:10px">🔍 সার্চ ফলাফল (${bn(orderedMatches.length)})</h2>` +
+      `<div class="menu-grid">${orderedMatches.map(foodCardHtml).join('')}</div>`;
+    attachVideoHoldListeners();
+    return;
+  }
+
+  const filtered = activeCat === 'ALL' ? menu : menu.filter((i) => i.category === activeCat);
+  if (!filtered.length) {
+    $('#menuList').innerHTML = '<div class="card"><p class="mut">এই ক্যাটাগরিতে এখন কোনো খাবার নেই।</p></div>';
+    return;
+  }
+  const cats = [...new Set(filtered.map((i) => i.category))];
+  $('#menuList').innerHTML = cats.map((c) =>
+    `<h2 style="margin:14px 0 10px;font-size:1.12rem;border-left:4px solid var(--acc);padding-left:10px">${esc(c)}</h2>` +
+    `<div class="menu-grid">` +
+    filtered.filter((i) => i.category === c).map(foodCardHtml).join('') +
+    `</div>`
+  ).join('');
+  attachVideoHoldListeners();
+}
+
+function chg(id, d) {
+  cart[id] = (cart[id] || 0) + d;
+  if (cart[id] <= 0) delete cart[id];
+  const el = $('#c' + id);
+  if (el) el.innerHTML = ctlHtml(menu.find((i) => i.id === id));
+  updateBar();
+}
+
+function updateBar() {
+  let n = 0, sub = 0;
+  menu.forEach((i) => { if (cart[i.id]) { n += cart[i.id]; sub += cart[i.id] * i.price; } });
+  const dc = n > 0 ? (Number(restSettings.delivery_charge) || 0) : 0;
+  const grandTotal = sub + dc;
+  const showBar = currentPage === 'menu' && (n > 0 || orderMode === 'booking');
+  $('#bar').classList.toggle('on', showBar);
+  if (orderMode === 'booking' && n === 0) {
+    $('#cnt').textContent = 'খাবার ছাড়া শুধু টেবিল বুকিং';
+    $('#delivLine').textContent = '';
+    $('#tot').textContent = 'ফ্রি বুকিং';
+    $('#goBtn').textContent = 'টেবিল বুক করুন';
+  } else {
+    $('#cnt').textContent = `${bn(n)}টি আইটেম · খাবার: ${money(sub)}`;
+    $('#delivLine').textContent = `ডেলিভারি চার্জ: ${money(dc)}`;
+    $('#tot').textContent = `মোট: ${money(grandTotal)}`;
+    $('#goBtn').textContent = orderMode === 'booking' ? 'বুকিং ও অর্ডার করুন' : 'অর্ডার করুন';
+  }
+}
+
+async function submitOrder() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+
+  if (orderMode === 'dine-in' && !urlTable) {
+    alert('টেবিল অর্ডারের জন্য টেবিলের QR কোড স্ক্যান করুন অথবা উপরে "পার্সেল" / "টেবিল বুকিং" সিলেক্ট করুন।');
+    return;
+  }
+
+  if (orderMode === 'parcel' || orderMode === 'booking') {
+    const prefix = orderMode === 'parcel' ? 'p' : 'b';
+    if (!otpVerified[prefix]) {
+      alert('আগে আপনার ফোনে আসা OTP লিখে "যাচাই" করুন।');
+      return;
+    }
+  }
+
+  const items = Object.entries(cart).map(([id, qty]) => ({ id: +id, qty }));
+  const fullPhone = orderMode === 'parcel'
+    ? formatFullPhone('p', $('#pPhone').value)
+    : (orderMode === 'booking' ? formatFullPhone('b', $('#bPhone').value) : '');
+  const otpCode = orderMode === 'parcel' ? $('#pOtpInput').value : (orderMode === 'booking' ? $('#bOtpInput').value : '');
+
+  const payload = {
+    restaurant: slug,
+    order_type: orderMode,
+    table: urlTable ? +urlTable : 0,
+    customer_name: orderMode === 'parcel' ? $('#pName').value : (orderMode === 'booking' ? $('#bName').value : ''),
+    customer_phone: fullPhone,
+    otp_code: otpCode,
+    delivery_address: orderMode === 'parcel' ? $('#pAddr').value : '',
+    booking_date: orderMode === 'booking' ? $('#bDate').value : '',
+    booking_time: orderMode === 'booking' ? $('#bTime').value : '',
+    guests: orderMode === 'booking' ? $('#bGuests').value : 1,
+    note: $('#orderNote').value,
+    session_key: sessionKey,
+    items
+  };
+
+  const btn = $('#goBtn');
+  btn.disabled = true;
+  btn.textContent = 'পাঠানো হচ্ছে...';
+  try {
+    const r = await fetch(API + '/api/order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    $('#ovText').textContent = `অর্ডার/বুকিং নং #${bn(d.id)} · ডেলিভারি চার্জ ${money(d.delivery_charge)} · মোট বিল ${money(d.total)}`;
+    $('#ov').classList.add('on');
+    cart = {};
+    $('#orderNote').value = '';
+    renderMenu();
+    updateBar();
+    loadMyOrders(true);
+  } catch (e) {
+    alert(e.message);
+  }
+  btn.disabled = false;
+  updateBar();
+}
+
+const statusMap = {
+  pending: '⏳ অপেক্ষমাণ (Pending)',
+  preparing: '👨‍🍳 রান্না হচ্ছে (Preparing)',
+  ready: '🔔 পরিবেশনের জন্য প্রস্তুত (Ready)',
+  done: '✅ সম্পন্ন (Done)',
+  cancelled: '❌ বাতিল (Cancelled)'
+};
+
+async function cancelOrderItem(orderId, itemIndex) {
+  try {
+    const r = await fetch(`${API}/api/my-orders/${orderId}/cancel-item`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ restaurant: slug, session_key: sessionKey, item_index: itemIndex })
+    });
+    const d = await r.json();
+    if (!r.ok) return alert(d.error || 'ক্যান্সেল করা যায়নি');
+    showToast(d.cancelled_all ? '🗑️ পুরো অর্ডার ক্যান্সেল করা হয়েছে!' : '🗑️ আইটেমটি ক্যান্সেল করা হয়েছে ও বিল আপডেট হয়েছে!');
+    loadMyOrders(true);
+  } catch (_) {
+    alert('সার্ভারে সংযোগ করা যাচ্ছে না');
+  }
+}
+
+async function loadMyOrders(silent = false) {
+  try {
+    const r = await fetch(`${API}/api/my-orders?r=${encodeURIComponent(slug)}&sk=${encodeURIComponent(sessionKey)}`, { cache: 'no-store' });
+    const list = await r.json();
+    list.forEach((o) => {
+      const sig = `${o.status}|${o.delivery_eta || ''}`;
+      if (!silent && lastOrderStatuses[o.id] && lastOrderStatuses[o.id] !== sig) {
+        const msg = o.order_type === 'parcel'
+          ? `🚨 পার্সেল #${bn(o.id)} ডেলিভারি সময়: ${o.delivery_eta || 'নির্ধারণ করা হচ্ছে'}`
+          : `🚨 অর্ডার #${bn(o.id)} আপডেট: ${statusMap[o.status] || o.status}`;
+        triggerContinuousAlarm(msg);
+      }
+      lastOrderStatuses[o.id] = sig;
+    });
+
+    if (currentPage !== 'myorder') return;
+    $('#myOrderList').innerHTML = list.length ? list.map((o) => {
+      const elapsedSec = Math.max(0, (Number(o.now_unix) || Math.floor(Date.now() / 1000)) - (Number(o.created_unix) || 0));
+      const remSec = Math.max(0, 120 - elapsedSec);
+      const canCancel = remSec > 0 && o.status !== 'cancelled' && o.status !== 'done';
+
+      const isParcel = o.order_type === 'parcel';
+      const typeLabel = isParcel
+        ? '🥡 পার্সেল'
+        : (o.order_type === 'booking'
+          ? `📅 টেবিল বুকিং (${esc(o.booking_date)} ${esc(o.booking_time)})`
+          : `🍽️ টেবিল ${bn(o.table_no)}`);
+
+      const rightBadge = isParcel
+        ? `<span class="badge ready">🚚 ডেলিভারি সময়: ${esc(o.delivery_eta || 'অ্যাডমিন সময় নির্ধারণ করবেন')}</span>`
+        : `<span class="badge ${o.status}">${statusMap[o.status] || o.status}</span>`;
+
+      const itemsHtml = o.items.length
+        ? `<ul style="margin:8px 0;padding-left:18px;display:flex;flex-direction:column;gap:6px">` +
+          o.items.map((i, idx) => `
+            <li style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <span>${esc(i.name)} × ${bn(i.qty)} (${money(i.price * i.qty)})</span>
+              ${canCancel ? `<button class="cancel-sm" type="button" onclick="cancelOrderItem(${o.id}, ${idx})">✕ Cancel</button>` : ''}
+            </li>
+          `).join('') +
+          `</ul>`
+        : '<p class="mut">কোনো খাবার আইটেম নেই</p>';
+
+      return `<div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap">
+          <b>অর্ডার #${bn(o.id)} · ${typeLabel}</b>
+          ${rightBadge}
+        </div>
+        ${isParcel && o.delivery_address ? `<div class="mut">📍 ঠিকানা: ${esc(o.delivery_address)} · এই সময়ের মধ্যে ডেলিভারি ম্যান পার্সেল পৌঁছে দেবেন।</div>` : ''}
+        ${itemsHtml}
+        <div class="mut">খাবার: ${money(o.subtotal || 0)} · ডেলিভারি চার্জ: ${money(o.delivery_charge || 0)}</div>
+        ${o.note ? `<p class="mut">নোট: ${esc(o.note)}</p>` : ''}
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px">
+          <b>মোট: ${money(o.total)}</b>
+          ${canCancel
+            ? `<button class="cancel-sm" type="button" onclick="cancelOrderItem(${o.id}, -1)">সব ক্যান্সেল করুন (${bn(remSec)}s বাকি)</button>`
+            : ''}
+        </div>
+      </div>`;
+    }).join('') : '<div class="card"><p class="mut">আপনি এখনো কোনো অর্ডার বা বুকিং করেননি।</p></div>';
+  } catch (_) {}
+}
+
+function renderReviews(list) {
+  if ($('#homeReviewPreview')) {
+    $('#homeReviewPreview').innerHTML = list.length ? list.slice(0, 2).map((rv) =>
+      `<div style="padding:8px 0;border-bottom:1px solid var(--line)">
+        <b>${esc(rv.customer_name)}</b> <span>${'⭐'.repeat(rv.rating)}</span>
+        <p style="margin:4px 0 0">${esc(rv.comment)}</p>
+      </div>`
+    ).join('') : '<p class="mut">এখনো কোনো রিভিউ নেই। প্রথম রিভিউটি দিন!</p>';
+  }
+
+  if ($('#reviewList')) {
+    $('#reviewList').innerHTML = list.length ? list.map((rv) =>
+      `<div style="padding:10px 0;border-bottom:1px solid var(--line)">
+        <b>${esc(rv.customer_name)}</b> <span>${'⭐'.repeat(rv.rating)}</span>
+        <p style="margin:4px 0 0">${esc(rv.comment)}</p>
+      </div>`
+    ).join('') : '<p class="mut">এখনো কোনো রিভিউ নেই। প্রথম রিভিউটি দিন!</p>';
+  }
+}
+
+async function loadReviews() {
+  try {
+    const r = await fetch(`${API}/api/reviews?r=${encodeURIComponent(slug)}&_t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const list = await r.json();
+    if (list.length) {
+      const topId = Number(list[0].id);
+      if (lastSeenReviewId !== null && topId > Number(lastSeenReviewId)) {
+        triggerStarBlast();
+      }
+      lastSeenReviewId = topId;
+    }
+    renderReviews(list);
+  } catch (_) {}
+}
+
+async function postReview() {
+  const customer_name = $('#revName').value.trim();
+  const comment = $('#revComment').value.trim();
+  if (!customer_name || !comment) return alert('নাম এবং মন্তব্য লিখুন');
+  const r = await fetch(API + '/api/reviews', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ restaurant: slug, rating: selectedRating, customer_name, comment })
+  });
+  const d = await r.json();
+  if (r.ok) {
+    if (d.id) lastSeenReviewId = Number(d.id);
+    $('#revComment').value = '';
+    triggerStarBlast();
+    loadReviews();
+    showToast('⭐ রিভিউ যুক্ত হয়েছে ও স্টার ব্লাস্ট শুরু হয়েছে!');
+  }
+}
+
+updateDeliveryTexts();
+renderHelpPage();
+loadInitial();
+loadMyOrders(true);
+
+setInterval(() => {
+  loadInitial();
+  loadReviews();
+  loadMyOrders(false);
+}, 5000);
+</script>
+</body>
+</html>
