@@ -3,929 +3,918 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>রেস্টুরেন্ট অ্যাডমিন প্রো</title>
+<title>রেস্টুরেন্ট অ্যাডমিন প্যানেল</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
 :root{
   --bg:#0b0f0d;--card:#141b17;--card2:#1a241e;--ink:#f1f5f2;--mut:#9aa8a0;
   --pri:#10b981;--pri-ink:#052e16;--acc:#f59e0b;--acc-ink:#1c1200;
-  --line:#243129;--bad:#ef4444;--glass:rgba(20,27,23,.94)
+  --line:#243129;--bad:#ef4444;--wa:#25d366;
+  --glass:rgba(20,27,23,.94)
 }
 body.light{
   --bg:#f5f7f6;--card:#ffffff;--card2:#eef2f0;--ink:#0f172a;--mut:#526071;
   --pri:#0f766e;--pri-ink:#ffffff;--acc:#d97706;--acc-ink:#ffffff;
-  --line:#dce3df;--bad:#dc2626;--glass:rgba(255,255,255,.96)
+  --line:#dce3df;--bad:#dc2626;--wa:#16a34a;
+  --glass:rgba(255,255,255,.96)
 }
 *{box-sizing:border-box}
 html,body{width:100%;max-width:100%;overflow-x:hidden;margin:0}
 body{
   font-family:"Hind Siliguri",system-ui,-apple-system,sans-serif;
-  background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:96px;
-  transition:background .2s,color .2s
+  background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:76px
 }
 header{
+  position:sticky;top:0;z-index:20;
   background:var(--glass);backdrop-filter:blur(12px);
-  border-bottom:1px solid var(--line);padding:12px 18px;
-  display:flex;justify-content:space-between;align-items:center;
-  gap:10px;position:sticky;top:0;z-index:20
+  border-bottom:1px solid var(--line);
+  padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap
 }
-header h1{margin:0;font-size:1.12rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.h-btns{display:flex;gap:8px;align-items:center;flex-shrink:0}
-.h-btn{
-  background:var(--card2);color:var(--ink);border:1px solid var(--line);
-  border-radius:10px;padding:6px 11px;font-weight:700;cursor:pointer;font-size:.84rem
-}
-main{width:100%;max-width:1180px;margin:0 auto;padding:16px}
+header h1{margin:0;font-size:1.05rem}
+.h-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+main{max-width:1160px;margin:0 auto;padding:16px}
 .card{
   background:var(--card);border:1px solid var(--line);
-  border-radius:16px;padding:18px;margin-bottom:14px;width:100%
+  border-radius:16px;padding:18px;margin-bottom:14px
 }
-.page-head{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:10px;flex-wrap:wrap;margin-bottom:12px
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{
+  background:var(--card);color:var(--ink);border:1px solid var(--line);
+  border-radius:12px;padding:8px 14px;font-weight:700;font-size:.9rem
 }
-.type-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.type-tabs button{
-  padding:10px 8px;border-radius:12px;border:1px solid var(--line);
-  background:var(--card);color:var(--ink);font-weight:700;font-size:.88rem
-}
-.type-tabs button.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
-input,textarea,select{
+.tab.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.grid2{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:720px){.grid2{grid-template-columns:1fr 1fr}}
+input,select,textarea{
   width:100%;padding:10px 12px;border:1px solid var(--line);
   border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:8px;font:inherit
 }
-button{cursor:pointer;font:inherit}
+button{font:inherit;cursor:pointer}
 .btn{
   background:var(--pri);color:var(--pri-ink);border:0;
-  border-radius:10px;padding:9px 15px;font-weight:700;display:inline-flex;
-  align-items:center;justify-content:center;gap:6px
+  border-radius:10px;padding:9px 15px;font-weight:700
 }
-.btn.sec{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
-.btn.warn{background:var(--acc);color:var(--acc-ink)}
-.btn.bad{background:var(--bad);color:#fff}
-.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
-@media(min-width:768px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
-.stat-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.stat-box b{display:block;font-size:1.3rem;margin-top:4px;color:var(--pri)}
+.btn-acc{background:var(--acc);color:var(--acc-ink);border:0;border-radius:10px;padding:9px 15px;font-weight:700}
+.btn-bad{background:var(--bad);color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:700}
+.btn-mut{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700}
+.btn-sm{padding:6px 10px;font-size:.82rem}
 .order{border-left:5px solid var(--acc)}
-.order.preparing{border-left-color:#3b82f6}
-.order.ready{border-left-color:var(--pri)}
+.order.preparing,.order.ready{border-left-color:var(--pri)}
 .order.done,.order.cancelled{border-left-color:var(--mut);opacity:.78}
-.o-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
-.o-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.eta-box{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.row{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:12px 0;border-bottom:1px solid var(--line);gap:12px;flex-wrap:wrap
-}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.badge{padding:3px 10px;border-radius:999px;font-size:.82rem;font-weight:700;background:var(--acc);color:var(--acc-ink)}
+.badge.preparing,.badge.ready{background:var(--pri);color:var(--pri-ink)}
+.badge.done,.badge.cancelled{background:var(--card2);color:var(--mut)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap}
 .thumb{
-  width:64px;height:64px;border-radius:10px;object-fit:cover;
+  width:56px;height:56px;border-radius:10px;object-fit:cover;
   border:1px solid var(--line);background:var(--card2);flex-shrink:0
 }
-.cat-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.chip{
-  display:inline-flex;align-items:center;gap:8px;background:var(--card2);
-  border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700
-}
-.chip button{background:none;border:0;color:var(--bad);font-weight:700;padding:0 2px}
-.qr-list{display:flex;flex-direction:column;gap:16px;margin-top:14px}
-.qr-card{
-  background:var(--card2);border:1px solid var(--line);border-radius:16px;
-  padding:20px;text-align:center
-}
-.qr-card .qr-rest-name{font-weight:700;font-size:1.25rem;margin-top:10px}
-.qr-card .qr-tbl-sub{color:var(--mut);font-size:.9rem;margin-top:2px}
-.float-msg-btn{
-  position:fixed;right:14px;bottom:78px;z-index:26;
-  width:52px;height:52px;border-radius:50%;border:0;
-  background:var(--pri);color:var(--pri-ink);font-size:1.35rem;font-weight:700;
-  box-shadow:0 10px 24px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center
-}
-.mut{color:var(--mut);font-size:.88rem}
+.mut{color:var(--mut);font-size:.88rem;white-space:pre-line}
 .hide{display:none !important}
-.err{color:var(--bad);font-weight:700;margin-top:8px}
-.toast{
-  position:fixed;bottom:76px;left:18px;background:var(--acc);
-  color:var(--acc-ink);padding:12px 18px;border-radius:12px;font-weight:700;
-  box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:50;display:none;max-width:340px
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.auth-tabs button{padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-weight:700}
+.auth-tabs button.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.oauth-grid{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+@media(min-width:600px){.oauth-grid{grid-template-columns:repeat(3,1fr)}}
+.oauth-btn{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-weight:700}
+.alarm-bar{
+  position:sticky;top:52px;z-index:19;
+  background:linear-gradient(90deg,#b91c1c,#ea580c);color:#fff;
+  padding:10px 16px;display:none;justify-content:space-between;align-items:center;gap:10px
 }
-.toast.on{display:block}
-.social-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.social-btn{
-  padding:9px 10px;border-radius:10px;border:1px solid var(--line);
-  background:var(--card2);color:var(--ink);font-weight:700;font-size:.86rem
+.alarm-bar.on{display:flex}
+.wa-svg{width:20px;height:20px;display:block;flex-shrink:0}
+.qr-sheet{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:14px;margin-top:14px
 }
-.modal-bg{
-  position:fixed;inset:0;background:rgba(0,0,0,.68);
-  display:flex;align-items:center;justify-content:center;padding:16px;z-index:45
+.qr-card{
+  background:var(--card2);border:1px solid var(--line);
+  border-radius:14px;padding:14px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  break-inside:avoid;page-break-inside:avoid
 }
-.admin-nav{
-  position:fixed;left:0;right:0;bottom:0;width:100%;
-  background:var(--glass);backdrop-filter:blur(12px);
-  border-top:1px solid var(--line);
-  display:grid;grid-template-columns:repeat(5,1fr);z-index:25;
-  padding-bottom:env(safe-area-inset-bottom,0px)
-}
-.admin-nav button{
-  background:none;border:0;padding:8px 2px;color:var(--mut);
-  font-size:.73rem;font-weight:700;display:flex;flex-direction:column;
-  align-items:center;gap:2px
-}
-.admin-nav button.on{color:var(--pri)}
-.admin-nav button i{font-style:normal;font-size:1.1rem}
+.qr-box{background:#fff;padding:10px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center}
+.msg-box{max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.bubble{padding:10px 12px;border-radius:12px;max-width:85%}
+.bubble.cust{background:var(--card2);align-self:flex-start}
+.bubble.adm{background:rgba(16,185,129,.18);border:1px solid var(--pri);align-self:flex-end}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;padding:20px;z-index:40}
+.ov.on{display:flex}
+.ov-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:420px;width:100%}
 
-/* Print 1 QR per page with zero blank extra pages */
 @media print{
-  @page{size:auto;margin:10mm}
-  body{background:#fff !important;color:#000 !important;padding:0 !important;margin:0 !important}
-  header,.admin-nav,.toast,.no-print,.float-msg-btn{display:none !important}
-  main{max-width:100% !important;padding:0 !important;margin:0 !important}
-  .card{border:0 !important;background:#fff !important;padding:0 !important;margin:0 !important}
-  .qr-list{display:block !important;margin:0 !important}
+  @page{size:A4 portrait;margin:8mm}
+  html,body{background:#fff !important;color:#000 !important;padding:0 !important;margin:0 !important;height:auto !important;overflow:visible !important}
+  header,.alarm-bar,.tabs,#pg-orders,#pg-menu,#pg-messages,#pg-reviews,#pg-qr .no-print{display:none !important}
+  main{max-width:100% !important;width:100% !important;padding:0 !important;margin:0 !important}
+  #pg-qr{display:block !important}
+  #pg-qr .card{background:#fff !important;border:0 !important;padding:0 !important;margin:0 !important}
+  .qr-sheet{
+    display:grid !important;
+    grid-template-columns:repeat(3,1fr) !important;
+    gap:8px !important;
+    margin:0 !important;
+    width:100% !important
+  }
   .qr-card{
     background:#fff !important;color:#000 !important;
-    border:1.5px solid #222 !important;border-radius:12px !important;
-    padding:28px 16px !important;margin:0 auto !important;
-    page-break-after:always !important;break-after:page !important;
-    page-break-inside:avoid !important;break-inside:avoid !important;
-    display:flex !important;flex-direction:column !important;
-    align-items:center !important;justify-content:center !important
+    border:1px solid #222 !important;border-radius:8px !important;
+    padding:8px !important;gap:4px !important;
+    break-inside:avoid !important;page-break-inside:avoid !important
   }
-  .qr-card:last-child{page-break-after:auto !important;break-after:auto !important}
-  .qr-card .qr-rest-name{color:#000 !important;font-size:1.4rem !important;margin-top:14px !important}
-  .qr-card .qr-tbl-sub{display:none !important}
+  .qr-card h3{margin:0 !important;font-size:.95rem !important;color:#000 !important}
+  .qr-card .mut{color:#222 !important;font-size:.7rem !important;line-height:1.2 !important;word-break:break-all !important}
+  .qr-box{padding:4px !important;border-radius:6px !important}
+  .qr-box canvas,.qr-box img{width:118px !important;height:118px !important}
 }
 </style>
 </head>
 <body>
 
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="icon-whatsapp-logo" viewBox="0 0 32 32">
+    <path fill="currentColor" d="M16 3C8.82 3 3 8.82 3 16c0 2.3.6 4.55 1.74 6.53L3.1 28.9l6.55-1.62A12.92 12.92 0 0 0 16 29c7.18 0 13-5.82 13-13S23.18 3 16 3zm0 23.8c-2.02 0-4-.54-5.74-1.56l-.41-.24-3.89.96 1.04-3.79-.27-.43A10.74 10.74 0 0 1 5.2 16C5.2 10.05 10.05 5.2 16 5.2S26.8 10.05 26.8 16 21.95 26.8 16 26.8zm5.92-8.05c-.32-.16-1.92-.95-2.22-1.06-.3-.11-.52-.16-.74.16-.22.32-.85 1.06-1.04 1.28-.19.22-.38.24-.7.08-.32-.16-1.36-.5-2.59-1.6-.96-.85-1.6-1.91-1.79-2.23-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.57.16-.19.22-.32.32-.54.11-.22.05-.41-.03-.57-.08-.16-.74-1.79-1.02-2.45-.27-.65-.54-.56-.74-.57h-.63c-.22 0-.57.08-.87.41-.3.32-1.14 1.12-1.14 2.72s1.17 3.15 1.33 3.37c.16.22 2.3 3.51 5.57 4.92.78.34 1.39.54 1.86.69.78.25 1.49.21 2.05.13.63-.09 1.92-.78 2.19-1.54.27-.76.27-1.41.19-1.54-.08-.13-.3-.22-.62-.38z"/>
+  </symbol>
+</svg>
+
 <header>
-  <h1 id="hdrTitle">রেস্টুরেন্ট অ্যাডমিন</h1>
-  <div class="h-btns">
-    <button class="h-btn" type="button" onclick="toggleTheme()">☀️/🌙</button>
-    <span id="hdrAuthBtns" class="hide" style="display:flex;gap:8px">
-      <button class="h-btn" type="button" onclick="enableSound()">🔊 সাউন্ড</button>
-      <button class="h-btn" type="button" onclick="logout()">লগআউট</button>
-    </span>
+  <h1 id="hdrTitle">🍽️ রেস্টুরেন্ট অ্যাডমিন</h1>
+  <div class="h-actions">
+    <button class="btn-mut btn-sm" type="button" onclick="toggleTheme()">☀️/🌙</button>
+    <a class="btn-mut btn-sm" id="adminWaLink" href="https://wa.me/8801700000000" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;color:var(--wa)">
+      <svg class="wa-svg" aria-hidden="true"><use href="#icon-whatsapp-logo"></use></svg> WhatsApp
+    </a>
+    <button class="btn-mut btn-sm hide" id="btnCustView" type="button" onclick="openCustomerView()">🔗 কাস্টমার পেজ</button>
+    <button class="btn-bad btn-sm hide" id="btnLogout" type="button" onclick="logout()">লগআউট</button>
   </div>
 </header>
 
-<div class="toast" id="toast"></div>
+<div class="alarm-bar" id="alarmBar">
+  <span id="alarmMsg" style="font-weight:700">🚨 নতুন অর্ডার / মেসেজ এসেছে!</span>
+  <button class="btn btn-sm" style="background:#fff;color:#991b1b" type="button" onclick="stopAlarm()">🔕 Alarm Off</button>
+</div>
 
 <main>
-  <!-- AUTH -->
-  <section id="auth" class="card" style="max-width:480px;margin:20px auto">
-    <div style="display:flex;gap:8px;margin-bottom:14px">
-      <button class="btn" id="tLogin" type="button" onclick="mode('login')">লগইন</button>
-      <button class="btn sec" id="tSignup" type="button" onclick="mode('signup')">নতুন রেস্টুরেন্ট খুলুন</button>
+  <!-- AUTH BOX -->
+  <section id="authBox" class="card" style="max-width:520px;margin:24px auto">
+    <div class="auth-tabs">
+      <button id="tabLogin" class="on" type="button" onclick="switchAuth('login')">লগইন করুন</button>
+      <button id="tabSignup" type="button" onclick="switchAuth('signup')">নতুন রেস্টুরেন্ট খুলুন</button>
     </div>
 
-    <div id="fLogin">
-      <h3>অ্যাডমিন লগইন</h3>
-      <input id="lSlug" placeholder="রেস্টুরেন্ট আইডি (slug) বা ইমেইল">
+    <div id="loginForm">
+      <h2>রেস্টুরেন্ট অ্যাডমিন লগইন</h2>
+      <input id="lSlug" placeholder="রেস্টুরেন্ট আইডি (যেমন: demo) অথবা ইমেইল">
       <input id="lPass" type="password" placeholder="পাসওয়ার্ড">
       <button class="btn" style="width:100%" type="button" onclick="login()">লগইন করুন</button>
-
-      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
-        <div class="mut" style="text-align:center">অথবা Google / Facebook / Gmail দিয়ে লগইন করুন</div>
-        <div class="social-grid">
-          <button class="social-btn" type="button" onclick="openSocialModal('google')">🌐 Google</button>
-          <button class="social-btn" type="button" onclick="openSocialModal('facebook')">📘 Facebook</button>
-          <button class="social-btn" type="button" onclick="openSocialModal('gmail')">✉️ Gmail</button>
-        </div>
-      </div>
+      <p class="mut" style="margin-top:8px">ডেমো: আইডি <b>demo</b>, পাসওয়ার্ড <b>demo123</b></p>
     </div>
 
-    <div id="fSignup" class="hide">
-      <h3>নতুন রেস্টুরেন্ট রেজিস্ট্রেশন</h3>
-      <input id="sSlug" placeholder="রেস্টুরেন্ট আইডি (ছোট হাতের a-z, 0-9, -, যেমন: burger-hut)">
+    <div id="signupForm" class="hide">
+      <h2>নতুন রেস্টুরেন্ট অ্যাকাউন্ট তৈরি করুন</h2>
+      <input id="sSlug" placeholder="রেস্টুরেন্ট আইডি (ছোট হাতের ইংরেজি/সংখ্যা, যেমন: royal-cafe)">
       <input id="sName" placeholder="রেস্টুরেন্টের নাম *">
-      <input id="sEmail" type="email" placeholder="ইমেইল / জিমেইল ঠিকানা">
+      <input id="sEmail" type="email" placeholder="ইমেইল / জিমেইল (ঐচ্ছিক)">
       <input id="sPhone" placeholder="মোবাইল নম্বর">
       <input id="sAddr" placeholder="ঠিকানা">
       <input id="sPass" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *">
-      <input id="sCode" placeholder="সাইনআপ কোড (সার্ভারে সেট করা থাকলে)">
-      <button class="btn" style="width:100%" type="button" onclick="signup()">অ্যাকাউন্ট তৈরি করুন</button>
+      <input id="sCode" placeholder="সাইনআপ কোড (প্রযোজ্য হলে)">
+      <button class="btn-acc" style="width:100%" type="button" onclick="signup()">অ্যাকাউন্ট তৈরি করুন</button>
     </div>
-    <p class="err" id="aErr"></p>
+
+    <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">
+      <div class="mut" style="margin-bottom:6px">অথবা দ্রুত লগইন / সাইনআপ করুন:</div>
+      <div class="oauth-grid">
+        <button class="oauth-btn" type="button" onclick="openOAuth('google')">🌐 Google</button>
+        <button class="oauth-btn" type="button" onclick="openOAuth('facebook')">📘 Facebook</button>
+        <button class="oauth-btn" type="button" onclick="openOAuth('gmail')">✉️ Gmail</button>
+      </div>
+    </div>
   </section>
 
-  <!-- SOCIAL LOGIN MODAL -->
-  <div id="socialModal" class="modal-bg hide">
-    <div class="card" style="max-width:400px;margin:0">
-      <h3 id="socTitle">সোশ্যাল লগইন</h3>
-      <p class="mut">আপনার রেস্টুরেন্ট অ্যাকাউন্ট সংযুক্ত বা নতুন খুলতে তথ্য দিন:</p>
-      <input id="socName" placeholder="আপনার নাম / রেস্টুরেন্টের নাম">
-      <input id="socEmail" type="email" placeholder="আপনার ইমেইল / জিমেইল ঠিকানা *">
-      <input id="socSlug" placeholder="পছন্দের রেস্টুরেন্ট আইডি (ঐচ্ছিক)">
-      <div style="display:flex;gap:8px">
-        <button class="btn" style="flex:1" type="button" onclick="submitSocialLogin()">চালিয়ে যান</button>
-        <button class="btn sec" type="button" onclick="closeSocialModal()">বাতিল</button>
+  <!-- DASHBOARD -->
+  <section id="dash" class="hide">
+    <div class="tabs">
+      <button class="tab on" id="t-orders" type="button" onclick="showTab('orders')">📋 অর্ডার ও বুকিং</button>
+      <button class="tab" id="t-menu" type="button" onclick="showTab('menu')">🍔 মেনু ও ক্যাটাগরি</button>
+      <button class="tab" id="t-qr" type="button" onclick="showTab('qr')">📱 টেবিল QR কোড</button>
+      <button class="tab" id="t-messages" type="button" onclick="showTab('messages')">💬 মেসেজ</button>
+      <button class="tab" id="t-reviews" type="button" onclick="showTab('reviews')">⭐ রিভিউ</button>
+      <button class="tab" id="t-settings" type="button" onclick="showTab('settings')">⚙️ সেটিংস ও Help</button>
+    </div>
+
+    <div class="card" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <div>
+        <strong id="restBannerName"></strong>
+        <span class="mut" id="restBannerSlug"></span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-sm" type="button" onclick="enableSound()">🔊 সাউন্ড চালু করুন</button>
+        <button class="btn-bad btn-sm" type="button" onclick="stopAlarm()">🔕 Alarm Off</button>
       </div>
     </div>
-  </div>
 
-  <!-- EDIT MENU ITEM MODAL -->
-  <div id="editItemModal" class="modal-bg hide">
-    <div class="card" style="max-width:460px;margin:0">
-      <h3>✏️ খাবার এডিট করুন</h3>
-      <input id="editId" type="hidden">
-      <input id="editName" placeholder="খাবারের নাম *">
-      <input id="editPrice" type="number" step="0.5" placeholder="দাম *">
-      <input id="editCat" placeholder="ক্যাটাগরি *">
-      <select id="editMediaType">
-        <option value="image">🖼️ ছবি (Image)</option>
-        <option value="video">🎬 ভিডিও (Video)</option>
-      </select>
-      <input id="editMediaUrl" placeholder="ছবি বা ভিডিওর লিংক (URL)">
-      <input id="editMediaFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" onchange="handleSafeMediaFile(this,'edit')">
-      <input id="editDesc" placeholder="বিবরণ">
-      <div style="display:flex;gap:8px">
-        <button class="btn" style="flex:1" type="button" onclick="saveEditedItem()">আপডেট সেভ করুন</button>
-        <button class="btn sec" type="button" onclick="closeEditModal()">বাতিল</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- DASHBOARD PAGES -->
-  <section id="app" class="hide">
-    <!-- PAGE 1: ORDERS / PARCEL / BOOKING -->
-    <div id="p-orders">
-      <div class="stats-grid">
-        <div class="stat-box"><span class="mut">মোট এন্ট্রি</span><b id="stOrders">০</b></div>
-        <div class="stat-box"><span class="mut">চলমান</span><b id="stActive">০</b></div>
-        <div class="stat-box"><span class="mut">মোট আয়</span><b id="stRev">৳০</b></div>
-        <div class="stat-box"><span class="mut">মেনু আইটেম</span><b id="stMenu">০</b></div>
-      </div>
-
-      <div class="card page-head">
-        <div>
-          <b>লাইভ ড্যাশবোর্ড</b>
-          <div class="mut">অর্ডার হিস্ট্রি স্থায়ীভাবে থাকে—শুধু আপনি চাইলে ডিলিট করতে পারবেন</div>
-        </div>
-        <button class="btn warn" type="button" onclick="enableSound()">🔊 সাউন্ড টেস্ট</button>
-      </div>
-
-      <div class="type-tabs">
-        <button id="ot-dine-in" class="on" type="button" onclick="setOrderFilter('dine-in')">🍽️ খাবার অর্ডার</button>
-        <button id="ot-parcel" type="button" onclick="setOrderFilter('parcel')">🥡 পার্সেল অর্ডার</button>
-        <button id="ot-booking" type="button" onclick="setOrderFilter('booking')">📅 টেবিল বুকিং</button>
-      </div>
-
+    <!-- ORDERS -->
+    <div id="pg-orders">
       <div id="orders"></div>
     </div>
 
-    <!-- PAGE 2: MENU & CATEGORIES -->
-    <div id="p-menu" class="hide">
+    <!-- MENU & CATEGORIES -->
+    <div id="pg-menu" class="hide">
       <div class="card">
-        <h3>📂 ক্যাটাগরি যোগ ও ডিলিট</h3>
+        <h3>📂 নতুন ক্যাটাগরি যোগ করুন</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <input id="newCatName" placeholder="নতুন ক্যাটাগরির নাম" style="flex:1;min-width:200px;margin:0">
-          <button class="btn" type="button" onclick="addCategory()">+ যোগ করুন</button>
+          <input id="newCatName" placeholder="ক্যাটাগরির নাম (যেমন: কাবাব, পিজ্জা, জুস)" style="margin:0;flex:1;min-width:200px">
+          <button class="btn-acc" type="button" onclick="addCategory()">+ ক্যাটাগরি যোগ</button>
         </div>
-        <div class="cat-chips" id="catChips"></div>
+        <div id="catListAdmin" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"></div>
       </div>
 
       <div class="card">
-        <h3>🍔 নতুন খাবার (ইমেজ / ভিডিও URL বা ছোট ফাইল)</h3>
+        <h3 id="mFormTitle">➕ নতুন খাবার যোগ করুন</h3>
+        <input type="hidden" id="editId">
         <div class="grid2">
           <input id="mName" placeholder="খাবারের নাম *">
-          <input id="mPrice" type="number" step="0.5" placeholder="দাম *">
+          <input id="mPrice" type="number" step="0.01" placeholder="দাম *">
+        </div>
+        <div class="grid2">
           <select id="mCat"></select>
-          <select id="mMediaType">
-            <option value="image">🖼️ ছবি (Image)</option>
-            <option value="video">🎬 ভিডিও (Video)</option>
+          <select id="mMediaType" onchange="toggleMediaInputs('m')">
+            <option value="image">ছবি (800x800 অটো রিসাইজ)</option>
+            <option value="video">ভিডিও (২০০ MB পর্যন্ত সাপোর্ট)</option>
           </select>
         </div>
-        <input id="mMediaUrl" placeholder="ছবি বা ভিডিওর সরাসরি লিংক (URL) দিন (বড় ভিডিওর জন্য URL সবচেয়ে নিরাপদ)">
-        <input id="mFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" onchange="handleSafeMediaFile(this,'add')">
-        <input id="mDesc" placeholder="সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)">
-        <button class="btn" type="button" onclick="addItem()">মেনুতে যুক্ত করুন</button>
-      </div>
-
-      <div class="card">
-        <h3>বর্তমান মেনু তালিকা</h3>
-        <div id="menu"></div>
-      </div>
-    </div>
-
-    <!-- PAGE 3: MESSAGES, ADS & HELP GUIDE EDITOR -->
-    <div id="p-ads" class="hide">
-      <div class="card">
-        <h3>📢 অ্যাড / অফার ব্যানার</h3>
-        <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-weight:700">
-          <input id="adActive" type="checkbox" style="width:auto;margin:0">
-          <span>অ্যাড / অফার ব্যানার চালু রাখুন</span>
-        </label>
-        <div class="grid2">
-          <input id="adBadge" placeholder="ব্যাজ (যেমন: HOT DEAL)">
-          <input id="adTitle" placeholder="অফার বা বিজ্ঞাপনের লেখা *">
+        <div id="mImgUploadBox">
+          <label class="mut">ছবি ফাইল আপলোড করুন (স্বয়ংক্রিয়ভাবে 800×800 সাইজে রিসাইজ হবে):</label>
+          <input type="file" id="mImgFile" accept="image/*" onchange="handleMenuImageFile(this)">
         </div>
-        <input id="adMedia" placeholder="অ্যাডের ছবির লিংক (URL) - ঐচ্ছিক">
-        <input id="adLink" placeholder="অফার বাটনের লিংক (https://...) - ঐচ্ছিক">
-        <button class="btn" type="button" onclick="saveAds()">অ্যাড সেভ করুন</button>
-      </div>
-
-      <div class="card">
-        <h3>❓ Help পেজ এডিট / ডিলিট</h3>
-        <input id="helpTitle" placeholder="Help শিরোনাম">
-        <textarea id="helpText" rows="4" placeholder="ওয়েবসাইট ব্যবহারের নির্দেশিকা (Text) লিখুন..."></textarea>
-        <div class="grid2">
-          <select id="helpMediaType">
-            <option value="image">🖼️ ছবি (Image)</option>
-            <option value="video">🎬 ভিডিও (Video)</option>
-          </select>
-          <input id="helpMediaFile" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" onchange="handleSafeMediaFile(this,'help')">
+        <div id="mVidUploadBox" class="hide">
+          <label class="mut">ভিডিও ফাইল আপলোড করুন (সর্বোচ্চ ২০০ MB):</label>
+          <input type="file" id="mVidFile" accept="video/*" onchange="handleMenuVideoFile(this)">
         </div>
-        <input id="helpMediaUrl" placeholder="ছবি বা ভিডিওর লিংক (URL) দিন (বড় ভিডিওর জন্য URL দিন যাতে ফোন হ্যাং না করে)">
+        <input id="mMediaUrl" placeholder="অথবা ছবি/ভিডিওর সরাসরি লিংক (https://...) দিন">
+        <div class="mut" id="mUploadStatus" style="margin-bottom:8px"></div>
+        <input id="mDesc" placeholder="খাবারের সংক্ষিপ্ত বিবরণ (ঐচ্ছিক)">
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" type="button" onclick="saveHelpGuide()">Help সেভ / আপডেট করুন</button>
-          <button class="btn bad" type="button" onclick="deleteHelpGuide()">🗑️ Help মুছে ফেলুন</button>
+          <button class="btn" id="mSaveBtn" type="button" onclick="saveMenu()">মেনুতে যোগ করুন</button>
+          <button class="btn-mut hide" id="mCancelBtn" type="button" onclick="resetMenuForm()">বাতিল</button>
         </div>
       </div>
 
-      <div class="card" id="adminMsgSection">
-        <h3>💬 কাস্টমার মেসেজ ও রিপ্লাই</h3>
-        <div id="adminMsgList"></div>
+      <div class="card">
+        <h3>📋 বর্তমান মেনু তালিকা</h3>
+        <div id="menuList"></div>
       </div>
     </div>
 
-    <!-- PAGE 4: QR GENERATOR -->
-    <div id="p-qr" class="hide">
-      <div class="card">
-        <div class="no-print">
-          <h3>📱 ব্যাচ টেবিল QR কোড জেনারেটর</h3>
-          <p class="mut">শুরুর টেবিল ("x") ও শেষ টেবিল ("xxx") দিয়ে Generate চাপুন। প্রতিটি QR ঠিক ১টি পেজে প্রিন্ট হবে[span_3](start_span)[span_3](end_span)।</p>
-          <div class="grid2">
-            <div>
-              <label class="mut">শুরুর টেবিল নম্বর ("x")</label>
-              <input id="qrStart" type="number" min="1" value="1" oninput="saveQrPrefs()">
-            </div>
-            <div>
-              <label class="mut">শেষ টেবিল নম্বর ("xxx")</label>
-              <input id="qrEnd" type="number" min="1" value="10" oninput="saveQrPrefs()">
-            </div>
-            <div>
-              <label class="mut">QR কোড সাইজ (px)</label>
-              <input id="qrPx" type="number" min="140" max="420" value="240" oninput="saveQrPrefs()">
-            </div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn" type="button" onclick="genBatchQR(true)">Generate QR</button>
-            <button class="btn sec" type="button" onclick="printSinglePerPage()">🖨️ প্রিন্ট করুন (১ পেজে ১টি QR)</button>
-          </div>
-        </div>
-        <div id="qrBatchResult"></div>
-      </div>
-    </div>
-
-    <!-- PAGE 5: SETTINGS, WHATSAPP, LANGUAGE SEARCH, THEME & SIZES -->
-    <div id="p-settings" class="hide">
-      <div class="card">
-        <h3>⚙️ রেস্টুরেন্ট তথ্য, WhatsApp, ভাষা ও থিম</h3>
-        <p class="mut">রেস্টুরেন্ট আইডি: <b id="setSlug"></b></p>
+    <!-- TABLE QR GENERATOR (x to xxx range + single-page print) -->
+    <div id="pg-qr" class="hide">
+      <div class="card no-print">
+        <h3>📱 টেবিল QR কোড জেনারেটর (শুরুর টেবিল থেকে শেষ টেবিল)</h3>
+        <p class="mut">শুরুর টেবিল নম্বর (x) এবং শেষ টেবিল নম্বর (xxx) দিন। প্রতিটি QR স্ক্যান করলে কাস্টমার সরাসরি সেই টেবিল নম্বরসহ মেনু পেজে যাবে।</p>
         <div class="grid2">
-          <input id="setName" placeholder="রেস্টুরেন্টের নাম *">
-          <input id="setTag" placeholder="স্লোগান / ট্যাগলাইন">
-          <input id="setPhone" placeholder="ফোন নম্বর">
-          <input id="setAddr" placeholder="ঠিকানা">
-        </div>
-
-        <div class="card" style="background:var(--card2);margin-top:8px">
-          <b>🟢 WhatsApp নম্বর ও নাম সেটিংস</b>
-          <div class="grid2" style="margin-top:8px">
-            <input id="setWaName" placeholder="WhatsApp নাম (যেমন: Royal Bistro WhatsApp)" style="margin:0">
-            <input id="setWaPhone" placeholder="WhatsApp নম্বর (যেমন: 8801712345678)" style="margin:0">
-          </div>
-        </div>
-
-        <div class="card" style="background:var(--card2);margin-top:8px">
-          <b>🌐 Language Search & Select</b>
-          <input id="adminLangSearch" placeholder="ভাষা খুঁজুন (যেমন: বাংলা, English, Hindi, Arabic)..." oninput="renderAdminLangSelect()" style="margin-top:8px">
-          <select id="adminLangSelect" style="margin-bottom:0"></select>
-        </div>
-
-        <div class="grid2" style="margin-top:8px">
           <div>
-            <label class="mut">থিম (Dark / White)</label>
-            <select id="setTheme">
-              <option value="dark">🌙 Dark Theme (ডার্ক)</option>
-              <option value="light">☀️ White Theme (হোয়াইট)</option>
-            </select>
+            <label class="mut">শুরুর টেবিল নম্বর (x):</label>
+            <input id="qrStart" type="number" min="1" max="9999" value="1">
           </div>
           <div>
-            <label class="mut">ডেলিভারি / সার্ভিস চার্জ</label>
+            <label class="mut">শেষ টেবিল নম্বর (xxx):</label>
+            <input id="qrEnd" type="number" min="1" max="9999" value="10">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" type="button" onclick="generateTableQRs()">QR কোড তৈরি করুন</button>
+          <button class="btn-acc" type="button" onclick="window.print()">🖨️ এক পেজে প্রিন্ট করুন</button>
+        </div>
+      </div>
+      <div class="card">
+        <div id="qrSheet" class="qr-sheet"></div>
+      </div>
+    </div>
+
+    <!-- MESSAGES -->
+    <div id="pg-messages" class="hide">
+      <div class="card">
+        <h3>💬 কাস্টমার মেসেজ ও রিপ্লাই</h3>
+        <div class="grid2">
+          <div>
+            <label class="mut">কাস্টমার সেশন নির্বাচন করুন:</label>
+            <select id="msgSessionSelect" onchange="renderAdminThread()"></select>
+          </div>
+          <div>
+            <label class="mut">রিপ্লাই লিখুন:</label>
+            <div style="display:flex;gap:8px">
+              <input id="msgReplyInput" placeholder="কাস্টমারকে উত্তর দিন..." style="margin:0;flex:1">
+              <button class="btn" type="button" onclick="sendAdminReply()">পাঠান</button>
+            </div>
+          </div>
+        </div>
+        <div class="msg-box" id="adminMsgThread" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <!-- REVIEWS -->
+    <div id="pg-reviews" class="hide">
+      <div class="card">
+        <h3>⭐ কাস্টমার রিভিউসমূহ</h3>
+        <div id="adminReviewList"><p class="mut">রিভিউ লোড হচ্ছে...</p></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS & HELP GUIDE -->
+    <div id="pg-settings" class="hide">
+      <div class="card">
+        <h3>⚙️ রেস্টুরেন্ট প্রোফাইল, থিম, চার্জ ও সাইজ সেটিংস</h3>
+        <div class="grid2">
+          <div>
+            <label class="mut">রেস্টুরেন্টের নাম:</label>
+            <input id="setName" placeholder="রেস্টুরেন্টের নাম">
+          </div>
+          <div>
+            <label class="mut">নতুন পাসওয়ার্ড (পরিবর্তন করতে চাইলে):</label>
+            <input id="setPass" type="password" placeholder="নতুন পাসওয়ার্ড (ঐচ্ছিক)">
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label class="mut">ঠিকানা:</label>
+            <input id="setAddr" placeholder="ঠিকানা">
+          </div>
+          <div>
+            <label class="mut">ফোন নম্বর:</label>
+            <input id="setPhone" placeholder="ফোন নম্বর">
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label class="mut">ট্যাগলাইন:</label>
+            <input id="setTagline" placeholder="ট্যাগলাইন">
+          </div>
+          <div>
+            <label class="mut">ডেলিভারি / সার্ভিস চার্জ:</label>
             <input id="setDeliveryCharge" type="number" min="0" step="1" placeholder="0">
           </div>
+        </div>
+        <div class="grid2">
           <div>
-            <label class="mut">মেনু ইমেজ/ভিডিও সাইজ</label>
-            <select id="setMenuImgSize">
-              <option value="1 / 1">Square (1:1)</option>
-              <option value="4 / 3">Landscape (4:3)</option>
-              <option value="16 / 10">Wide (16:10)</option>
-              <option value="3 / 4">Portrait (3:4)</option>
-            </select>
+            <label class="mut">কারেন্সি চিহ্ন:</label>
+            <input id="setCurrency" placeholder="৳">
           </div>
           <div>
-            <label class="mut">ব্যানার / হিরো সাইজ</label>
-            <select id="setBannerSize">
-              <option value="compact">Compact (ছোট)</option>
-              <option value="medium">Medium (মাঝারি)</option>
-              <option value="large">Large (বড়)</option>
-            </select>
-          </div>
-          <div>
-            <label class="mut">কারেন্সি চিহ্ন</label>
-            <input id="setCurr" placeholder="৳">
-          </div>
-          <div>
-            <label class="mut">অর্ডার গ্রহণ স্ট্যাটাস</label>
-            <select id="setAccept">
-              <option value="1">✅ অর্ডার চালু</option>
-              <option value="0">⛔ অর্ডার বন্ধ</option>
+            <label class="mut">ডিফল্ট থিম:</label>
+            <select id="setTheme">
+              <option value="dark">ডার্ক থিম (Dark)</option>
+              <option value="light">লাইট থিম (Light)</option>
             </select>
           </div>
         </div>
+        <div class="grid2">
+          <div>
+            <label class="mut">মেনু ছবির সাইজ (Aspect Ratio):</label>
+            <select id="setMenuImgSize">
+              <option value="1 / 1">স্কয়ার (1:1)</option>
+              <option value="4 / 3">ল্যান্ডস্কেপ (4:3)</option>
+              <option value="16 / 10">ওয়াইড (16:10)</option>
+              <option value="3 / 4">পোর্ট্রেট (3:4)</option>
+            </select>
+          </div>
+          <div>
+            <label class="mut">ব্যানার সাইজ:</label>
+            <select id="setBannerSize">
+              <option value="compact">ছোট (Compact)</option>
+              <option value="medium">মাঝারি (Medium)</option>
+              <option value="large">বড় (Large)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label class="mut">অর্ডার গ্রহণ চালু থাকবে?</label>
+            <select id="setAcceptOrders">
+              <option value="true">হ্যাঁ, অর্ডার চালু</option>
+              <option value="false">না, সাময়িক বন্ধ</option>
+            </select>
+          </div>
+          <div>
+            <label class="mut">WhatsApp নম্বর (দেশের কোডসহ, যেমন: 88017xxxxxxxx):</label>
+            <input id="setWaPhone" placeholder="8801700000000">
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label class="mut">WhatsApp নাম:</label>
+            <input id="setWaName" placeholder="রেস্টুরেন্ট সাপোর্ট">
+          </div>
+          <div>
+            <label class="mut">Google লিংক:</label>
+            <input id="setGoogleUrl" placeholder="https://accounts.google.com">
+          </div>
+        </div>
+        <div class="grid2">
+          <div>
+            <label class="mut">Facebook লিংক:</label>
+            <input id="setFacebookUrl" placeholder="https://www.facebook.com">
+          </div>
+          <div>
+            <label class="mut">Gmail লিংক:</label>
+            <input id="setGmailUrl" placeholder="https://mail.google.com">
+          </div>
+        </div>
 
-        <h3 style="margin-top:12px">🔗 Google, Facebook ও Gmail লিংক</h3>
-        <input id="setGoogle" placeholder="Google লিংক (https://...)">
-        <input id="setFacebook" placeholder="Facebook লিংক (https://...)">
-        <input id="setGmail" placeholder="Gmail / ইমেইল লিংক (https://mail.google.com/... বা mailto:...)">
-        <input id="setPass" type="password" placeholder="নতুন পাসওয়ার্ড (পরিবর্তন করতে চাইলে দিন)">
+        <h3 style="margin-top:16px">🎯 প্রমোশন / অফার ব্যানার</h3>
+        <div class="grid2">
+          <div>
+            <label class="mut">ব্যানার চালু থাকবে?</label>
+            <select id="setAdActive">
+              <option value="true">হ্যাঁ (Active)</option>
+              <option value="false">না (Hide)</option>
+            </select>
+          </div>
+          <div>
+            <label class="mut">ব্যাজ টেক্সট:</label>
+            <input id="setAdBadge" placeholder="HOT DEAL">
+          </div>
+        </div>
+        <input id="setAdTitle" placeholder="অফার ব্যানারের শিরোনাম">
+        <input id="setAdLink" placeholder="অফার বাটনের লিংক (ঐচ্ছিক)">
+        <div class="grid2">
+          <div>
+            <label class="mut">ব্যানার ছবি আপলোড (800×800 রিসাইজ):</label>
+            <input type="file" id="setAdImgFile" accept="image/*" onchange="handleAdImageFile(this)">
+          </div>
+          <div>
+            <label class="mut">অথবা ব্যানার ছবির লিংক:</label>
+            <input id="setAdMedia" placeholder="https://...">
+          </div>
+        </div>
 
-        <button class="btn" type="button" onclick="saveSettings()">সেটিংস সেভ করুন</button>
+        <h3 style="margin-top:16px">❓ কাস্টমার Help গাইড পেজ</h3>
+        <div class="grid2">
+          <div>
+            <label class="mut">Help পেজ চালু থাকবে?</label>
+            <select id="setHelpEnabled">
+              <option value="true">হ্যাঁ (Show)</option>
+              <option value="false">না (Hide)</option>
+            </select>
+          </div>
+          <div>
+            <label class="mut">Help মিডিয়া ধরন:</label>
+            <select id="setHelpMediaType">
+              <option value="image">ছবি</option>
+              <option value="video">ভিডিও (২০০ MB পর্যন্ত)</option>
+            </select>
+          </div>
+        </div>
+        <input id="setHelpTitle" placeholder="Help পেজের শিরোনাম">
+        <textarea id="setHelpText" rows="3" placeholder="Help নির্দেশিকার বিস্তারিত লেখা..."></textarea>
+        <div class="grid2">
+          <div>
+            <label class="mut">Help ছবি বা ভিডিও ফাইল আপলোড:</label>
+            <input type="file" id="setHelpFile" accept="image/*,video/*" onchange="handleHelpMediaFile(this)">
+          </div>
+          <div>
+            <label class="mut">অথবা Help ছবি/ভিডিওর লিংক:</label>
+            <input id="setHelpMediaUrl" placeholder="https://...">
+          </div>
+        </div>
+
+        <button class="btn" type="button" onclick="saveSettings()">সব সেটিংস সংরক্ষণ করুন</button>
       </div>
     </div>
   </section>
 </main>
 
-<!-- FLOATING MESSAGE BUTTON AT BOTTOM RIGHT -->
-<button class="float-msg-btn" type="button" title="Message" onclick="openPage('ads')">💬</button>
-
-<nav class="admin-nav hide" id="adminNav">
-  <button id="an-orders" class="on" type="button" onclick="openPage('orders')"><i>📋</i>Orders</button>
-  <button id="an-menu" type="button" onclick="openPage('menu')"><i>🍔</i>Menu</button>
-  <button id="an-ads" type="button" onclick="openPage('ads')"><i>📢</i>Ads/Help</button>
-  <button id="an-qr" type="button" onclick="openPage('qr')"><i>📱</i>QR</button>
-  <button id="an-settings" type="button" onclick="openPage('settings')"><i>⚙️</i>Settings</button>
-</nav>
+<div class="ov" id="oauthOv">
+  <div class="ov-card">
+    <h3 id="oauthTitle" style="margin-top:0">লগইন</h3>
+    <p class="mut">আপনার ইমেইল/জিমেইল ও নাম দিন — অ্যাকাউন্ট থাকলে লগইন হবে, না থাকলে নতুন রেস্টুরেন্ট অ্যাকাউন্ট তৈরি হবে।</p>
+    <input id="oaEmail" type="email" placeholder="আপনার ইমেইল / জিমেইল *">
+    <input id="oaName" placeholder="আপনার বা রেস্টুরেন্টের নাম">
+    <input id="oaSlug" placeholder="পছন্দের রেস্টুরেন্ট আইডি (ঐচ্ছিক)">
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+      <button class="btn-mut" type="button" onclick="closeOAuth()">বাতিল</button>
+      <button class="btn" type="button" onclick="submitOAuth()">চালিয়ে যান</button>
+    </div>
+  </div>
+</div>
 
 <script>
 const API = 'https://qr-restaurant-qzs7.onrender.com';
-// Safe threshold so long videos never freeze mobile memory
-const SAFE_DIRECT_UPLOAD_BYTES = 12 * 1024 * 1024;
 const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = (s) => String(s ?? '').replace(/[&<>"'`]/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;'
+}[c]));
 const bn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
-const cleanLabel = (lbl) => String(lbl || 'কাস্টমার').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').trim();
 
-const LANGUAGES = [
-  { code: 'bn', name: 'বাংলা (Bengali)' },
-  { code: 'en', name: 'English' },
-  { code: 'hi', name: 'हिन्दी (Hindi)' },
-  { code: 'ar', name: 'العربية (Arabic)' },
-  { code: 'es', name: 'Español (Spanish)' },
-  { code: 'fr', name: 'Français (French)' },
-  { code: 'de', name: 'Deutsch (German)' },
-  { code: 'zh', name: '中文 (Chinese)' },
-  { code: 'ja', name: '日本語 (Japanese)' },
-  { code: 'ko', name: '한국어 (Korean)' },
-  { code: 'ur', name: 'اردو (Urdu)' },
-  { code: 'tr', name: 'Türkçe (Turkish)' },
-  { code: 'ms', name: 'Bahasa Melayu' },
-  { code: 'th', name: 'ไทย (Thai)' }
-];
-
-function renderAdminLangSelect(selectedCode = null) {
-  const cur = selectedCode || ($('#adminLangSelect') ? $('#adminLangSelect').value : 'bn') || 'bn';
-  const query = ($('#adminLangSearch') ? $('#adminLangSearch').value : '').trim().toLowerCase();
-  const list = LANGUAGES.filter((l) => l.name.toLowerCase().includes(query) || l.code.toLowerCase().includes(query));
-  const sel = $('#adminLangSelect');
-  if (!sel) return;
-  sel.innerHTML = list.map((l) => `<option value="${l.code}" ${l.code === cur ? 'selected' : ''}>${esc(l.name)}</option>`).join('');
-  if (list.some((l) => l.code === cur)) sel.value = cur;
-}
-
-renderAdminLangSelect('bn');
-
-let token = localStorage.getItem('rest_token');
+let token = localStorage.getItem('adm_token') || '';
 let restInfo = null;
-let categoriesList = [];
-let allOrdersCache = [];
-let orderFilterType = localStorage.getItem('admin_order_filter') || 'dine-in';
-let msgSessions = {};
+let categories = [];
+let menuItems = [];
+let ordersData = [];
+let messagesData = [];
 let knownOrderIds = new Set();
-let isFirstOrderPoll = true;
 let knownMsgIds = new Set();
-let isFirstMsgPoll = true;
-let audioCtx = null;
-let activeSocialProvider = 'google';
+let initialPollDone = false;
+let oauthProvider = 'google';
+let uploadedMediaType = 'image';
+let uploadedHelpMediaType = 'image';
 
-const curSym = () => (restInfo && restInfo.settings && restInfo.settings.currency) || '৳';
-const money = (n) => curSym() + bn(Math.round((Number(n) || 0) * 100) / 100);
+let audioCtx = null, alarmTimer = null, alarmActive = false;
 
-function applyTheme(theme) {
-  const isLight = theme === 'light';
-  document.body.classList.toggle('light', isLight);
-  localStorage.setItem('admin_theme', isLight ? 'light' : 'dark');
+function applyTheme(t) {
+  const light = t === 'light';
+  document.body.classList.toggle('light', light);
+  localStorage.setItem('adm_theme', light ? 'light' : 'dark');
 }
-
 function toggleTheme() {
-  const next = document.body.classList.contains('light') ? 'dark' : 'light';
-  applyTheme(next);
-  if (token && restInfo) {
-    const curCfg = restInfo.settings || {};
-    fetch(API + '/api/admin/profile', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-      body: JSON.stringify({ name: restInfo.name, settings: { ...curCfg, theme: next } })
-    }).then((r) => r.ok ? r.json() : null).then((d) => {
-      if (d && d.restaurant) restInfo = d.restaurant;
-      if ($('#setTheme')) $('#setTheme').value = next;
-    }).catch(() => {});
-  }
+  applyTheme(document.body.classList.contains('light') ? 'dark' : 'light');
 }
+applyTheme(localStorage.getItem('adm_theme') || 'dark');
 
-applyTheme(localStorage.getItem('admin_theme') || 'dark');
-
-function showToast(msg) {
-  const t = $('#toast');
-  t.textContent = msg;
-  t.classList.add('on');
-  setTimeout(() => t.classList.remove('on'), 6000);
-}
-
-function alarmToneOnce() {
+function beep() {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
-    const notes = [880, 1174.66, 1567.98, 1174.66];
-    notes.forEach((freq, idx) => {
-      const start = audioCtx.currentTime + idx * 0.14;
+    [880, 1318.5, 1760].forEach((freq, idx) => {
+      const t = audioCtx.currentTime + idx * 0.15;
       const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      const g = audioCtx.createGain();
       osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(freq, start);
-      gain.gain.setValueAtTime(0.95, start);
-      gain.gain.exponentialRampToValueAtTime(0.01, start + 0.13);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(start);
-      osc.stop(start + 0.14);
+      osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.85, t);
+      g.gain.exponentialRampToValueAtTime(0.01, t + 0.14);
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.15);
     });
-    if (navigator.vibrate) navigator.vibrate([600, 200, 600, 200, 800]);
-  } catch (e) {}
-}
-
-function pushAdminNotification(title, body) {
-  try {
-    if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification(title, { body, vibrate: [600, 200, 600], requireInteraction: true });
-    }
-  } catch (e) {}
+    if (navigator.vibrate) navigator.vibrate([400, 150, 400]);
+  } catch (_) {}
 }
 
 function enableSound() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === 'suspended') audioCtx.resume();
-  if ('Notification' in window && Notification.permission === 'default') {
-    Notification.requestPermission().catch(() => {});
-  }
-  alarmToneOnce();
-  showToast('🔊 অর্ডার/মেসেজ অ্যালার্ট ও নোটিফিকেশন সক্রিয় হয়েছে!');
+  beep();
 }
 
-function ringBell(times = 4, alertMsg = '🔔 নতুন আপডেট এসেছে!') {
-  alarmToneOnce();
-  pushAdminNotification('রেস্টুরেন্ট অ্যাডমিন অ্যালার্ম', alertMsg);
-  for (let i = 1; i < times; i++) {
-    setTimeout(() => alarmToneOnce(), i * 750);
-  }
+function startAlarm(msg) {
+  alarmActive = true;
+  $('#alarmMsg').textContent = msg;
+  $('#alarmBar').classList.add('on');
+  beep();
+  if (alarmTimer) clearInterval(alarmTimer);
+  alarmTimer = setInterval(() => { if (alarmActive) beep(); }, 1800);
 }
 
-function mode(m) {
-  $('#fLogin').classList.toggle('hide', m !== 'login');
-  $('#fSignup').classList.toggle('hide', m !== 'signup');
-  $('#tLogin').className = 'btn ' + (m === 'login' ? '' : 'sec');
-  $('#tSignup').className = 'btn ' + (m === 'signup' ? '' : 'sec');
-  $('#aErr').textContent = '';
+function stopAlarm() {
+  alarmActive = false;
+  if (alarmTimer) { clearInterval(alarmTimer); alarmTimer = null; }
+  $('#alarmBar').classList.remove('on');
 }
 
-function openSocialModal(provider) {
-  activeSocialProvider = provider;
-  const labels = { google: '🌐 Google লগইন', facebook: '📘 Facebook লগইন', gmail: '✉️ Gmail লগইন' };
-  $('#socTitle').textContent = labels[provider] || 'সোশ্যাল লগইন';
-  $('#socialModal').classList.remove('hide');
+function switchAuth(mode) {
+  $('#tabLogin').classList.toggle('on', mode === 'login');
+  $('#tabSignup').classList.toggle('on', mode === 'signup');
+  $('#loginForm').classList.toggle('hide', mode !== 'login');
+  $('#signupForm').classList.toggle('hide', mode !== 'signup');
 }
 
-function closeSocialModal() {
-  $('#socialModal').classList.add('hide');
+function openOAuth(provider) {
+  oauthProvider = provider;
+  const labels = { google: 'Google', facebook: 'Facebook', gmail: 'Gmail' };
+  $('#oauthTitle').textContent = `${labels[provider] || provider} দিয়ে লগইন / সাইনআপ`;
+  $('#oauthOv').classList.add('on');
 }
+function closeOAuth() { $('#oauthOv').classList.remove('on'); }
 
-async function submitSocialLogin() {
-  const email = $('#socEmail').value.trim();
-  const name = $('#socName').value.trim();
-  const slug = $('#socSlug').value.trim();
-  if (!email) return alert('ইমেইল / জিমেইল ঠিকানা দিন');
+async function submitOAuth() {
+  const email = $('#oaEmail').value.trim();
+  const name = $('#oaName').value.trim();
+  const slug = $('#oaSlug').value.trim();
+  if (!email) return alert('ইমেইল/জিমেইল লিখুন');
   try {
     const r = await fetch(API + '/api/oauth-login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ provider: activeSocialProvider, email, name, slug })
+      body: JSON.stringify({ provider: oauthProvider, email, name, slug })
     });
     const d = await r.json();
-    if (!r.ok) return alert(d.error || 'লগইন ব্যর্থ হয়েছে');
-    closeSocialModal();
-    afterAuth(d);
-  } catch (e) {
-    alert('সার্ভারে সংযোগ করা যাচ্ছে না');
+    if (!r.ok) return alert(d.error);
+    token = d.token;
+    localStorage.setItem('adm_token', token);
+    restInfo = d.restaurant;
+    closeOAuth();
+    enterDash();
+  } catch (_) {
+    alert('লগইন করতে সমস্যা হয়েছে');
   }
 }
 
 async function login() {
-  $('#aErr').textContent = '';
   try {
     const r = await fetch(API + '/api/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slug: $('#lSlug').value, password: $('#lPass').value })
+      body: JSON.stringify({ slug: $('#lSlug').value.trim(), password: $('#lPass').value })
     });
     const d = await r.json();
-    if (!r.ok) { $('#aErr').textContent = d.error || 'লগইন ব্যর্থ'; return; }
-    afterAuth(d);
-  } catch (e) {
-    $('#aErr').textContent = 'সার্ভার চালু আছে কি না চেক করুন';
+    if (!r.ok) return alert(d.error);
+    token = d.token;
+    localStorage.setItem('adm_token', token);
+    restInfo = d.restaurant;
+    enterDash();
+  } catch (_) {
+    alert('সার্ভারে সমস্যা হয়েছে');
   }
 }
 
 async function signup() {
-  $('#aErr').textContent = '';
   try {
     const r = await fetch(API + '/api/signup', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         slug: $('#sSlug').value.trim().toLowerCase(),
-        name: $('#sName').value,
-        email: $('#sEmail').value,
-        phone: $('#sPhone').value,
-        address: $('#sAddr').value,
+        name: $('#sName').value.trim(),
+        email: $('#sEmail').value.trim(),
+        phone: $('#sPhone').value.trim(),
+        address: $('#sAddr').value.trim(),
         password: $('#sPass').value,
-        code: $('#sCode').value
+        code: $('#sCode').value.trim()
       })
     });
     const d = await r.json();
-    if (!r.ok) { $('#aErr').textContent = d.error || 'রেজিস্ট্রেশন ব্যর্থ'; return; }
-    afterAuth(d);
-  } catch (e) {
-    $('#aErr').textContent = 'সার্ভারে সংযোগ করা যাচ্ছে না';
+    if (!r.ok) return alert(d.error);
+    token = d.token;
+    localStorage.setItem('adm_token', token);
+    restInfo = d.restaurant;
+    enterDash();
+  } catch (_) {
+    alert('অ্যাকাউন্ট তৈরি করতে সমস্যা হয়েছে');
   }
-}
-
-function afterAuth(d) {
-  token = d.token;
-  restInfo = d.restaurant;
-  localStorage.setItem('rest_token', token);
-  isFirstOrderPoll = true;
-  knownOrderIds.clear();
-  isFirstMsgPoll = true;
-  knownMsgIds.clear();
-  showApp('orders');
 }
 
 async function logout() {
-  await fetch(API + '/api/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + token } }).catch(() => {});
-  localStorage.removeItem('rest_token');
-  token = null;
-  restInfo = null;
-  $('#app').classList.add('hide');
-  $('#adminNav').classList.add('hide');
-  $('#auth').classList.remove('hide');
-  $('#hdrAuthBtns').classList.add('hide');
-  $('#hdrTitle').textContent = 'রেস্টুরেন্ট অ্যাডমিন';
+  if (token) {
+    try {
+      await fetch(API + '/api/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+    } catch (_) {}
+  }
+  token = '';
+  localStorage.removeItem('adm_token');
+  location.reload();
 }
 
-async function showApp(preferredPage = null) {
-  $('#auth').classList.add('hide');
-  $('#app').classList.remove('hide');
-  $('#adminNav').classList.remove('hide');
-  $('#hdrAuthBtns').classList.remove('hide');
-  await loadProfile();
-  restoreQrPrefs();
-  await loadCategories();
-  pollOrders();
-  pollMessages(true);
-  loadMenu();
-  const savedPage = preferredPage || localStorage.getItem('admin_active_page') || 'orders';
-  openPage(savedPage);
+function enterDash() {
+  $('#authBox').classList.add('hide');
+  $('#dash').classList.remove('hide');
+  $('#btnCustView').classList.remove('hide');
+  $('#btnLogout').classList.remove('hide');
+  loadProfileAndAll();
 }
 
-function openPage(pg) {
-  if (!['orders', 'menu', 'ads', 'qr', 'settings'].includes(pg)) pg = 'orders';
-  localStorage.setItem('admin_active_page', pg);
-  ['orders', 'menu', 'ads', 'qr', 'settings'].forEach((x) => {
-    $('#p-' + x).classList.toggle('hide', x !== pg);
-    $('#an-' + x).classList.toggle('on', x === pg);
+function openCustomerView() {
+  const s = (restInfo && restInfo.slug) || 'demo';
+  window.open(`${location.origin}/index.html?r=${encodeURIComponent(s)}`, '_blank');
+}
+
+function showTab(t) {
+  ['orders', 'menu', 'qr', 'messages', 'reviews', 'settings'].forEach((x) => {
+    $('#pg-' + x).classList.toggle('hide', x !== t);
+    $('#t-' + x).classList.toggle('on', x === t);
   });
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  if (pg === 'orders') pollOrders();
-  if (pg === 'menu') { loadCategories(); loadMenu(); }
-  if (pg === 'ads') pollMessages(true);
-  if (pg === 'qr') genBatchQR(false);
+  if (t === 'qr') generateTableQRs();
+  if (t === 'orders') loadOrders();
+  if (t === 'menu') { loadCategories(); loadMenu(); }
+  if (t === 'messages') loadMessages();
+  if (t === 'reviews') loadAdminReviews();
+  if (t === 'settings') loadProfileToForm();
 }
 
-async function loadProfile() {
-  const r = await fetch(API + '/api/admin/profile', { headers: { Authorization: 'Bearer ' + token } });
-  if (r.status === 401) return logout();
-  restInfo = await r.json();
-  const cfg = restInfo.settings || {};
-  if (cfg.theme) applyTheme(cfg.theme);
+const ah = () => ({ Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' });
 
-  $('#hdrTitle').textContent = `${restInfo.name} (${restInfo.slug})`;
-  $('#setSlug').textContent = restInfo.slug;
+async function loadProfileAndAll() {
+  try {
+    const r = await fetch(API + '/api/admin/profile', { headers: { Authorization: 'Bearer ' + token } });
+    if (r.status === 401) {
+      token = '';
+      localStorage.removeItem('adm_token');
+      $('#authBox').classList.remove('hide');
+      $('#dash').classList.add('hide');
+      return;
+    }
+    restInfo = await r.json();
+    $('#hdrTitle').textContent = '🍽️ ' + restInfo.name;
+    $('#restBannerName').textContent = restInfo.name;
+    $('#restBannerSlug').textContent = ` (ID: ${restInfo.slug})`;
+    const cfg = restInfo.settings || {};
+    if (cfg.theme) applyTheme(cfg.theme);
+    const waDigits = String(cfg.whatsapp_phone || '8801700000000').replace(/\D/g, '') || '8801700000000';
+    $('#adminWaLink').href = `https://wa.me/${waDigits}`;
+    loadProfileToForm();
+    await Promise.all([loadOrders(), loadCategories(), loadMenu(), loadMessages(), loadAdminReviews()]);
+    generateTableQRs();
+    initialPollDone = true;
+  } catch (_) {}
+}
+
+function loadProfileToForm() {
+  if (!restInfo) return;
+  const cfg = restInfo.settings || {};
+  const hg = cfg.help_guide || {};
   $('#setName').value = restInfo.name || '';
-  $('#setTag').value = restInfo.tagline || '';
-  $('#setPhone').value = restInfo.phone || '';
   $('#setAddr').value = restInfo.address || '';
-  if ($('#setWaName')) $('#setWaName').value = cfg.whatsapp_name || '';
-  if ($('#setWaPhone')) $('#setWaPhone').value = cfg.whatsapp_phone || '';
-  renderAdminLangSelect(cfg.language || 'bn');
+  $('#setPhone').value = restInfo.phone || '';
+  $('#setTagline').value = restInfo.tagline || '';
+  $('#setDeliveryCharge').value = cfg.delivery_charge ?? 0;
+  $('#setCurrency').value = cfg.currency || '৳';
   $('#setTheme').value = cfg.theme || 'dark';
-  $('#setDeliveryCharge').value = cfg.delivery_charge || 0;
   $('#setMenuImgSize').value = cfg.menu_img_size || '1 / 1';
   $('#setBannerSize').value = cfg.banner_size || 'medium';
-  $('#setCurr').value = cfg.currency || '৳';
-  $('#setAccept').value = cfg.accept_orders === false ? '0' : '1';
-  $('#setGoogle').value = cfg.google_url || '';
-  $('#setFacebook').value = cfg.facebook_url || '';
-  $('#setGmail').value = cfg.gmail_url || '';
-
-  $('#adActive').checked = cfg.ad_active !== false;
-  $('#adBadge').value = cfg.ad_badge || '';
-  $('#adTitle').value = cfg.ad_title || '';
-  $('#adMedia').value = cfg.ad_media || '';
-  $('#adLink').value = cfg.ad_link || '';
-
-  const hg = cfg.help_guide || {};
-  $('#helpTitle').value = hg.title || '';
-  $('#helpText').value = hg.text || '';
-  $('#helpMediaType').value = hg.media_type || 'image';
-  $('#helpMediaUrl').value = (hg.media_url && hg.media_url.startsWith('data:video/') && hg.media_url.length > 4000000) ? '' : (hg.media_url || '');
+  $('#setAcceptOrders').value = String(cfg.accept_orders !== false);
+  $('#setWaPhone').value = cfg.whatsapp_phone || '8801700000000';
+  $('#setWaName').value = cfg.whatsapp_name || 'রেস্টুরেন্ট সাপোর্ট';
+  $('#setGoogleUrl').value = cfg.google_url || 'https://accounts.google.com';
+  $('#setFacebookUrl').value = cfg.facebook_url || 'https://www.facebook.com';
+  $('#setGmailUrl').value = cfg.gmail_url || 'https://mail.google.com';
+  $('#setAdActive').value = String(cfg.ad_active !== false);
+  $('#setAdBadge').value = cfg.ad_badge || 'HOT DEAL';
+  $('#setAdTitle').value = cfg.ad_title || '';
+  $('#setAdLink').value = cfg.ad_link || '';
+  $('#setAdMedia').value = cfg.ad_media || '';
+  $('#setHelpEnabled').value = String(hg.enabled !== false);
+  $('#setHelpMediaType').value = hg.media_type || 'image';
+  $('#setHelpTitle').value = hg.title || '';
+  $('#setHelpText').value = hg.text || '';
+  $('#setHelpMediaUrl').value = hg.media_url || '';
 }
 
-// Prevent phone freeze when picking large videos from gallery
-function handleSafeMediaFile(input, target) {
-  const file = input.files && input.files[0];
-  if (!file) return;
-  const isVideo = file.type.startsWith('video/');
-  if (file.size > SAFE_DIRECT_UPLOAD_BYTES) {
-    alert('বড় ভিডিও বা ফাইল ব্রাউজারে লোড করলে ফোন হ্যাং করতে পারে। অনুগ্রহ করে সরাসরি ভিডিওর লিংক (URL) বক্সে বসান।');
-    input.value = '';
-    return;
-  }
-  const urlInput = target === 'edit' ? $('#editMediaUrl') : (target === 'help' ? $('#helpMediaUrl') : $('#mMediaUrl'));
-  const typeSelect = target === 'edit' ? $('#editMediaType') : (target === 'help' ? $('#helpMediaType') : $('#mMediaType'));
-  if (typeSelect) typeSelect.value = isVideo ? 'video' : 'image';
-
+function resizeImageTo800(file, callback) {
   const reader = new FileReader();
-  reader.onload = () => {
-    if (urlInput) urlInput.value = reader.result;
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 800;
+      canvas.height = 800;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 800, 800);
+      const scale = Math.min(800 / img.width, 800 / img.height);
+      const w = Math.round(img.width * scale);
+      const h = Math.round(img.height * scale);
+      const x = Math.round((800 - w) / 2);
+      const y = Math.round((800 - h) / 2);
+      ctx.drawImage(img, x, y, w, h);
+      callback(canvas.toDataURL('image/jpeg', 0.85));
+    };
+    img.src = ev.target.result;
   };
   reader.readAsDataURL(file);
 }
 
-async function saveHelpGuide() {
-  const curCfg = (restInfo && restInfo.settings) || {};
-  const r = await fetch(API + '/api/admin/profile', {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-    body: JSON.stringify({
-      name: restInfo.name,
-      settings: {
-        ...curCfg,
-        help_guide: {
-          enabled: true,
-          title: $('#helpTitle').value.trim() || 'ব্যবহার নির্দেশিকা',
-          text: $('#helpText').value.trim(),
-          media_type: $('#helpMediaType').value,
-          media_url: $('#helpMediaUrl').value.trim()
-        }
-      }
-    })
+function handleMenuImageFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  uploadedMediaType = 'image';
+  $('#mUploadStatus').textContent = 'ছবি 800x800 সাইজে রিসাইজ হচ্ছে...';
+  resizeImageTo800(file, (dataUrl) => {
+    $('#mMediaUrl').value = dataUrl;
+    $('#mUploadStatus').textContent = '✅ ছবি 800×800 সাইজে প্রস্তুত হয়েছে';
   });
-  const d = await r.json();
-  if (!r.ok) return alert(d.error);
-  restInfo = d.restaurant;
-  showToast('✅ Help গাইড সেভ হয়েছে!');
 }
 
-async function deleteHelpGuide() {
-  if (!confirm('Help গাইডের তথ্য কি মুছে ফেলবেন?')) return;
-  const curCfg = (restInfo && restInfo.settings) || {};
-  const r = await fetch(API + '/api/admin/profile', {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-    body: JSON.stringify({
-      name: restInfo.name,
-      settings: {
-        ...curCfg,
-        help_guide: {
-          enabled: false,
-          title: '',
-          text: '',
-          media_type: 'image',
-          media_url: ''
-        }
-      }
-    })
+function handleMenuVideoFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const maxBytes = 200 * 1024 * 1024;
+  if (file.size > maxBytes) {
+    alert('ভিডিও সাইজ ২০০ MB-এর বেশি হতে পারবে না');
+    input.value = '';
+    return;
+  }
+  uploadedMediaType = 'video';
+  $('#mUploadStatus').textContent = 'ভিডিও লোড হচ্ছে...';
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    $('#mMediaUrl').value = ev.target.result;
+    $('#mUploadStatus').textContent = `✅ ভিডিও প্রস্তুত (${(file.size / (1024 * 1024)).toFixed(1)} MB)`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function toggleMediaInputs(prefix) {
+  if (prefix === 'm') {
+    const isVid = $('#mMediaType').value === 'video';
+    uploadedMediaType = isVid ? 'video' : 'image';
+    $('#mImgUploadBox').classList.toggle('hide', isVid);
+    $('#mVidUploadBox').classList.toggle('hide', !isVid);
+  }
+}
+
+function handleAdImageFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  resizeImageTo800(file, (dataUrl) => {
+    $('#setAdMedia').value = dataUrl;
   });
-  const d = await r.json();
-  if (!r.ok) return alert(d.error);
-  restInfo = d.restaurant;
-  $('#helpTitle').value = '';
-  $('#helpText').value = '';
-  $('#helpMediaUrl').value = '';
-  if ($('#helpMediaFile')) $('#helpMediaFile').value = '';
-  showToast('🗑️ Help গাইড মুছে ফেলা হয়েছে!');
+}
+
+function handleHelpMediaFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const isVid = file.type.startsWith('video/') || $('#setHelpMediaType').value === 'video';
+  if (isVid) {
+    if (file.size > 200 * 1024 * 1024) {
+      alert('ভিডিও সাইজ ২০০ MB-এর বেশি হতে পারবে না');
+      input.value = '';
+      return;
+    }
+    uploadedHelpMediaType = 'video';
+    $('#setHelpMediaType').value = 'video';
+    const reader = new FileReader();
+    reader.onload = (ev) => { $('#setHelpMediaUrl').value = ev.target.result; };
+    reader.readAsDataURL(file);
+  } else {
+    uploadedHelpMediaType = 'image';
+    $('#setHelpMediaType').value = 'image';
+    resizeImageTo800(file, (dataUrl) => { $('#setHelpMediaUrl').value = dataUrl; });
+  }
 }
 
 async function saveSettings() {
-  const curCfg = (restInfo && restInfo.settings) || {};
-  const chosenTheme = $('#setTheme').value;
-  const r = await fetch(API + '/api/admin/profile', {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-    body: JSON.stringify({
-      name: $('#setName').value,
-      tagline: $('#setTag').value,
-      phone: $('#setPhone').value,
-      address: $('#setAddr').value,
-      newPassword: $('#setPass').value,
-      settings: {
-        ...curCfg,
-        whatsapp_name: ($('#setWaName') ? $('#setWaName').value.trim() : '') || curCfg.whatsapp_name || 'রেস্টুরেন্ট',
-        whatsapp_phone: ($('#setWaPhone') ? $('#setWaPhone').value.trim() : '') || curCfg.whatsapp_phone || '8801700000000',
-        language: $('#adminLangSelect').value || 'bn',
-        theme: chosenTheme,
-        delivery_charge: Math.max(0, Number($('#setDeliveryCharge').value) || 0),
-        menu_img_size: $('#setMenuImgSize').value,
-        banner_size: $('#setBannerSize').value,
-        currency: ($('#setCurr').value || '৳').trim().slice(0, 5),
-        accept_orders: $('#setAccept').value === '1',
-        google_url: $('#setGoogle').value.trim(),
-        facebook_url: $('#setFacebook').value.trim(),
-        gmail_url: $('#setGmail').value.trim()
+  const payload = {
+    name: $('#setName').value.trim(),
+    address: $('#setAddr').value.trim(),
+    phone: $('#setPhone').value.trim(),
+    tagline: $('#setTagline').value.trim(),
+    newPassword: $('#setPass').value,
+    settings: {
+      theme: $('#setTheme').value,
+      delivery_charge: Number($('#setDeliveryCharge').value) || 0,
+      currency: $('#setCurrency').value.trim() || '৳',
+      menu_img_size: $('#setMenuImgSize').value,
+      banner_size: $('#setBannerSize').value,
+      accept_orders: $('#setAcceptOrders').value === 'true',
+      whatsapp_phone: $('#setWaPhone').value.trim(),
+      whatsapp_name: $('#setWaName').value.trim(),
+      google_url: $('#setGoogleUrl').value.trim(),
+      facebook_url: $('#setFacebookUrl').value.trim(),
+      gmail_url: $('#setGmailUrl').value.trim(),
+      ad_active: $('#setAdActive').value === 'true',
+      ad_badge: $('#setAdBadge').value.trim() || 'HOT DEAL',
+      ad_title: $('#setAdTitle').value.trim(),
+      ad_link: $('#setAdLink').value.trim(),
+      ad_media: $('#setAdMedia').value.trim(),
+      help_guide: {
+        enabled: $('#setHelpEnabled').value === 'true',
+        media_type: $('#setHelpMediaType').value || uploadedHelpMediaType,
+        title: $('#setHelpTitle').value.trim(),
+        text: $('#setHelpText').value.trim(),
+        media_url: $('#setHelpMediaUrl').value.trim()
       }
-    })
-  });
-  const d = await r.json();
-  if (!r.ok) return alert(d.error);
-  $('#setPass').value = '';
-  restInfo = d.restaurant;
-  applyTheme(restInfo.settings.theme);
-  $('#hdrTitle').textContent = `${restInfo.name} (${restInfo.slug})`;
-  showToast('✅ সেটিংস সেভ হয়েছে ও কাস্টমার পেজে আপডেট হয়েছে!');
-}
-
-async function saveAds() {
-  const curCfg = (restInfo && restInfo.settings) || {};
-  const r = await fetch(API + '/api/admin/profile', {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-    body: JSON.stringify({
-      name: restInfo.name,
-      settings: {
-        ...curCfg,
-        ad_active: $('#adActive').checked,
-        ad_badge: $('#adBadge').value.trim(),
-        ad_title: $('#adTitle').value.trim(),
-        ad_media: $('#adMedia').value.trim(),
-        ad_link: $('#adLink').value.trim()
-      }
-    })
-  });
-  const d = await r.json();
-  if (!r.ok) return alert(d.error);
-  restInfo = d.restaurant;
-  showToast('📢 অ্যাড ব্যানার সেভ হয়েছে!');
+    }
+  };
+  try {
+    const r = await fetch(API + '/api/admin/profile', {
+      method: 'PUT',
+      headers: ah(),
+      body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if (!r.ok) return alert(d.error);
+    restInfo = d.restaurant;
+    $('#setPass').value = '';
+    $('#hdrTitle').textContent = '🍽️ ' + restInfo.name;
+    $('#restBannerName').textContent = restInfo.name;
+    applyTheme(restInfo.settings.theme);
+    alert('✅ সেটিংস সংরক্ষণ হয়েছে ও কাস্টমার পেজে আপডেট হয়ে গেছে!');
+  } catch (_) {
+    alert('সংরক্ষণ করতে সমস্যা হয়েছে');
+  }
 }
 
 async function loadCategories() {
-  const r = await fetch(API + '/api/admin/categories', { headers: { Authorization: 'Bearer ' + token } });
-  if (!r.ok) return;
-  categoriesList = await r.json();
-  $('#catChips').innerHTML = categoriesList.map((c) => `
-    <span class="chip">
-      ${esc(c.name)}
-      <button type="button" title="ডিলিট" onclick="delCategory(${c.id})">✕</button>
-    </span>
-  `).join('') || '<span class="mut">কোনো ক্যাটাগরি নেই</span>';
+  try {
+    const r = await fetch(API + '/api/admin/categories', { headers: { Authorization: 'Bearer ' + token } });
+    if (!r.ok) return;
+    categories = await r.json();
+    const sel = $('#mCat');
+    const curVal = sel.value;
+    sel.innerHTML = categories.map((c) => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+    if (categories.some((c) => c.name === curVal)) sel.value = curVal;
 
-  const sel = $('#mCat');
-  const prev = sel.value;
-  sel.innerHTML = categoriesList.map((c) => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
-  if (prev && categoriesList.some((c) => c.name === prev)) sel.value = prev;
+    $('#catListAdmin').innerHTML = categories.map((c) => `
+      <span style="background:var(--card2);border:1px solid var(--line);padding:5px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px">
+        <b>${esc(c.name)}</b>
+        <button class="btn-bad btn-sm" style="padding:2px 7px" type="button" onclick="delCategory(${c.id})">×</button>
+      </span>
+    `).join('');
+  } catch (_) {}
 }
 
 async function addCategory() {
@@ -933,422 +922,321 @@ async function addCategory() {
   if (!name) return alert('ক্যাটাগরির নাম লিখুন');
   const r = await fetch(API + '/api/admin/categories', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    headers: ah(),
     body: JSON.stringify({ name })
   });
   const d = await r.json();
   if (!r.ok) return alert(d.error);
   $('#newCatName').value = '';
-  await loadCategories();
-  showToast('✅ ক্যাটাগরি যুক্ত হয়েছে!');
+  loadCategories();
 }
 
 async function delCategory(id) {
-  if (!confirm('এই ক্যাটাগরিটি কি মুছে ফেলবেন?')) return;
-  const r = await fetch(API + '/api/admin/categories/' + id, {
+  if (!confirm('এই ক্যাটাগরি মুছে ফেলবেন?')) return;
+  const r = await fetch(`${API}/api/admin/categories/${id}`, {
     method: 'DELETE',
     headers: { Authorization: 'Bearer ' + token }
   });
-  if (r.ok) {
-    await loadCategories();
-    showToast('🗑️ ক্যাটাগরি ডিলিট হয়েছে');
-  }
-}
-
-function openEditModal(item) {
-  $('#editId').value = item.id;
-  $('#editName').value = item.name || '';
-  $('#editPrice').value = item.price || 0;
-  $('#editCat').value = item.category || '';
-  $('#editMediaType').value = item.media_type === 'video' ? 'video' : 'image';
-  $('#editMediaUrl').value = item.media_url || '';
-  $('#editDesc').value = item.description || '';
-  if ($('#editMediaFile')) $('#editMediaFile').value = '';
-  $('#editItemModal').classList.remove('hide');
-}
-
-function closeEditModal() {
-  $('#editItemModal').classList.add('hide');
-}
-
-async function saveEditedItem() {
-  const id = $('#editId').value;
-  const r = await fetch(API + '/api/admin/menu/' + id, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-    body: JSON.stringify({
-      name: $('#editName').value,
-      price: $('#editPrice').value,
-      category: $('#editCat').value,
-      media_type: $('#editMediaType').value,
-      media_url: $('#editMediaUrl').value,
-      description: $('#editDesc').value,
-      available: 1
-    })
-  });
-  const d = await r.json();
-  if (!r.ok) return alert(d.error || 'আপডেট করা যায়নি');
-  closeEditModal();
-  await loadCategories();
-  await loadMenu();
-  showToast('✏️ খাবার আপডেট হয়েছে!');
-}
-
-function setOrderFilter(type) {
-  orderFilterType = type;
-  localStorage.setItem('admin_order_filter', type);
-  ['dine-in', 'parcel', 'booking'].forEach((t) => {
-    const b = $('#ot-' + t);
-    if (b) b.classList.toggle('on', t === type);
-  });
-  renderOrdersList();
-}
-
-const statusLabel = {
-  pending: '⏳ অপেক্ষমাণ',
-  preparing: '👨‍🍳 রান্না হচ্ছে',
-  ready: '🔔 রেডি',
-  done: '✅ সম্পন্ন',
-  cancelled: '❌ বাতিল'
-};
-
-async function deleteOrderPermanent(orderId) {
-  if (!confirm(`অর্ডার #${bn(orderId)} কি স্থায়ীভাবে ডিলিট করতে চান?`)) return;
-  const r = await fetch(API + '/api/order/' + orderId, {
-    method: 'DELETE',
-    headers: { Authorization: 'Bearer ' + token }
-  });
-  if (r.ok) {
-    showToast('🗑️ অর্ডার হিস্ট্রি থেকে ডিলিট হয়েছে');
-    pollOrders();
-  }
-}
-
-function renderOrdersList() {
-  ['dine-in', 'parcel', 'booking'].forEach((t) => {
-    const b = $('#ot-' + t);
-    if (b) b.classList.toggle('on', t === orderFilterType);
-  });
-
-  const filtered = allOrdersCache.filter((o) => (o.order_type || 'dine-in') === orderFilterType);
-  $('#orders').innerHTML = filtered.length ? filtered.map((o) => {
-    const isParcel = o.order_type === 'parcel';
-    let meta = '';
-    if (isParcel) {
-      meta = `<div class="mut">🥡 <b>পার্সেল</b> · <b>${esc(o.customer_name)}</b> · ফোন: <b>${esc(o.customer_phone)}</b>${o.delivery_address ? ` · ঠিকানা: <b>${esc(o.delivery_address)}</b>` : ''}</div>`;
-    } else if (o.order_type === 'booking') {
-      meta = `<div class="mut">📅 <b>বুকিং</b> · <b>${esc(o.customer_name)}</b> · ফোন: <b>${esc(o.customer_phone)}</b> · ${esc(o.booking_date)} ${esc(o.booking_time)} · ${bn(o.guests)} জন</div>`;
-    } else {
-      meta = `<div class="mut">🍽️ <b>টেবিল ${bn(o.table_no)}</b></div>`;
-    }
-
-    const parcelTimeBox = isParcel ? `
-      <div class="eta-box">
-        <input id="eta_${o.id}" value="${esc(o.delivery_eta || '')}" placeholder="ডেলিভারি টাইম লিখুন (যেমন: ৩০ মিনিট বা সন্ধ্যা ৬:৩০)" style="margin:0;flex:1;min-width:200px">
-        <button class="btn" type="button" onclick="saveDeliveryEta(${o.id})">⏱️ টাইম সেট করুন</button>
-        <button class="btn bad" type="button" onclick="deleteOrderPermanent(${o.id})">🗑️ ডিলিট</button>
-      </div>
-    ` : `
-      <div class="o-actions">
-        <button class="btn warn" type="button" onclick="setStatus(${o.id},'preparing')">রান্না হচ্ছে</button>
-        <button class="btn" type="button" onclick="setStatus(${o.id},'ready')">রেডি</button>
-        <button class="btn sec" type="button" onclick="setStatus(${o.id},'done')">সম্পন্ন</button>
-        <button class="btn bad" type="button" onclick="setStatus(${o.id},'cancelled')">বাতিল</button>
-        <button class="btn bad" type="button" onclick="deleteOrderPermanent(${o.id})">🗑️ ডিলিট</button>
-      </div>
-    `;
-
-    const badgeText = isParcel
-      ? `🚚 ডেলিভারি টাইম: ${o.delivery_eta || 'সেট করা হয়নি'}`
-      : `${statusLabel[o.status] || o.status}`;
-
-    return `<div class="card order ${o.status}">
-      <div class="o-top">
-        <div><b>#${bn(o.id)}</b> · <span class="mut">${esc(o.created_at)}</span>${meta}</div>
-        <b>${badgeText} · ${money(o.total)}</b>
-      </div>
-      ${o.items.length ? `<ul style="margin:8px 0;padding-left:18px">${o.items.map((i) => `<li>${esc(i.name)} × ${bn(i.qty)} (${money(i.price * i.qty)})</li>`).join('')}</ul>` : '<div class="mut" style="margin-top:6px">শুধু টেবিল বুকিং</div>'}
-      ${o.delivery_charge > 0 ? `<div class="mut">ডেলিভারি চার্জ: ${money(o.delivery_charge)}</div>` : ''}
-      ${o.note ? `<div class="mut"><b>নোট:</b> ${esc(o.note)}</div>` : ''}
-      ${parcelTimeBox}
-    </div>`;
-  }).join('') : '<div class="card"><p class="mut">এই ক্যাটাগরিতে এখন কোনো এন্ট্রি নেই।</p></div>';
-}
-
-async function saveDeliveryEta(orderId) {
-  const inp = $('#eta_' + orderId);
-  const delivery_eta = inp ? inp.value.trim() : '';
-  if (!delivery_eta) return alert('ডেলিভারি টাইম লিখুন');
-  const r = await fetch(API + '/api/order/' + orderId, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-    body: JSON.stringify({ delivery_eta })
-  });
-  if (r.ok) {
-    showToast(`⏱️ পার্সেল #${bn(orderId)} ডেলিভারি টাইম সেট হয়েছে!`);
-    pollOrders();
-  }
-}
-
-async function pollOrders() {
-  if (!token) return;
-  const r = await fetch(API + '/api/orders', { headers: { Authorization: 'Bearer ' + token } });
-  if (r.status === 401) return logout();
-  const list = await r.json();
-  allOrdersCache = list;
-
-  let newAlert = false, activeCount = 0, revenue = 0;
-  list.forEach((o) => {
-    if (!knownOrderIds.has(o.id)) {
-      if (!isFirstOrderPoll && (o.status === 'pending' || o.status === 'preparing')) newAlert = true;
-      knownOrderIds.add(o.id);
-    }
-    if (o.status !== 'done' && o.status !== 'cancelled') activeCount++;
-    if (o.status !== 'cancelled') revenue += Number(o.total) || 0;
-  });
-  isFirstOrderPoll = false;
-
-  $('#stOrders').textContent = bn(list.length);
-  $('#stActive').textContent = bn(activeCount);
-  $('#stRev').textContent = money(revenue);
-
-  if (newAlert) {
-    ringBell(5, '🔔 নতুন অর্ডার বা বুকিং এসেছে!');
-    showToast('🔔 নতুন অর্ডার / বুকিং এসেছে!');
-  }
-
-  const activeEl = document.activeElement;
-  if (activeEl && activeEl.id && activeEl.id.startsWith('eta_')) return;
-  renderOrdersList();
-}
-
-async function setStatus(id, status) {
-  await fetch(API + '/api/order/' + id, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-    body: JSON.stringify({ status })
-  });
-  pollOrders();
-}
-
-async function pollMessages(forceRender = false) {
-  if (!token) return;
-  const r = await fetch(API + '/api/admin/messages', { headers: { Authorization: 'Bearer ' + token } });
-  if (!r.ok) return;
-  const msgs = await r.json();
-
-  let hasNewCustMsg = false;
-  msgs.forEach((m) => {
-    if (!knownMsgIds.has(m.id)) {
-      if (!isFirstMsgPoll && m.sender === 'customer') hasNewCustMsg = true;
-      knownMsgIds.add(m.id);
-    }
-  });
-  isFirstMsgPoll = false;
-
-  if (hasNewCustMsg) {
-    ringBell(4, '💬 নতুন কাস্টমার মেসেজ এসেছে!');
-    showToast('💬 নতুন কাস্টমার মেসেজ এসেছে!');
-  }
-
-  const activeEl = document.activeElement;
-  if (activeEl && activeEl.id && activeEl.id.startsWith('rep_') && !forceRender) return;
-
-  const savedDrafts = {};
-  document.querySelectorAll('input[id^="rep_"]').forEach((inp) => {
-    if (inp.value) savedDrafts[inp.id] = inp.value;
-  });
-
-  msgSessions = {};
-  msgs.forEach((m) => { msgSessions[m.id] = m.session_key; });
-
-  $('#adminMsgList').innerHTML = msgs.length ? msgs.map((m) => `
-    <div class="row" style="flex-direction:column;align-items:stretch">
-      <div>
-        <b>${m.sender === 'admin' ? 'আপনি (রেস্টুরেন্ট)' : esc(cleanLabel(m.customer_label))}</b>
-        <span class="mut">· ${esc(m.created_at)}</span>
-        <p style="margin:6px 0 10px">${esc(m.text)}</p>
-      </div>
-      ${m.sender === 'customer' ? `<div style="display:flex;gap:8px;align-items:center">
-        <input id="rep_${m.id}" placeholder="উত্তর লিখুন..." style="margin:0;flex:1" onkeydown="if(event.key==='Enter'){event.preventDefault();replyMsg(${m.id})}">
-        <button id="repbtn_${m.id}" class="btn" type="button" onclick="replyMsg(${m.id})">রিপ্লাই</button>
-      </div>` : ''}
-    </div>
-  `).join('') : '<p class="mut">কোনো মেসেজ নেই।</p>';
-
-  Object.entries(savedDrafts).forEach(([id, val]) => {
-    const el = document.getElementById(id);
-    if (el) el.value = val;
-  });
-}
-
-async function replyMsg(msgId) {
-  const session_key = msgSessions[msgId];
-  const inp = $('#rep_' + msgId);
-  const btn = $('#repbtn_' + msgId);
-  const text = inp ? inp.value.trim() : '';
-  if (!session_key || !text) return;
-  if (btn) { btn.disabled = true; btn.textContent = 'পাঠানো হচ্ছে...'; }
-  try {
-    const r = await fetch(API + '/api/admin/messages/reply', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-      body: JSON.stringify({ session_key, text })
-    });
-    const d = await r.json();
-    if (!r.ok) return alert(d.error || 'রিপ্লাই পাঠানো যায়নি');
-    if (inp) inp.value = '';
-    showToast('✅ রিপ্লাই পাঠানো হয়েছে!');
-    await pollMessages(true);
-  } catch (e) {
-    alert('সার্ভারে সংযোগ করা যাচ্ছে না');
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = 'রিপ্লাই'; }
-  }
+  if (r.ok) loadCategories();
 }
 
 async function loadMenu() {
-  const r = await fetch(API + '/api/admin/menu', { headers: { Authorization: 'Bearer ' + token } });
-  if (!r.ok) return;
-  const items = await r.json();
-  $('#stMenu').textContent = bn(items.length);
-  $('#menu').innerHTML = items.map((i) => {
-    const thumbHtml = i.media_url && i.media_type === 'video'
-      ? `<video class="thumb" src="${esc(i.media_url)}" autoplay muted loop playsinline></video>`
-      : (i.media_url
-        ? `<img class="thumb" src="${esc(i.media_url)}" alt="${esc(i.name)}">`
-        : `<div class="thumb" style="display:flex;align-items:center;justify-content:center">🍽️</div>`);
-    return `
+  try {
+    const r = await fetch(API + '/api/admin/menu', { headers: { Authorization: 'Bearer ' + token } });
+    if (!r.ok) return;
+    menuItems = await r.json();
+    const cur = (restInfo && restInfo.settings && restInfo.settings.currency) || '৳';
+    $('#menuList').innerHTML = menuItems.length ? menuItems.map((i) => `
       <div class="row">
-        <div style="display:flex;align-items:center;gap:12px">
-          ${thumbHtml}
+        <div style="display:flex;align-items:center;gap:10px;min-width:220px;flex:1">
+          ${i.media_url && i.media_type === 'video'
+            ? `<video class="thumb" src="${esc(i.media_url)}" muted loop playsinline></video>`
+            : `<img class="thumb" src="${esc(i.media_url || '')}" alt="" onerror="this.style.display='none'">`}
           <div>
-            <b>${esc(i.name)}</b> <span class="mut">[${esc(i.category)}]</span>
-            <div>${money(i.price)} · <span>${i.available ? '✅ চালু' : '⛔ বন্ধ'}</span></div>
+            <b>${esc(i.name)}</b> <span class="mut">(${esc(i.category)})</span><br>
+            <span style="color:var(--acc);font-weight:700">${esc(cur)}${bn(i.price)}</span>
+            ${i.available ? '' : '<span class="badge done" style="margin-left:6px">স্টকে নেই</span>'}
           </div>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn warn" type="button" onclick='openEditModal(${JSON.stringify(i)})'>✏️ Edit</button>
-          <button class="btn sec" type="button" onclick='toggleAvail(${JSON.stringify(i)})'>${i.available ? 'বন্ধ করুন' : 'চালু করুন'}</button>
-          <button class="btn bad" type="button" onclick="delItem(${i.id})">ডিলিট</button>
+        <div style="display:flex;gap:6px">
+          <button class="btn-mut btn-sm" type="button" onclick="editMenu(${i.id})">সম্পাদনা</button>
+          <button class="btn-bad btn-sm" type="button" onclick="delMenu(${i.id})">মুছুন</button>
         </div>
       </div>
-    `;
-  }).join('') || '<p class="mut">মেনু খালি।</p>';
+    `).join('') : '<p class="mut">কোনো খাবার নেই।</p>';
+  } catch (_) {}
 }
 
-async function addItem() {
-  const r = await fetch(API + '/api/admin/menu', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-    body: JSON.stringify({
-      name: $('#mName').value,
-      price: $('#mPrice').value,
-      category: $('#mCat').value,
-      media_type: $('#mMediaType').value,
-      media_url: $('#mMediaUrl').value,
-      description: $('#mDesc').value,
-      available: 1
-    })
-  });
-  const d = await r.json();
-  if (!r.ok) return alert(d.error);
+function editMenu(id) {
+  const item = menuItems.find((x) => x.id === id);
+  if (!item) return;
+  $('#editId').value = item.id;
+  $('#mName').value = item.name;
+  $('#mPrice').value = item.price;
+  $('#mCat').value = item.category;
+  $('#mMediaType').value = item.media_type || 'image';
+  toggleMediaInputs('m');
+  $('#mMediaUrl').value = item.media_url || '';
+  $('#mDesc').value = item.description || '';
+  $('#mFormTitle').textContent = '✏️ খাবার সম্পাদনা করুন';
+  $('#mSaveBtn').textContent = 'আপডেট করুন';
+  $('#mCancelBtn').classList.remove('hide');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetMenuForm() {
+  $('#editId').value = '';
   $('#mName').value = '';
   $('#mPrice').value = '';
   $('#mMediaUrl').value = '';
   $('#mDesc').value = '';
-  if ($('#mFile')) $('#mFile').value = '';
-  await loadCategories();
-  await loadMenu();
-  showToast('✅ খাবার যুক্ত হয়েছে!');
+  $('#mUploadStatus').textContent = '';
+  if ($('#mImgFile')) $('#mImgFile').value = '';
+  if ($('#mVidFile')) $('#mVidFile').value = '';
+  $('#mFormTitle').textContent = '➕ নতুন খাবার যোগ করুন';
+  $('#mSaveBtn').textContent = 'মেনুতে যোগ করুন';
+  $('#mCancelBtn').classList.add('hide');
 }
 
-async function toggleAvail(i) {
-  await fetch(API + '/api/admin/menu/' + i.id, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-    body: JSON.stringify({ ...i, available: i.available ? 0 : 1 })
-  });
-  loadMenu();
-}
-
-async function delItem(id) {
-  if (!confirm('এই খাবারটি কি মেনু থেকে ডিলিট করবেন?')) return;
-  await fetch(API + '/api/admin/menu/' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
-  loadMenu();
-}
-
-function saveQrPrefs() {
-  const prefs = {
-    start: parseInt($('#qrStart').value, 10) || 1,
-    end: parseInt($('#qrEnd').value, 10) || 1,
-    px: Math.min(420, Math.max(140, parseInt($('#qrPx').value, 10) || 240))
+async function saveMenu() {
+  const editId = $('#editId').value;
+  const payload = {
+    name: $('#mName').value.trim(),
+    price: Number($('#mPrice').value),
+    category: $('#mCat').value,
+    media_type: $('#mMediaType').value,
+    media_url: $('#mMediaUrl').value.trim(),
+    description: $('#mDesc').value.trim(),
+    available: true
   };
-  localStorage.setItem('qr_prefs_' + (restInfo ? restInfo.slug : 'default'), JSON.stringify(prefs));
+  const url = editId ? `${API}/api/admin/menu/${editId}` : `${API}/api/admin/menu`;
+  const method = editId ? 'PUT' : 'POST';
+  const r = await fetch(url, { method, headers: ah(), body: JSON.stringify(payload) });
+  const d = await r.json();
+  if (!r.ok) return alert(d.error);
+  resetMenuForm();
+  loadMenu();
+  loadCategories();
 }
 
-function restoreQrPrefs() {
+async function delMenu(id) {
+  if (!confirm('এই খাবারটি মুছে ফেলবেন?')) return;
+  const r = await fetch(`${API}/api/admin/menu/${id}`, {
+    method: 'DELETE',
+    headers: { Authorization: 'Bearer ' + token }
+  });
+  if (r.ok) loadMenu();
+}
+
+const stText = {
+  pending: '⏳ অপেক্ষমাণ',
+  preparing: '👨‍🍳 রান্না হচ্ছে',
+  ready: '🔔 প্রস্তুত',
+  done: '✅ সম্পন্ন',
+  cancelled: '❌ বাতিল'
+};
+
+async function loadOrders() {
   try {
-    const raw = localStorage.getItem('qr_prefs_' + (restInfo ? restInfo.slug : 'default'));
-    if (raw) {
-      const p = JSON.parse(raw);
-      if (p.start) $('#qrStart').value = p.start;
-      if (p.end) $('#qrEnd').value = p.end;
-      $('#qrPx').value = p.px || 240;
-    } else {
-      $('#qrPx').value = (restInfo && restInfo.settings && restInfo.settings.qr_size) || 240;
-    }
-  } catch (e) {
-    $('#qrPx').value = 240;
-  }
-}
+    const r = await fetch(API + '/api/orders', { headers: { Authorization: 'Bearer ' + token } });
+    if (!r.ok) return;
+    ordersData = await r.json();
 
-function genBatchQR(showNotice = true) {
-  if (!restInfo) return;
-  saveQrPrefs();
-  let x = parseInt($('#qrStart').value, 10) || 1;
-  let xxx = parseInt($('#qrEnd').value, 10) || x;
-  const px = Math.min(420, Math.max(140, parseInt($('#qrPx').value, 10) || 240));
-  if (x < 1) x = 1;
-  if (xxx < x) xxx = x;
-
-  const baseUrl = location.href.replace(/admin\.html.*$/, 'index.html');
-  const cards = [];
-  for (let t = x; t <= xxx; t++) {
-    const custUrl = `${baseUrl}?r=${encodeURIComponent(restInfo.slug)}&table=${t}`;
-    const qrImg = `https://api.qrserver.com/v1/create-qr-code/?size=${px}x${px}&data=${encodeURIComponent(custUrl)}`;
-    cards.push(`
-      <div class="qr-card">
-        <img src="${qrImg}" alt="Table ${t} QR" crossorigin="anonymous" style="width:${px}px;height:${px}px;max-width:100%;border-radius:10px;background:#fff;padding:6px">
-        <div class="qr-rest-name">${esc(restInfo.name)}</div>
-        <div class="qr-tbl-sub no-print">টেবিল ${bn(t)}</div>
-      </div>
-    `);
-  }
-  $('#qrBatchResult').innerHTML = `<div class="qr-list">${cards.join('')}</div>`;
-  if (showNotice) showToast(`📱 টেবিল ${bn(x)} থেকে ${bn(xxx)} পর্যন্ত QR জেনারেট হয়েছে!`);
-}
-
-async function printSinglePerPage() {
-  genBatchQR(false);
-  const imgs = Array.from(document.querySelectorAll('#qrBatchResult img'));
-  await Promise.all(imgs.map((img) => {
-    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-    return new Promise((resolve) => {
-      img.onload = resolve;
-      img.onerror = resolve;
-      setTimeout(resolve, 2500);
+    let hasNew = false;
+    ordersData.forEach((o) => {
+      if (initialPollDone && !knownOrderIds.has(o.id) && o.status === 'pending') {
+        hasNew = true;
+      }
+      knownOrderIds.add(o.id);
     });
-  }));
-  window.print();
+    if (hasNew) startAlarm('🚨 নতুন অর্ডার এসেছে!');
+
+    const cur = (restInfo && restInfo.settings && restInfo.settings.currency) || '৳';
+    $('#orders').innerHTML = ordersData.length ? ordersData.map((o) => {
+      const isParcel = o.order_type === 'parcel';
+      const headInfo = isParcel
+        ? `🥡 পার্সেল · ${esc(o.customer_name || 'কাস্টমার')} (${esc(o.customer_phone || '')})`
+        : (o.order_type === 'booking'
+          ? `📅 টেবিল বুকিং · ${esc(o.customer_name || '')} (${esc(o.booking_date)} ${esc(o.booking_time)}, ${bn(o.guests)} জন)`
+          : `🍽️ টেবিল #${bn(o.table_no)}`);
+
+      return `<div class="card order ${o.status}">
+        <div class="top">
+          <div>
+            <b>অর্ডার #${bn(o.id)}</b> · <span>${headInfo}</span>
+          </div>
+          <span class="badge ${o.status}">${stText[o.status] || o.status}</span>
+        </div>
+        ${isParcel && o.delivery_address ? `<div class="mut" style="margin-top:6px">📍 ঠিকানা: ${esc(o.delivery_address)}</div>` : ''}
+        <ul style="margin:8px 0;padding-left:18px">
+          ${(o.items || []).map((i) => `<li>${esc(i.name)} × ${bn(i.qty)} (${esc(cur)}${bn(i.price * i.qty)})</li>`).join('')}
+        </ul>
+        <div class="mut">খাবার: ${esc(cur)}${bn(o.subtotal || 0)} · ডেলিভারি: ${esc(cur)}${bn(o.delivery_charge || 0)} · <b>মোট: ${esc(cur)}${bn(o.total)}</b></div>
+        ${o.note ? `<div class="mut">নোট: ${esc(o.note)}</div>` : ''}
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px">
+          <select onchange="updateOrderStatus(${o.id}, this.value)" style="width:auto;margin:0">
+            <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>অপেক্ষমাণ (Pending)</option>
+            <option value="preparing" ${o.status === 'preparing' ? 'selected' : ''}>রান্না হচ্ছে (Preparing)</option>
+            <option value="ready" ${o.status === 'ready' ? 'selected' : ''}>প্রস্তুত (Ready)</option>
+            <option value="done" ${o.status === 'done' ? 'selected' : ''}>সম্পন্ন (Done)</option>
+            <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>বাতিল (Cancelled)</option>
+          </select>
+          ${isParcel ? `
+            <input id="eta-${o.id}" value="${esc(o.delivery_eta || '')}" placeholder="ডেলিভারি সময় (যেমন: ৩০ মিনিট)" style="width:210px;margin:0">
+            <button class="btn-acc btn-sm" type="button" onclick="saveDeliveryEta(${o.id})">টাইম সেভ</button>
+          ` : ''}
+          <button class="btn-bad btn-sm" type="button" onclick="delOrder(${o.id})">মুছুন</button>
+        </div>
+      </div>`;
+    }).join('') : '<div class="card"><p class="mut">এখনো কোনো অর্ডার আসেনি।</p></div>';
+  } catch (_) {}
 }
 
-if (token) showApp();
+async function updateOrderStatus(id, status) {
+  await fetch(`${API}/api/order/${id}`, {
+    method: 'PATCH',
+    headers: ah(),
+    body: JSON.stringify({ status })
+  });
+  loadOrders();
+}
+
+async function saveDeliveryEta(id) {
+  const inp = $('#eta-' + id);
+  const delivery_eta = inp ? inp.value.trim() : '';
+  const r = await fetch(`${API}/api/order/${id}`, {
+    method: 'PATCH',
+    headers: ah(),
+    body: JSON.stringify({ delivery_eta })
+  });
+  if (r.ok) {
+    alert('✅ ডেলিভারি সময় সেভ হয়েছে — কাস্টমার পেজে দেখা যাবে!');
+    loadOrders();
+  }
+}
+
+async function delOrder(id) {
+  if (!confirm('এই অর্ডারটি মুছে ফেলবেন?')) return;
+  await fetch(`${API}/api/order/${id}`, {
+    method: 'DELETE',
+    headers: { Authorization: 'Bearer ' + token }
+  });
+  loadOrders();
+}
+
+function generateTableQRs() {
+  const sheet = $('#qrSheet');
+  if (!sheet || typeof QRCode === 'undefined') return;
+  let start = parseInt($('#qrStart') ? $('#qrStart').value : 1, 10) || 1;
+  let end = parseInt($('#qrEnd') ? $('#qrEnd').value : 10, 10) || 10;
+  if (start < 1) start = 1;
+  if (end < start) end = start;
+  if (end - start > 149) end = start + 149;
+
+  const s = (restInfo && restInfo.slug) || 'demo';
+  sheet.innerHTML = '';
+
+  for (let t = start; t <= end; t++) {
+    const url = `${location.origin}/index.html?r=${encodeURIComponent(s)}&table=${t}`;
+    const card = document.createElement('div');
+    card.className = 'qr-card';
+    card.innerHTML = `
+      <h3>টেবিল ${bn(t)}</h3>
+      <div class="qr-box" id="qr-box-${t}"></div>
+      <div class="mut">${esc(url)}</div>
+    `;
+    sheet.appendChild(card);
+    new QRCode(card.querySelector(`#qr-box-${t}`), {
+      text: url,
+      width: 156,
+      height: 156,
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }
+}
+
+async function loadMessages() {
+  try {
+    const r = await fetch(API + '/api/admin/messages', { headers: { Authorization: 'Bearer ' + token } });
+    if (!r.ok) return;
+    messagesData = await r.json();
+
+    let hasNewMsg = false;
+    messagesData.forEach((m) => {
+      if (initialPollDone && !knownMsgIds.has(m.id) && m.sender === 'customer') {
+        hasNewMsg = true;
+      }
+      knownMsgIds.add(m.id);
+    });
+    if (hasNewMsg) startAlarm('🚨 কাস্টমার থেকে নতুন মেসেজ এসেছে!');
+
+    const sessions = [...new Set(messagesData.map((m) => m.session_key))];
+    const sel = $('#msgSessionSelect');
+    const prev = sel.value;
+    sel.innerHTML = sessions.length
+      ? sessions.map((sk) => {
+          const last = messagesData.find((x) => x.session_key === sk);
+          return `<option value="${esc(sk)}">${esc((last && last.customer_label) || 'কাস্টমার')} (${esc(sk.slice(0, 10))})</option>`;
+        }).join('')
+      : '<option value="">কোনো মেসেজ নেই</option>';
+    if (sessions.includes(prev)) sel.value = prev;
+    renderAdminThread();
+  } catch (_) {}
+}
+
+function renderAdminThread() {
+  const sk = $('#msgSessionSelect').value;
+  const thread = messagesData.filter((m) => m.session_key === sk).sort((a, b) => a.id - b.id);
+  $('#adminMsgThread').innerHTML = thread.length
+    ? thread.map((m) => `
+        <div class="bubble ${m.sender === 'admin' ? 'adm' : 'cust'}">
+          <div style="font-size:.78rem;opacity:.8"><b>${esc(m.customer_label || (m.sender === 'admin' ? 'রেস্টুরেন্ট' : 'কাস্টমার'))}</b></div>
+          <div>${esc(m.text)}</div>
+        </div>
+      `).join('')
+    : '<p class="mut">এই সেশনে কোনো মেসেজ নেই।</p>';
+}
+
+async function sendAdminReply() {
+  const session_key = $('#msgSessionSelect').value;
+  const text = $('#msgReplyInput').value.trim();
+  if (!session_key || !text) return;
+  const r = await fetch(API + '/api/admin/messages/reply', {
+    method: 'POST',
+    headers: ah(),
+    body: JSON.stringify({ session_key, text })
+  });
+  if (r.ok) {
+    $('#msgReplyInput').value = '';
+    loadMessages();
+  }
+}
+
+async function loadAdminReviews() {
+  try {
+    const s = (restInfo && restInfo.slug) || 'demo';
+    const r = await fetch(`${API}/api/reviews?r=${encodeURIComponent(s)}`);
+    if (!r.ok) return;
+    const list = await r.json();
+    $('#adminReviewList').innerHTML = list.length ? list.map((rv) => `
+      <div class="row">
+        <div>
+          <b>${esc(rv.customer_name)}</b> <span>${'⭐'.repeat(rv.rating)}</span>
+          <p style="margin:4px 0 0">${esc(rv.comment)}</p>
+        </div>
+      </div>
+    `).join('') : '<p class="mut">কোনো রিভিউ নেই।</p>';
+  } catch (_) {}
+}
+
+if (token) {
+  enterDash();
+}
 
 setInterval(() => {
   if (token) {
-    pollOrders();
-    pollMessages(false);
+    loadOrders();
+    loadMessages();
   }
 }, 5000);
 </script>
