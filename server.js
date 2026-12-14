@@ -8,7 +8,6 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const DB_PATH = process.env.DB_PATH || './restaurant.db';
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
-const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET || '';
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const FROM_EMAIL = process.env.FROM_EMAIL || 'onboarding@resend.dev';
 
@@ -66,64 +65,43 @@ const THEME_CATALOG = [
     id: 'warm-cozy',
     name: 'Theme 1: Warm & Cozy (Desi / Khawar Hotel)',
     brandDefault: 'Khawar Hotel — Shuddho Deshi Khabar',
-    mood: 'Cozy, inviting, traditional desi vibe',
-    fonts: 'Poppins / Merriweather + Hind Siliguri / Inter',
-    swatches: { primary: '#C0392B', secondary: '#E67E22', accent: '#F39C12', bg: '#FFF8E7', text: '#3E2723', card: '#FFFFFF', border: '#E8D5B7' },
-    darkSwatches: { primary: '#E05343', secondary: '#F39C12', accent: '#FBBF24', bg: '#160E0C', text: '#FFF3E4', card: '#231613', border: '#3D2722' }
+    swatches: { primary: '#C0392B', secondary: '#E67E22', accent: '#F39C12', bg: '#FFF8E7', text: '#3E2723' }
   },
   {
     id: 'classic-fine-dining',
     name: 'Theme 2: Classic Fine Dining',
     brandDefault: 'Maison Dorée — Fine Dining',
-    mood: 'Elegant, minimal, premium',
-    fonts: 'Playfair Display + Inter / Hind Siliguri',
-    swatches: { primary: '#1A1A1A', secondary: '#8B0000', accent: '#D4AF37', bg: '#F5F0E6', text: '#2C2C2C', card: '#FFFDF9', border: '#DFD4BE' },
-    darkSwatches: { primary: '#E5C158', secondary: '#A91D2A', accent: '#D4AF37', bg: '#0E0D0C', text: '#F5F0E6', card: '#191715', border: '#2E2A25' }
+    swatches: { primary: '#1A1A1A', secondary: '#8B0000', accent: '#D4AF37', bg: '#F5F0E6', text: '#2C2C2C' }
   },
   {
     id: 'fresh-organic',
     name: 'Theme 3: Fresh & Organic (Healthy/Café)',
     brandDefault: 'Verdant Leaf — Organic Café',
-    mood: 'Minimal, airy, natural',
-    fonts: 'Nunito + Inter / Hind Siliguri',
-    swatches: { primary: '#2E7D32', secondary: '#81C784', accent: '#FFC107', bg: '#FAFAF5', text: '#263238', card: '#FFFFFF', border: '#DCE7DD' },
-    darkSwatches: { primary: '#66BB6A', secondary: '#388E3C', accent: '#FFD54F', bg: '#0D1510', text: '#E8F3EA', card: '#152219', border: '#253B2C' }
+    swatches: { primary: '#2E7D32', secondary: '#81C784', accent: '#FFC107', bg: '#FAFAF5', text: '#263238' }
   },
   {
     id: 'modern-fast-food',
     name: 'Theme 4: Modern Fast Food (Trendy)',
     brandDefault: 'Crisp & Crave — Street Kitchen',
-    mood: 'Energetic, playful, modern',
-    fonts: 'Bebas Neue / Montserrat + Hind Siliguri',
-    swatches: { primary: '#FF5722', secondary: '#FFC107', accent: '#212121', bg: '#FFFFFF', text: '#212121', card: '#FFF9F6', border: '#FFE0D4' },
-    darkSwatches: { primary: '#FF6E40', secondary: '#FFD54F', accent: '#FFAB40', bg: '#111113', text: '#F8F9FA', card: '#1B1B1F', border: '#2E2E36' }
+    swatches: { primary: '#FF5722', secondary: '#FFC107', accent: '#212121', bg: '#FFFFFF', text: '#212121' }
   },
   {
     id: 'seafood-coastal',
     name: 'Theme 5: Seafood / Coastal',
     brandDefault: 'Blue Tide — Coastal Grill',
-    mood: 'Clean, breezy, modern',
-    fonts: 'Quicksand + Open Sans / Hind Siliguri',
-    swatches: { primary: '#0077B6', secondary: '#00B4D8', accent: '#FFB703', bg: '#F1F9FF', text: '#023E8A', card: '#FFFFFF', border: '#CBE7FA' },
-    darkSwatches: { primary: '#38BDF8', secondary: '#0284C7', accent: '#FACC15', bg: '#071624', text: '#E0F2FE', card: '#0D2338', border: '#1B3E5E' }
+    swatches: { primary: '#0077B6', secondary: '#00B4D8', accent: '#FFB703', bg: '#F1F9FF', text: '#023E8A' }
   },
   {
     id: 'coffee-bakery',
     name: 'Theme 6: Coffee Shop / Bakery',
     brandDefault: 'Roast & Crumb — Artisan Bakery',
-    mood: 'Warm, rustic, handcrafted',
-    fonts: 'Lora / Playfair Display + Hind Siliguri',
-    swatches: { primary: '#6F4E37', secondary: '#C8A27A', accent: '#E8D5B7', bg: '#FDF6EC', text: '#3E2723', card: '#FFFDF9', border: '#E8D5B7' },
-    darkSwatches: { primary: '#C8A27A', secondary: '#8D6E63', accent: '#E8D5B7', bg: '#140E0A', text: '#F5ECE2', card: '#211711', border: '#38271D' }
+    swatches: { primary: '#6F4E37', secondary: '#C8A27A', accent: '#E8D5B7', bg: '#FDF6EC', text: '#3E2723' }
   },
   {
     id: 'asian-sushi',
     name: 'Theme 7: Asian / Sushi (Minimal)',
     brandDefault: 'Kuro & Hana — Minimal Sushi',
-    mood: 'Minimal, zen, sophisticated',
-    fonts: 'Noto Serif JP + Inter / Hind Siliguri',
-    swatches: { primary: '#2C2C2C', secondary: '#E63946', accent: '#A8DADC', bg: '#F1FAEE', text: '#1D3557', card: '#FFFFFF', border: '#DCEBE0' },
-    darkSwatches: { primary: '#E63946', secondary: '#A8DADC', accent: '#F1FAEE', bg: '#0E1216', text: '#F1FAEE', card: '#161C22', border: '#27313B' }
+    swatches: { primary: '#2C2C2C', secondary: '#E63946', accent: '#A8DADC', bg: '#F1FAEE', text: '#1D3557' }
   }
 ];
 
@@ -141,7 +119,6 @@ const DEFAULT_SETTINGS = {
   facebook_url: 'https://www.facebook.com',
   gmail_url: 'https://mail.google.com',
   hours: 'প্রতিদিন সকাল ৮:০০ – রাত ১১:০০',
-  map_query: 'Amirabad, Chattogram, Bangladesh',
   about_text: 'তাজা উপকরণ, পরিচ্ছন্ন রান্নাঘর এবং আন্তরিক আতিথেয়তায় আমরা প্রতিটি খাবার তৈরি করি।',
   about_image: '',
   ad_active: true,
@@ -152,7 +129,7 @@ const DEFAULT_SETTINGS = {
   help_guide: {
     enabled: true,
     title: 'রেস্টুরেন্ট মালিক ও কাস্টমার নির্দেশিকা',
-    text: '১. Email/Password অথবা Continue with Google দিয়ে সাইন আপ/লগইন করুন।\n২. মেনু, ক্যাটাগরি ও ৭টি থিমের যেকোনো একটি বেছে নিন।\n৩. পাসওয়ার্ড, রেস্টুরেন্টের নাম বা নম্বর বদলাতে Google ID-তে আসা ৬ সংখ্যার কোড যাচাই করুন।',
+    text: '১. Email/Password অথবা Continue with Google দিয়ে সাইন আপ/লগইন করুন।\n২. টেবিল অর্ডার বা পার্সেল বেছে মেনু থেকে অর্ডার দিন।\n৩. পাসওয়ার্ড, রেস্টুরেন্টের নাম বা নম্বর বদলাতে Google ID-তে আসা ৬ সংখ্যার কোড যাচাই করুন।',
     media_url: '',
     media_type: 'image'
   }
@@ -168,11 +145,7 @@ const DEFAULT_MENU_ITEMS = [
 ];
 
 function safeJsonParse(str, fallback) {
-  try {
-    return str ? JSON.parse(str) : fallback;
-  } catch (_) {
-    return fallback;
-  }
+  try { return str ? JSON.parse(str) : fallback; } catch (_) { return fallback; }
 }
 
 function mergeSettings(raw) {
@@ -180,14 +153,9 @@ function mergeSettings(raw) {
   const merged = {
     ...DEFAULT_SETTINGS,
     ...parsed,
-    help_guide: {
-      ...DEFAULT_SETTINGS.help_guide,
-      ...(parsed.help_guide || {})
-    }
+    help_guide: { ...DEFAULT_SETTINGS.help_guide, ...(parsed.help_guide || {}) }
   };
-  if (!THEME_CATALOG.some((t) => t.id === merged.theme_id)) {
-    merged.theme_id = 'warm-cozy';
-  }
+  if (!THEME_CATALOG.some((t) => t.id === merged.theme_id)) merged.theme_id = 'warm-cozy';
   return merged;
 }
 
@@ -365,34 +333,27 @@ async function authAdmin(req, res, next) {
     req.adminToken = token;
     req.restaurant = rest;
     next();
-  } catch (err) {
+  } catch (_) {
     res.status(500).json({ error: 'অথেনটিকেশন ত্রুটি' });
   }
 }
 
 async function verifyGoogleTokenOrPayload({ idToken, email, name, googleSub }) {
   if (googleClient && idToken) {
-    const ticket = await googleClient.verifyIdToken({
-      idToken,
-      audience: GOOGLE_CLIENT_ID
-    });
+    const ticket = await googleClient.verifyIdToken({ idToken, audience: GOOGLE_CLIENT_ID });
     const payload = ticket.getPayload();
     return {
       email: normalizeEmail(payload.email),
       name: payload.name || name || 'New Restaurant',
-      googleSub: payload.sub || googleSub || '',
-      verifiedByGoogle: true
+      googleSub: payload.sub || googleSub || ''
     };
   }
   const cleanEmail = normalizeEmail(email);
-  if (!cleanEmail || !cleanEmail.includes('@')) {
-    throw new Error('সঠিক Google ইমেইল দিন');
-  }
+  if (!cleanEmail || !cleanEmail.includes('@')) throw new Error('সঠিক Google ইমেইল দিন');
   return {
     email: cleanEmail,
     name: String(name || cleanEmail.split('@')[0] || 'New Restaurant').trim(),
-    googleSub: String(googleSub || `g_${crypto.createHash('sha256').update(cleanEmail).digest('hex').slice(0, 16)}`),
-    verifiedByGoogle: Boolean(googleClient)
+    googleSub: String(googleSub || `g_${crypto.createHash('sha256').update(cleanEmail).digest('hex').slice(0, 16)}`)
   };
 }
 
@@ -402,10 +363,7 @@ async function dispatchGoogleVerificationCode(toEmail, code, purposeLabel) {
     try {
       await fetch('https://api.resend.com/emails', {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${RESEND_API_KEY}`,
-          'Content-Type': 'application/json'
-        },
+        headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           from: FROM_EMAIL,
           to: [toEmail],
@@ -418,7 +376,6 @@ async function dispatchGoogleVerificationCode(toEmail, code, purposeLabel) {
 }
 
 function formatRestaurantPublic(rest) {
-  const settings = mergeSettings(rest.settings_json);
   return {
     id: rest.id,
     slug: rest.slug,
@@ -427,7 +384,7 @@ function formatRestaurantPublic(rest) {
     phone: rest.phone || '',
     address: rest.address || '',
     tagline: rest.tagline || '',
-    settings
+    settings: mergeSettings(rest.settings_json)
   };
 }
 
@@ -440,11 +397,8 @@ function formatRestaurantAdmin(rest) {
   };
 }
 
-app.get('/api/themes', (req, res) => {
-  res.json({ themes: THEME_CATALOG });
-});
+app.get('/api/themes', (req, res) => res.json({ themes: THEME_CATALOG }));
 
-// Signup with Email + Password (linked to Google ID / email)
 app.post('/api/auth/signup', async (req, res) => {
   try {
     const email = normalizeEmail(req.body.email);
@@ -459,9 +413,7 @@ app.post('/api/auth/signup', async (req, res) => {
     if (!restaurantName) return res.status(400).json({ error: 'রেস্টুরেন্টের নাম লিখুন' });
 
     const existing = await get('SELECT id FROM restaurants WHERE email = ?', [email]);
-    if (existing) {
-      return res.status(409).json({ error: 'এই ইমেইল দিয়ে ইতিমধ্যে অ্যাকাউন্ট আছে। অনুগ্রহ করে Login করুন।' });
-    }
+    if (existing) return res.status(409).json({ error: 'এই ইমেইল দিয়ে ইতিমধ্যে অ্যাকাউন্ট আছে। অনুগ্রহ করে Login করুন।' });
 
     let baseSlug = slugify(req.body.slug || restaurantName) || `rest-${crypto.randomBytes(3).toString('hex')}`;
     let finalSlug = baseSlug;
@@ -478,7 +430,6 @@ app.post('/api/auth/signup', async (req, res) => {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [finalSlug, restaurantName, email, '', 'email', hashPassword(password), phone, address, 'তাজা খাবার ও আন্তরিক সেবা', JSON.stringify(initSettings), now]
     );
-
     await seedStarterDataForRestaurant(ins.id, restaurantName);
     const rest = await get('SELECT * FROM restaurants WHERE id = ?', [ins.id]);
     const token = await createSession(ins.id);
@@ -488,7 +439,6 @@ app.post('/api/auth/signup', async (req, res) => {
   }
 });
 
-// Login with Email + Password
 app.post('/api/auth/login', async (req, res) => {
   try {
     const email = normalizeEmail(req.body.email);
@@ -497,19 +447,16 @@ app.post('/api/auth/login', async (req, res) => {
 
     const rest = await get('SELECT * FROM restaurants WHERE email = ?', [email]);
     if (!rest) return res.status(401).json({ error: 'এই ইমেইলের কোনো অ্যাকাউন্ট পাওয়া যায়নি' });
-
     if (!rest.password_hash || !verifyPassword(password, rest.password_hash)) {
-      return res.status(401).json({ error: 'ভুল পাসওয়ার্ড। Continue with Google বা Google কোড ব্যবহার করতে পারেন।' });
+      return res.status(401).json({ error: 'ভুল পাসওয়ার্ড। Continue with Google ব্যবহার করতে পারেন।' });
     }
-
     const token = await createSession(rest.id);
     res.json({ token, restaurant: formatRestaurantAdmin(rest) });
-  } catch (err) {
+  } catch (_) {
     res.status(500).json({ error: 'লগইন করতে সমস্যা হয়েছে' });
   }
 });
 
-// Continue with Google (Login or Auto-SignUp linked to Google ID)
 app.post('/api/auth/google', async (req, res) => {
   try {
     const gUser = await verifyGoogleTokenOrPayload({
@@ -550,40 +497,28 @@ app.post('/api/auth/google', async (req, res) => {
   }
 });
 
-// Request 6-digit verification code to linked Google ID before changing password / restaurant name / restaurant phone
 app.post('/api/admin/security/request-code', authAdmin, async (req, res) => {
   try {
     const purpose = String(req.body.purpose || 'profile_update').trim();
     const purposeLabels = {
       password: 'পাসওয়ার্ড পরিবর্তন',
       restaurant_name: 'রেস্টুরেন্টের নাম পরিবর্তন',
-      restaurant_phone: 'রেস্টুরেন্টের নম্বর পরিবর্তন',
-      profile_update: 'তথ্য পরিবর্তন'
+      restaurant_phone: 'রেস্টুরেন্টের নম্বর পরিবর্তন'
     };
-    const label = purposeLabels[purpose] || purposeLabels.profile_update;
     const code = generateCode6();
     const now = Math.floor(Date.now() / 1000);
-    const expiresAt = now + 600;
-
     await run('UPDATE google_security_codes SET used = 1 WHERE restaurant_id = ? AND purpose = ?', [req.restaurant.id, purpose]);
     await run(
       'INSERT INTO google_security_codes (restaurant_id, google_email, code, purpose, expires_at, used) VALUES (?, ?, ?, ?, ?, 0)',
-      [req.restaurant.id, req.restaurant.email, code, purpose, expiresAt]
+      [req.restaurant.id, req.restaurant.email, code, purpose, now + 600]
     );
-
-    await dispatchGoogleVerificationCode(req.restaurant.email, code, label);
-    res.json({
-      ok: true,
-      google_email: req.restaurant.email,
-      expires_in_seconds: 600,
-      message: `৬ সংখ্যার ভেরিফিকেশন কোড আপনার Google ID (${req.restaurant.email})-এ পাঠানো হয়েছে।`
-    });
-  } catch (err) {
+    await dispatchGoogleVerificationCode(req.restaurant.email, code, purposeLabels[purpose] || 'তথ্য পরিবর্তন');
+    res.json({ ok: true, google_email: req.restaurant.email, message: `৬ সংখ্যার কোড আপনার Google ID (${req.restaurant.email})-এ পাঠানো হয়েছে।` });
+  } catch (_) {
     res.status(500).json({ error: 'কোড পাঠাতে সমস্যা হয়েছে' });
   }
 });
 
-// Verify Google code & update password / restaurant name / restaurant phone
 app.post('/api/admin/security/verify-update', authAdmin, async (req, res) => {
   try {
     const code = String(req.body.code || '').trim();
@@ -595,9 +530,7 @@ app.post('/api/admin/security/verify-update', authAdmin, async (req, res) => {
       'SELECT * FROM google_security_codes WHERE restaurant_id = ? AND code = ? AND used = 0 AND expires_at >= ? ORDER BY id DESC LIMIT 1',
       [req.restaurant.id, code, now]
     );
-    if (!row) {
-      return res.status(400).json({ error: 'ভুল বা মেয়াদোত্তীর্ণ কোড। আবার কোড পাঠান।' });
-    }
+    if (!row) return res.status(400).json({ error: 'ভুল বা মেয়াদোত্তীর্ণ কোড। আবার কোড পাঠান।' });
 
     let nextName = req.restaurant.name;
     let nextPhone = req.restaurant.phone;
@@ -619,19 +552,11 @@ app.post('/api/admin/security/verify-update', authAdmin, async (req, res) => {
       nextPhone = ph;
     }
 
-    await run(
-      'UPDATE restaurants SET name = ?, phone = ?, password_hash = ? WHERE id = ?',
-      [nextName, nextPhone, nextPassHash, req.restaurant.id]
-    );
+    await run('UPDATE restaurants SET name = ?, phone = ?, password_hash = ? WHERE id = ?', [nextName, nextPhone, nextPassHash, req.restaurant.id]);
     await run('UPDATE google_security_codes SET used = 1 WHERE id = ?', [row.id]);
-
     const updated = await get('SELECT * FROM restaurants WHERE id = ?', [req.restaurant.id]);
-    res.json({
-      ok: true,
-      message: 'Google কোড যাচাই হয়েছে এবং তথ্য সফলভাবে আপডেট হয়েছে!',
-      restaurant: formatRestaurantAdmin(updated)
-    });
-  } catch (err) {
+    res.json({ ok: true, message: 'Google কোড যাচাই হয়েছে এবং তথ্য সফলভাবে আপডেট হয়েছে!', restaurant: formatRestaurantAdmin(updated) });
+  } catch (_) {
     res.status(500).json({ error: 'আপডেট করতে সমস্যা হয়েছে' });
   }
 });
@@ -652,32 +577,23 @@ app.put('/api/admin/profile', authAdmin, async (req, res) => {
     const mergedSettings = {
       ...currentSettings,
       ...incomingSettings,
-      help_guide: {
-        ...currentSettings.help_guide,
-        ...(incomingSettings.help_guide || {})
-      }
+      help_guide: { ...currentSettings.help_guide, ...(incomingSettings.help_guide || {}) }
     };
-    if (!THEME_CATALOG.some((t) => t.id === mergedSettings.theme_id)) {
-      mergedSettings.theme_id = currentSettings.theme_id;
-    }
+    if (!THEME_CATALOG.some((t) => t.id === mergedSettings.theme_id)) mergedSettings.theme_id = currentSettings.theme_id;
 
     const name = typeof req.body.name === 'string' && req.body.name.trim() ? req.body.name.trim() : req.restaurant.name;
     const address = typeof req.body.address === 'string' ? req.body.address.trim() : req.restaurant.address;
     const phone = typeof req.body.phone === 'string' ? req.body.phone.trim() : req.restaurant.phone;
     const tagline = typeof req.body.tagline === 'string' ? req.body.tagline.trim() : req.restaurant.tagline;
 
-    await run(
-      'UPDATE restaurants SET name = ?, address = ?, phone = ?, tagline = ?, settings_json = ? WHERE id = ?',
-      [name, address, phone, tagline, JSON.stringify(mergedSettings), req.restaurant.id]
-    );
+    await run('UPDATE restaurants SET name = ?, address = ?, phone = ?, tagline = ?, settings_json = ? WHERE id = ?', [name, address, phone, tagline, JSON.stringify(mergedSettings), req.restaurant.id]);
     const updated = await get('SELECT * FROM restaurants WHERE id = ?', [req.restaurant.id]);
     res.json({ restaurant: formatRestaurantAdmin(updated) });
-  } catch (err) {
+  } catch (_) {
     res.status(500).json({ error: 'প্রোফাইল সেভ করতে সমস্যা হয়েছে' });
   }
 });
 
-// Public menu + theme data
 app.get('/api/menu', async (req, res) => {
   try {
     const slug = String(req.query.r || 'demo').trim().toLowerCase();
@@ -696,12 +612,11 @@ app.get('/api/menu', async (req, res) => {
       reviews,
       latest_review: reviews[0] || null
     });
-  } catch (err) {
+  } catch (_) {
     res.status(500).json({ error: 'মেনু লোড করতে সমস্যা হয়েছে' });
   }
 });
 
-// Categories CRUD
 app.get('/api/admin/categories', authAdmin, async (req, res) => {
   const rows = await all('SELECT id, name, sort_order FROM categories WHERE restaurant_id = ? ORDER BY sort_order ASC, id ASC', [req.restaurant.id]);
   res.json(rows);
@@ -723,7 +638,6 @@ app.delete('/api/admin/categories/:id', authAdmin, async (req, res) => {
   res.json({ ok: true });
 });
 
-// Menu CRUD
 app.get('/api/admin/menu', authAdmin, async (req, res) => {
   const rows = await all('SELECT * FROM menu_items WHERE restaurant_id = ? ORDER BY id DESC', [req.restaurant.id]);
   res.json(rows);
@@ -738,10 +652,7 @@ app.post('/api/admin/menu', authAdmin, async (req, res) => {
   const mediaUrl = String(req.body.media_url || '').trim();
   const available = req.body.available === false ? 0 : 1;
 
-  if (!name || !Number.isFinite(price) || price <= 0) {
-    return res.status(400).json({ error: 'খাবারের নাম এবং সঠিক দাম লিখুন' });
-  }
-
+  if (!name || !Number.isFinite(price) || price <= 0) return res.status(400).json({ error: 'খাবারের নাম এবং সঠিক দাম লিখুন' });
   await run('INSERT OR IGNORE INTO categories (restaurant_id, name, sort_order) VALUES (?, ?, 99)', [req.restaurant.id, category]);
   const ins = await run(
     'INSERT INTO menu_items (restaurant_id, name, price, category, description, media_type, media_url, available) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
@@ -762,6 +673,7 @@ app.put('/api/admin/menu/:id', authAdmin, async (req, res) => {
   const mediaUrl = typeof req.body.media_url === 'string' ? req.body.media_url.trim() : existing.media_url;
   const available = typeof req.body.available === 'boolean' ? (req.body.available ? 1 : 0) : existing.available;
 
+  await run('INSERT OR IGNORE INTO categories (restaurant_id, name, sort_order) VALUES (?, ?, 99)', [req.restaurant.id, category]);
   await run(
     'UPDATE menu_items SET name = ?, price = ?, category = ?, description = ?, media_type = ?, media_url = ?, available = ? WHERE id = ? AND restaurant_id = ?',
     [name, price, category, description, mediaType, mediaUrl, available, existing.id, req.restaurant.id]
@@ -774,13 +686,10 @@ app.delete('/api/admin/menu/:id', authAdmin, async (req, res) => {
   res.json({ ok: true });
 });
 
-// Phone OTP
 app.post('/api/otp/send', async (req, res) => {
   const phone = String(req.body.phone || '').trim();
   const sessionKey = String(req.body.session_key || '').trim();
-  if (phone.length < 7 || !sessionKey) {
-    return res.status(400).json({ error: 'সঠিক মোবাইল নম্বর দিন' });
-  }
+  if (phone.length < 7 || !sessionKey) return res.status(400).json({ error: 'সঠিক মোবাইল নম্বর দিন' });
   const otpCode = generateCode6();
   const expiresAt = Math.floor(Date.now() / 1000) + 300;
   await run('INSERT INTO phone_otps (session_key, phone, otp_code, verified, expires_at) VALUES (?, ?, ?, 0, ?)', [sessionKey, phone, otpCode, expiresAt]);
@@ -793,7 +702,6 @@ app.post('/api/otp/verify', async (req, res) => {
   const otp = String(req.body.otp || '').trim();
   const sessionKey = String(req.body.session_key || '').trim();
   const now = Math.floor(Date.now() / 1000);
-
   const row = await get(
     'SELECT * FROM phone_otps WHERE session_key = ? AND phone = ? AND otp_code = ? AND expires_at >= ? ORDER BY id DESC LIMIT 1',
     [sessionKey, phone, otp, now]
@@ -803,7 +711,6 @@ app.post('/api/otp/verify', async (req, res) => {
   res.json({ ok: true });
 });
 
-// Orders & Bookings
 app.post('/api/order', async (req, res) => {
   try {
     const slug = String(req.body.restaurant || 'demo').trim().toLowerCase();
@@ -811,15 +718,13 @@ app.post('/api/order', async (req, res) => {
     if (!rest) return res.status(404).json({ error: 'রেস্টুরেন্ট পাওয়া যায়নি' });
 
     const cfg = mergeSettings(rest.settings_json);
-    if (cfg.accept_orders === false) {
-      return res.status(400).json({ error: 'এই রেস্টুরেন্টে বর্তমানে অর্ডার গ্রহণ সাময়িক বন্ধ আছে' });
-    }
+    if (cfg.accept_orders === false) return res.status(400).json({ error: 'এই রেস্টুরেন্টে বর্তমানে অর্ডার গ্রহণ সাময়িক বন্ধ আছে' });
 
     const orderType = ['dine-in', 'parcel', 'booking'].includes(req.body.order_type) ? req.body.order_type : 'dine-in';
     const tableNo = Number(req.body.table) || 0;
     const customerName = String(req.body.customer_name || '').trim();
-    const customerPhone = String(req.body.customer_phone || '').trim();
-    const deliveryAddress = String(req.body.delivery_address || '').trim();
+    const customerPhone = orderType === 'dine-in' ? '' : String(req.body.customer_phone || '').trim();
+    const deliveryAddress = orderType === 'parcel' ? String(req.body.delivery_address || '').trim() : '';
     const bookingDate = String(req.body.booking_date || '').trim();
     const bookingTime = String(req.body.booking_time || '').trim();
     const guests = Math.max(1, Number(req.body.guests) || 1);
@@ -827,15 +732,9 @@ app.post('/api/order', async (req, res) => {
     const sessionKey = String(req.body.session_key || '').trim();
     const reqItems = Array.isArray(req.body.items) ? req.body.items : [];
 
-    if (orderType === 'dine-in' && tableNo <= 0) {
-      return res.status(400).json({ error: 'টেবিল নম্বর প্রয়োজন' });
-    }
-    if (orderType === 'parcel' && (!customerName || !customerPhone)) {
-      return res.status(400).json({ error: 'পার্সেলের জন্য নাম ও মোবাইল নম্বর দিন' });
-    }
-    if (orderType === 'booking' && (!customerName || !customerPhone || !bookingDate || !bookingTime)) {
-      return res.status(400).json({ error: 'টেবিল বুকিংয়ের জন্য নাম, ফোন, তারিখ ও সময় দিন' });
-    }
+    if (orderType === 'dine-in' && tableNo <= 0) return res.status(400).json({ error: 'টেবিল নম্বর প্রয়োজন' });
+    if (orderType === 'parcel' && (!customerName || !customerPhone)) return res.status(400).json({ error: 'পার্সেলের জন্য নাম ও মোবাইল নম্বর দিন' });
+    if (orderType === 'booking' && (!customerName || !bookingDate || !bookingTime)) return res.status(400).json({ error: 'বুকিংয়ের জন্য নাম, তারিখ ও সময় দিন' });
 
     const resolvedItems = [];
     let subtotal = 0;
@@ -849,11 +748,9 @@ app.post('/api/order', async (req, res) => {
       }
     }
 
-    if (orderType !== 'booking' && resolvedItems.length === 0) {
-      return res.status(400).json({ error: 'অন্তত একটি খাবার নির্বাচন করুন' });
-    }
+    if (orderType !== 'booking' && resolvedItems.length === 0) return res.status(400).json({ error: 'অন্তত একটি খাবার নির্বাচন করুন' });
 
-    const deliveryCharge = resolvedItems.length > 0 ? (Number(cfg.delivery_charge) || 0) : 0;
+    const deliveryCharge = (orderType === 'parcel' && resolvedItems.length > 0) ? (Number(cfg.delivery_charge) || 0) : 0;
     const total = Math.round((subtotal + deliveryCharge) * 100) / 100;
     const now = Math.floor(Date.now() / 1000);
 
@@ -864,7 +761,7 @@ app.post('/api/order', async (req, res) => {
     );
 
     res.status(201).json({ id: ins.id, subtotal, delivery_charge: deliveryCharge, total });
-  } catch (err) {
+  } catch (_) {
     res.status(500).json({ error: 'অর্ডার সাবমিট করতে সমস্যা হয়েছে' });
   }
 });
@@ -877,12 +774,7 @@ app.get('/api/my-orders', async (req, res) => {
     if (!rest || !sk) return res.json([]);
     const nowUnix = Math.floor(Date.now() / 1000);
     const rows = await all('SELECT * FROM orders WHERE restaurant_id = ? AND session_key = ? ORDER BY id DESC LIMIT 30', [rest.id, sk]);
-    res.json(rows.map((o) => ({
-      ...o,
-      items: safeJsonParse(o.items_json, []),
-      created_unix: o.created_at,
-      now_unix: nowUnix
-    })));
+    res.json(rows.map((o) => ({ ...o, items: safeJsonParse(o.items_json, []), created_unix: o.created_at, now_unix: nowUnix })));
   } catch (_) {
     res.json([]);
   }
@@ -900,12 +792,8 @@ app.post('/api/my-orders/:id/cancel-item', async (req, res) => {
     if (!order) return res.status(404).json({ error: 'অর্ডার পাওয়া যায়নি' });
 
     const nowUnix = Math.floor(Date.now() / 1000);
-    if (nowUnix - Number(order.created_at) > 120) {
-      return res.status(400).json({ error: '২ মিনিট পার হয়ে যাওয়ায় ক্যান্সেল করা যাবে না' });
-    }
-    if (order.status === 'cancelled' || order.status === 'done') {
-      return res.status(400).json({ error: 'এই অর্ডার ইতিমধ্যে সম্পন্ন বা বাতিল হয়েছে' });
-    }
+    if (nowUnix - Number(order.created_at) > 120) return res.status(400).json({ error: '২ মিনিট পার হয়ে যাওয়ায় ক্যান্সেল করা যাবে না' });
+    if (order.status === 'cancelled' || order.status === 'done') return res.status(400).json({ error: 'এই অর্ডার ইতিমধ্যে সম্পন্ন বা বাতিল হয়েছে' });
 
     const cfg = mergeSettings(rest.settings_json);
     let items = safeJsonParse(order.items_json, []);
@@ -917,13 +805,10 @@ app.post('/api/my-orders/:id/cancel-item', async (req, res) => {
 
     items.splice(itemIndex, 1);
     const subtotal = items.reduce((sum, it) => sum + (Number(it.price) || 0) * (Number(it.qty) || 1), 0);
-    const deliveryCharge = items.length > 0 ? (Number(cfg.delivery_charge) || 0) : 0;
+    const deliveryCharge = (order.order_type === 'parcel' && items.length > 0) ? (Number(cfg.delivery_charge) || 0) : 0;
     const total = Math.round((subtotal + deliveryCharge) * 100) / 100;
 
-    await run(
-      'UPDATE orders SET items_json = ?, subtotal = ?, delivery_charge = ?, total = ? WHERE id = ?',
-      [JSON.stringify(items), subtotal, deliveryCharge, total, order.id]
-    );
+    await run('UPDATE orders SET items_json = ?, subtotal = ?, delivery_charge = ?, total = ? WHERE id = ?', [JSON.stringify(items), subtotal, deliveryCharge, total, order.id]);
     res.json({ ok: true, cancelled_all: false, total });
   } catch (_) {
     res.status(500).json({ error: 'ক্যান্সেল করতে সমস্যা হয়েছে' });
@@ -949,7 +834,6 @@ app.delete('/api/order/:id', authAdmin, async (req, res) => {
   res.json({ ok: true });
 });
 
-// Reviews
 app.get('/api/reviews', async (req, res) => {
   const slug = String(req.query.r || 'demo').trim().toLowerCase();
   const rest = await get('SELECT id FROM restaurants WHERE slug = ?', [slug]);
@@ -969,17 +853,10 @@ app.post('/api/reviews', async (req, res) => {
   if (!customerName || !comment) return res.status(400).json({ error: 'নাম ও মন্তব্য দিন' });
 
   const now = Math.floor(Date.now() / 1000);
-  const ins = await run(
-    'INSERT INTO reviews (restaurant_id, rating, customer_name, comment, created_at) VALUES (?, ?, ?, ?, ?)',
-    [rest.id, rating, customerName, comment, now]
-  );
+  const ins = await run('INSERT INTO reviews (restaurant_id, rating, customer_name, comment, created_at) VALUES (?, ?, ?, ?, ?)', [rest.id, rating, customerName, comment, now]);
   res.status(201).json({ id: ins.id });
 });
 
-app.get('/', (req, res) => {
-  res.json({ status: 'ok', service: 'qr-restaurant-backend', themes: THEME_CATALOG.length });
-});
+app.get('/', (req, res) => res.json({ status: 'ok', service: 'qr-restaurant-backend', themes: THEME_CATALOG.length }));
 
-initDb().then(() => {
-  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-});
+initDb().then(() => app.listen(PORT, () => console.log(`Server running on port ${PORT}`)));
