@@ -1,4 +1,4 @@
-// QR Restaurant SaaS Ultra v9.2 - Safe Data Migration + Direct Phone OTP + Delivery Charge + Dynamic WhatsApp
+// QR Restaurant SaaS - Gmail/Facebook Only Admin Auth + Hidden OTP + Smooth Scroll Support
 const express = require('express');
 const cors = require('cors');
 const sqlite3 = require('sqlite3').verbose();
@@ -7,7 +7,7 @@ const crypto = require('crypto');
 const PORT = process.env.PORT || 3000;
 const DB_PATH = process.env.DB_PATH || './restaurant.db';
 const SIGNUP_CODE = process.env.SIGNUP_CODE || '';
-const ORIGIN = process.env.FRONTEND_ORIGIN || '*';
+const ORIGIN = (process.env.FRONTEND_ORIGIN || '*').trim();
 
 const SMS_PROVIDER = (process.env.SMS_PROVIDER || 'alpha').trim().toLowerCase();
 const SMS_API_KEY = (process.env.SMS_API_KEY || '').trim();
@@ -19,13 +19,28 @@ const TWILIO_FROM = (process.env.TWILIO_FROM || '').trim();
 
 const app = express();
 app.disable('x-powered-by');
+
+const allowedOrigins = ORIGIN === '*' ? null : ORIGIN.split(',').map((s) => s.trim()).filter(Boolean);
+
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '0');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   next();
 });
-app.use(cors({ origin: ORIGIN === '*' ? true : ORIGIN.split(',').map((s) => s.trim()) }));
+
+app.use(cors({
+  origin(origin, cb) {
+    if (!origin || !allowedOrigins) return cb(null, true);
+    if (allowedOrigins.includes(origin)) return cb(null, true);
+    return cb(new Error('Origin not allowed by CORS'));
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
 app.use(express.json({ limit: '15mb' }));
 
 const db = new sqlite3.Database(DB_PATH);
@@ -40,14 +55,6 @@ const wrap = (fn) => (req, res) => fn(req, res).catch((e) => {
 const hash = (pw) => {
   const s = crypto.randomBytes(16).toString('hex');
   return s + ':' + crypto.scryptSync(String(pw), s, 32).toString('hex');
-};
-
-const verify = (pw, stored) => {
-  if (!stored || !stored.includes(':')) return false;
-  const [s, h] = stored.split(':');
-  const a = Buffer.from(h, 'hex');
-  const b = crypto.scryptSync(String(pw), s, 32);
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
 };
 
 const safeUrl = (u) => {
@@ -77,7 +84,20 @@ function checkRateLimit(bucket, maxHits, windowMs) {
   return true;
 }
 
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, v] of rateMap.entries()) {
+    if (now > v.resetAt) rateMap.delete(k);
+  }
+}, 5 * 60 * 1000).unref();
+
 const otpStore = new Map();
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, v] of otpStore.entries()) {
+    if (now > v.expiresAt) otpStore.delete(k);
+  }
+}, 60 * 1000).unref();
 
 function normalizePhoneDigits(rawPhone) {
   let digits = String(rawPhone || '').replace(/\D/g, '');
@@ -159,7 +179,7 @@ async function sendOtpSmsToPhone(phoneDigits, message) {
 const DEFAULT_HELP = {
   enabled: true,
   title: 'রেস্টুরেন্ট মালিক ও ব্যবহার নির্দেশিকা',
-  text: '১. অ্যাডমিন প্যানেলে লগইন করে মেনু ও ক্যাটাগরি সাজান।\n২. QR সেকশনে শুরুর টেবিল (x) ও শেষ টেবিল (xxx) লিখে QR জেনারেট ও প্রিন্ট করুন।\n৩. পার্সেল অর্ডারে ডেলিভারি টাইম সেট করুন।',
+  text: '১. Gmail বা Facebook দিয়ে অ্যাডমিন প্যানেলে লগইন করুন।\n২. মেনু ও ক্যাটাগরি সাজিয়ে টেবিল QR প্রিন্ট করুন।\n৩. পার্সেল অর্ডারে ডেলিভারি সময় সেট করুন।',
   media_url: '',
   media_type: 'image'
 };
@@ -244,7 +264,7 @@ async function init() {
     slug TEXT UNIQUE NOT NULL,
     name TEXT NOT NULL,
     email TEXT UNIQUE,
-    oauth_provider TEXT DEFAULT 'local',
+    oauth_provider TEXT DEFAULT 'gmail',
     oauth_id TEXT,
     address TEXT DEFAULT 'ঢাকা, বাংলাদেশ',
     phone TEXT DEFAULT '01700-000000',
@@ -322,6 +342,8 @@ async function init() {
   )`);
 
   await ensureColumn('restaurants', 'settings_json', "TEXT DEFAULT '{}'");
+  await ensureColumn('restaurants', 'oauth_provider', "TEXT DEFAULT 'gmail'");
+  await ensureColumn('restaurants', 'oauth_id', 'TEXT');
   await ensureColumn('menu_items', 'media_url', "TEXT DEFAULT ''");
   await ensureColumn('menu_items', 'media_type', "TEXT DEFAULT 'image'");
   await ensureColumn('menu_items', 'description', "TEXT DEFAULT ''");
@@ -333,10 +355,10 @@ async function init() {
     const r = await createRestaurant(
       'demo',
       'Royal Bistro SaaS',
-      'demo123',
-      'demo@restaurant.com',
-      'local',
-      null,
+      crypto.randomBytes(16).toString('hex'),
+      'demo@gmail.com',
+      'gmail',
+      'demo@gmail.com',
       'বনানী, ঢাকা',
       '01711-000000'
     );
@@ -358,7 +380,7 @@ const SEED_ITEMS = [
   ['চকলেট ফাজ কেক', 140, 'ডেজার্ট', 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800&h=800&fit=crop', 'image', 'রিচ ডার্ক চকলেট কেক স্লাইস']
 ];
 
-async function createRestaurant(slug, name, password, email = null, provider = 'local', oauthId = null, address = 'ঢাকা, বাংলাদেশ', phone = '01700-000000') {
+async function createRestaurant(slug, name, password, email = null, provider = 'gmail', oauthId = null, address = 'ঢাকা, বাংলাদেশ', phone = '01700-000000') {
   const r = await run(
     'INSERT INTO restaurants(slug,name,password,email,oauth_provider,oauth_id,address,phone,settings_json) VALUES(?,?,?,?,?,?,?,?,?)',
     [slug, name, hash(password), email, provider, oauthId, address, phone, JSON.stringify(DEFAULT_SETTINGS)]
@@ -379,6 +401,7 @@ async function createRestaurant(slug, name, password, email = null, provider = '
 const getRest = (slug) => get('SELECT * FROM restaurants WHERE slug=?', [String(slug || '').toLowerCase()]);
 
 const newSession = async (rid) => {
+  await run("DELETE FROM sessions WHERE created_at <= datetime('now','-7 days')");
   const token = crypto.randomBytes(32).toString('hex');
   await run('INSERT INTO sessions(token,restaurant_id) VALUES(?,?)', [token, rid]);
   return token;
@@ -387,8 +410,11 @@ const newSession = async (rid) => {
 const auth = async (req, res, next) => {
   try {
     const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
-    const s = token && await get("SELECT restaurant_id FROM sessions WHERE token=? AND created_at > datetime('now','-7 days')", [token]);
-    if (!s) return res.status(401).json({ error: 'দয়া করে আবার লগইন করুন' });
+    if (!/^[a-f0-9]{64}$/i.test(token)) {
+      return res.status(401).json({ error: 'দয়া করে Gmail বা Facebook দিয়ে লগইন করুন' });
+    }
+    const s = await get("SELECT restaurant_id FROM sessions WHERE token=? AND created_at > datetime('now','-7 days')", [token]);
+    if (!s) return res.status(401).json({ error: 'দয়া করে Gmail বা Facebook দিয়ে লগইন করুন' });
     req.rid = s.restaurant_id;
     req.token = token;
     next();
@@ -413,6 +439,7 @@ app.post('/api/otp/send', wrap(async (req, res) => {
   await sendOtpSmsToPhone(digits, `আপনার ভেরিফিকেশন OTP কোড: ${code} (৫ মিনিট মেয়াদ)`);
 
   otpStore.set(key, { code, expiresAt: Date.now() + 5 * 60 * 1000, verified: false, attempts: 0 });
+  // Never return OTP code in API response so it is never displayed on screen
   res.json({ ok: true, message: 'আপনার নম্বরে SMS/OTP পাঠানো হয়েছে।' });
 }));
 
@@ -430,7 +457,7 @@ app.post('/api/otp/verify', wrap(async (req, res) => {
     otpStore.delete(key);
     return res.status(429).json({ error: 'ভুল OTP চেষ্টার সীমা পার হয়েছে, নতুন OTP পাঠান' });
   }
-  if (!/^\d{6}$/.test(otp) || otp !== entry.code) {
+  if (!/^\d{6}$/.test(otp) || !crypto.timingSafeEqual(Buffer.from(otp), Buffer.from(entry.code))) {
     entry.attempts += 1;
     otpStore.set(key, entry);
     return res.status(400).json({ error: 'ভুল OTP কোড দিয়েছেন' });
@@ -440,61 +467,29 @@ app.post('/api/otp/verify', wrap(async (req, res) => {
   res.json({ ok: true, verified: true });
 }));
 
-app.post('/api/signup', wrap(async (req, res) => {
-  if (!checkRateLimit(`signup:${req.ip || 'ip'}`, 10, 60 * 60 * 1000)) {
-    return res.status(429).json({ error: 'সাইনআপের চেষ্টা সীমা ছাড়িয়ে গেছে' });
-  }
-  const { slug, name, email, password, address, phone, code } = req.body;
-  if (SIGNUP_CODE && code !== SIGNUP_CODE) return res.status(403).json({ error: 'সাইনআপ কোড সঠিক নয়' });
-  if (!/^[a-z0-9-]{3,30}$/.test(slug || '')) return res.status(400).json({ error: 'আইডি ৩-৩০ অক্ষরের (a-z, 0-9, -) হতে হবে' });
-  if (!name || String(name).trim().length < 2 || !password || String(password).length < 6) {
-    return res.status(400).json({ error: 'নাম এবং কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন' });
-  }
-  if (await getRest(slug)) return res.status(409).json({ error: 'এই রেস্টুরেন্ট আইডিটি আগেই নেওয়া হয়েছে' });
-  const cleanEmail = email ? String(email).trim().toLowerCase() : null;
-  if (cleanEmail && await get('SELECT id FROM restaurants WHERE email=?', [cleanEmail])) {
-    return res.status(409).json({ error: 'এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট খোলা হয়েছে' });
-  }
-  const id = await createRestaurant(
-    slug,
-    String(name).trim().slice(0, 80),
-    String(password),
-    cleanEmail,
-    'local',
-    null,
-    String(address || 'ঢাকা, বাংলাদেশ').trim().slice(0, 150),
-    String(phone || '01700-000000').trim().slice(0, 40)
-  );
-  const r = await get('SELECT * FROM restaurants WHERE id=?', [id]);
-  res.json({
-    token: await newSession(id),
-    restaurant: { id: r.id, slug: r.slug, name: r.name, email: r.email, address: r.address, phone: r.phone, tagline: r.tagline, settings: parseSettings(r.settings_json) }
-  });
-}));
+// Password login & password signup are disabled: shop owners must log in via Gmail or Facebook
+app.post('/api/signup', (_, res) => {
+  res.status(403).json({ error: 'দোকানদারদের অ্যাকাউন্ট Gmail বা Facebook দিয়ে লগইন করেই খুলতে হবে' });
+});
 
-app.post('/api/login', wrap(async (req, res) => {
-  const identifier = String(req.body.slug || '').trim().toLowerCase();
-  if (!checkRateLimit(`login:${req.ip || 'ip'}:${identifier}`, 15, 15 * 60 * 1000)) {
-    return res.status(429).json({ error: 'অনেকবার ভুল লগইন চেষ্টা হয়েছে, ১৫ মিনিট পর চেষ্টা করুন' });
-  }
-  const r = await get('SELECT * FROM restaurants WHERE slug=? OR email=?', [identifier, identifier]);
-  if (!r || !verify(String(req.body.password || ''), r.password)) {
-    return res.status(401).json({ error: 'ভুল আইডি/ইমেইল বা পাসওয়ার্ড' });
-  }
-  res.json({
-    token: await newSession(r.id),
-    restaurant: { id: r.id, slug: r.slug, name: r.name, email: r.email, address: r.address, phone: r.phone, tagline: r.tagline, settings: parseSettings(r.settings_json) }
-  });
-}));
+app.post('/api/login', (_, res) => {
+  res.status(403).json({ error: 'দোকানদারদের Gmail বা Facebook দিয়ে লগইন করতে হবে' });
+});
 
 app.post('/api/oauth-login', wrap(async (req, res) => {
+  if (!checkRateLimit(`oauth:${req.ip || 'ip'}`, 20, 15 * 60 * 1000)) {
+    return res.status(429).json({ error: 'অনেকবার চেষ্টা করা হয়েছে, কিছুক্ষণ পর চেষ্টা করুন' });
+  }
   const { provider, email, name, oauthId, slug } = req.body;
   if (!['google', 'facebook', 'gmail'].includes(provider)) {
-    return res.status(400).json({ error: 'অসমর্থিত লগইন মাধ্যম' });
+    return res.status(400).json({ error: 'শুধুমাত্র Gmail বা Facebook লগইন অনুমোদিত' });
   }
   const cleanEmail = String(email || '').trim().toLowerCase();
   if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-    return res.status(400).json({ error: 'সঠিক ইমেইল/জিমেইল প্রয়োজন' });
+    return res.status(400).json({ error: 'সঠিক Gmail / Email ঠিকানা দিন' });
+  }
+  if ((provider === 'gmail' || provider === 'google') && !/@(gmail|googlemail)\.com$/i.test(cleanEmail)) {
+    return res.status(400).json({ error: 'Gmail লগইনের জন্য বৈধ @gmail.com ঠিকানা আবশ্যক' });
   }
 
   let r = await get('SELECT * FROM restaurants WHERE email=?', [cleanEmail]);
@@ -512,7 +507,7 @@ app.post('/api/oauth-login', wrap(async (req, res) => {
   }
   res.json({
     token: await newSession(r.id),
-    restaurant: { id: r.id, slug: r.slug, name: r.name, email: r.email, address: r.address, phone: r.phone, tagline: r.tagline, settings: parseSettings(r.settings_json) }
+    restaurant: { id: r.id, slug: r.slug, name: r.name, email: r.email, oauth_provider: provider, address: r.address, phone: r.phone, tagline: r.tagline, settings: parseSettings(r.settings_json) }
   });
 }));
 
@@ -524,14 +519,14 @@ app.post('/api/logout', auth, wrap(async (req, res) => {
 app.get('/api/admin/profile', auth, wrap(async (req, res) => {
   const r = await get('SELECT * FROM restaurants WHERE id=?', [req.rid]);
   res.json({
-    id: r.id, slug: r.slug, name: r.name, email: r.email,
+    id: r.id, slug: r.slug, name: r.name, email: r.email, oauth_provider: r.oauth_provider,
     address: r.address, phone: r.phone, tagline: r.tagline,
     settings: parseSettings(r.settings_json)
   });
 }));
 
 app.put('/api/admin/profile', auth, wrap(async (req, res) => {
-  const { name, address, phone, tagline, newPassword, settings } = req.body;
+  const { name, address, phone, tagline, settings } = req.body;
   const cur = await get('SELECT * FROM restaurants WHERE id=?', [req.rid]);
   const cleanName = String(name !== undefined ? name : cur.name || '').trim().slice(0, 80);
   if (!cleanName) return res.status(400).json({ error: 'রেস্টুরেন্টের নাম আবশ্যক' });
@@ -548,14 +543,11 @@ app.put('/api/admin/profile', auth, wrap(async (req, res) => {
       req.rid
     ]
   );
-  if (newPassword && String(newPassword).length >= 6) {
-    await run('UPDATE restaurants SET password=? WHERE id=?', [hash(String(newPassword)), req.rid]);
-  }
   const updated = await get('SELECT * FROM restaurants WHERE id=?', [req.rid]);
   res.json({
     ok: true,
     restaurant: {
-      id: updated.id, slug: updated.slug, name: updated.name, email: updated.email,
+      id: updated.id, slug: updated.slug, name: updated.name, email: updated.email, oauth_provider: updated.oauth_provider,
       address: updated.address, phone: updated.phone, tagline: updated.tagline,
       settings: parseSettings(updated.settings_json)
     }
@@ -576,7 +568,9 @@ app.post('/api/admin/categories', auth, wrap(async (req, res) => {
 }));
 
 app.delete('/api/admin/categories/:id', auth, wrap(async (req, res) => {
-  const r = await run('DELETE FROM categories WHERE id=? AND restaurant_id=?', [req.params.id, req.rid]);
+  const id = parseInt(req.params.id, 10);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: 'ভুল ক্যাটাগরি আইডি' });
+  const r = await run('DELETE FROM categories WHERE id=? AND restaurant_id=?', [id, req.rid]);
   r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'ক্যাটাগরি পাওয়া যায়নি' });
 }));
 
@@ -602,6 +596,9 @@ app.get('/api/menu', wrap(async (req, res) => {
 }));
 
 app.post('/api/order', wrap(async (req, res) => {
+  if (!checkRateLimit(`order:${req.ip || 'ip'}`, 30, 10 * 60 * 1000)) {
+    return res.status(429).json({ error: 'অনেকবার অর্ডার চেষ্টা করা হয়েছে, কিছুক্ষণ পর চেষ্টা করুন' });
+  }
   const {
     restaurant, order_type = 'dine-in', table, customer_name = '', customer_phone = '',
     otp_code = '', delivery_address = '', booking_date = '', booking_time = '', guests = 1,
@@ -627,7 +624,9 @@ app.post('/api/order', wrap(async (req, res) => {
     const otpKey = `${String(session_key).slice(0, 80)}:${digits}`;
     const otpEntry = otpStore.get(otpKey);
     const notExpired = otpEntry && Date.now() <= otpEntry.expiresAt;
-    const validOtp = notExpired && (otpEntry.verified || (otp_code && String(otp_code).trim() === otpEntry.code));
+    const inputCode = String(otp_code || '').trim();
+    const codeMatches = /^\d{6}$/.test(inputCode) && crypto.timingSafeEqual(Buffer.from(inputCode), Buffer.from(otpEntry.code));
+    const validOtp = notExpired && (otpEntry.verified || codeMatches);
     if (!validOtp) {
       return res.status(400).json({ error: 'ফোনে আসা OTP যাচাই করুন' });
     }
@@ -701,6 +700,8 @@ app.get('/api/my-orders', wrap(async (req, res) => {
 }));
 
 app.post('/api/my-orders/:id/cancel-item', wrap(async (req, res) => {
+  const orderId = parseInt(req.params.id, 10);
+  if (!Number.isInteger(orderId)) return res.status(400).json({ error: 'ভুল অর্ডার আইডি' });
   const r = await getRest(req.body.restaurant || req.query.r);
   const sk = String(req.body.session_key || '');
   const itemIndex = req.body.item_index !== undefined ? parseInt(req.body.item_index, 10) : -1;
@@ -709,7 +710,7 @@ app.post('/api/my-orders/:id/cancel-item', wrap(async (req, res) => {
   const order = await get(
     `SELECT *, (strftime('%s', 'now') - strftime('%s', created_at)) AS age_sec
      FROM orders WHERE id=? AND restaurant_id=? AND session_key=?`,
-    [req.params.id, r.id, sk]
+    [orderId, r.id, sk]
   );
   if (!order) return res.status(404).json({ error: 'অর্ডার পাওয়া যায়নি' });
   if (order.status === 'cancelled' || order.status === 'done') {
@@ -778,6 +779,9 @@ app.get('/api/reviews', wrap(async (req, res) => {
 }));
 
 app.post('/api/reviews', wrap(async (req, res) => {
+  if (!checkRateLimit(`review:${req.ip || 'ip'}`, 20, 10 * 60 * 1000)) {
+    return res.status(429).json({ error: 'অনেকবার রিভিউ চেষ্টা করা হয়েছে, কিছুক্ষণ পর চেষ্টা করুন' });
+  }
   const { restaurant, customer_name, rating, comment } = req.body;
   const r = await getRest(restaurant);
   const rt = Number(rating);
@@ -797,12 +801,16 @@ app.get('/api/orders', auth, wrap(async (req, res) => {
 }));
 
 app.delete('/api/order/:id', auth, wrap(async (req, res) => {
-  const r = await run('DELETE FROM orders WHERE id=? AND restaurant_id=?', [req.params.id, req.rid]);
+  const orderId = parseInt(req.params.id, 10);
+  if (!Number.isInteger(orderId)) return res.status(400).json({ error: 'ভুল অর্ডার আইডি' });
+  const r = await run('DELETE FROM orders WHERE id=? AND restaurant_id=?', [orderId, req.rid]);
   r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'অর্ডার পাওয়া যায়নি' });
 }));
 
 app.patch('/api/order/:id', auth, wrap(async (req, res) => {
-  const cur = await get('SELECT * FROM orders WHERE id=? AND restaurant_id=?', [req.params.id, req.rid]);
+  const orderId = parseInt(req.params.id, 10);
+  if (!Number.isInteger(orderId)) return res.status(400).json({ error: 'ভুল অর্ডার আইডি' });
+  const cur = await get('SELECT * FROM orders WHERE id=? AND restaurant_id=?', [orderId, req.rid]);
   if (!cur) return res.status(404).json({ error: 'অর্ডার পাওয়া যায়নি' });
 
   const status = req.body.status !== undefined ? req.body.status : cur.status;
@@ -815,7 +823,7 @@ app.patch('/api/order/:id', auth, wrap(async (req, res) => {
 
   await run(
     'UPDATE orders SET status=?, delivery_eta=?, updated_at=CURRENT_TIMESTAMP WHERE id=? AND restaurant_id=?',
-    [status, deliveryEta, req.params.id, req.rid]
+    [status, deliveryEta, orderId, req.rid]
   );
   res.json({ ok: true, delivery_eta: deliveryEta });
 }));
@@ -874,21 +882,25 @@ app.post('/api/admin/menu', auth, wrap(async (req, res) => {
 }));
 
 app.put('/api/admin/menu/:id', auth, wrap(async (req, res) => {
+  const itemId = parseInt(req.params.id, 10);
+  if (!Number.isInteger(itemId)) return res.status(400).json({ error: 'ভুল আইটেম আইডি' });
   const i = await cleanItem(req.rid, req.body);
   if (!i) return res.status(400).json({ error: 'নাম, ক্যাটাগরি এবং সঠিক দাম দিন' });
   const r = await run(
     'UPDATE menu_items SET name=?,price=?,category=?,media_url=?,media_type=?,description=?,available=? WHERE id=? AND restaurant_id=?',
-    [i.name, i.price, i.category, i.media_url, i.media_type, i.description, i.available, req.params.id, req.rid]
+    [i.name, i.price, i.category, i.media_url, i.media_type, i.description, i.available, itemId, req.rid]
   );
   r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'আইটেম পাওয়া যায়নি' });
 }));
 
 app.delete('/api/admin/menu/:id', auth, wrap(async (req, res) => {
-  const r = await run('DELETE FROM menu_items WHERE id=? AND restaurant_id=?', [req.params.id, req.rid]);
+  const itemId = parseInt(req.params.id, 10);
+  if (!Number.isInteger(itemId)) return res.status(400).json({ error: 'ভুল আইটেম আইডি' });
+  const r = await run('DELETE FROM menu_items WHERE id=? AND restaurant_id=?', [itemId, req.rid]);
   r.changes ? res.json({ ok: true }) : res.status(404).json({ error: 'আইটেম পাওয়া যায়নি' });
 }));
 
-app.get('/', (_, res) => res.send('QR Restaurant SaaS Ultra v9.2 API is running'));
+app.get('/', (_, res) => res.send('QR Restaurant SaaS API is running'));
 
 init()
   .then(() => app.listen(PORT, () => console.log('API running on port ' + PORT)))
