@@ -8,27 +8,73 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
 :root{
-  --bg:#0b0f0d;--card:#141b17;--card2:#1a241e;--ink:#f1f5f2;--mut:#9aa8a0;
-  --pri:#10b981;--pri-ink:#052e16;--acc:#f59e0b;--acc-ink:#1c1200;
-  --line:#243129;--bad:#ef4444;--wa:#25d366;--wa-ink:#052e16;--google:#ea4335;
-  --glass:rgba(20,27,23,.95)
+  --bg:#0b0f0d;--card:rgba(20,27,23,.76);--card2:rgba(26,36,30,.84);
+  --ink:#f1f5f2;--mut:#9aa8a0;--pri:#10b981;--pri-ink:#052e16;
+  --acc:#f59e0b;--acc-ink:#1c1200;--line:rgba(255,255,255,.14);
+  --bad:#ef4444;--wa:#25d366;--wa-ink:#052e16;--google:#ea4335;
+  --glass:rgba(20,27,23,.82);--shadow:0 12px 32px rgba(0,0,0,.28)
 }
 body.light{
-  --bg:#f5f7f6;--card:#ffffff;--card2:#eef2f0;--ink:#0f172a;--mut:#526071;
-  --pri:#0f766e;--pri-ink:#ffffff;--acc:#d97706;--acc-ink:#ffffff;
-  --line:#dce3df;--bad:#dc2626;--wa:#16a34a;--wa-ink:#ffffff;--google:#db4437;
-  --glass:rgba(255,255,255,.96)
+  --bg:#f5f7f6;--card:rgba(255,255,255,.78);--card2:rgba(238,242,240,.86);
+  --ink:#0f172a;--mut:#526071;--pri:#0f766e;--pri-ink:#ffffff;
+  --acc:#d97706;--acc-ink:#ffffff;--line:rgba(15,23,42,.14);
+  --bad:#dc2626;--wa:#16a34a;--wa-ink:#ffffff;--google:#db4437;
+  --glass:rgba(255,255,255,.84);--shadow:0 12px 28px rgba(15,23,42,.08)
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;font-size:16px}
 html,body{width:100%;max-width:100%;overflow-x:hidden;margin:0}
 body{
   font-family:"Hind Siliguri","Inter",system-ui,-apple-system,sans-serif;
-  background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:86px;
+  background:
+    radial-gradient(circle at 15% 12%, rgba(16,185,129,.16), transparent 42%),
+    radial-gradient(circle at 85% 20%, rgba(245,158,11,.14), transparent 45%),
+    var(--bg);
+  color:var(--ink);min-height:100vh;padding-bottom:88px;
   transition:background .25s ease,color .25s ease
 }
+
+/* Infinite Trail Loader */
+.trail-loader{
+  position:fixed;inset:0;z-index:90;
+  background:rgba(10,14,12,.56);backdrop-filter:blur(12px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  opacity:0;pointer-events:none;transition:opacity .25s ease
+}
+.trail-loader.on{opacity:1;pointer-events:auto}
+.trail-orbit{position:relative;width:72px;height:72px}
+.trail-arc{
+  position:absolute;inset:0;border-radius:50%;
+  border:4px solid transparent;border-top-color:var(--pri);border-right-color:var(--acc);
+  animation:trailSpin 1s linear infinite
+}
+.trail-arc-2{
+  position:absolute;inset:9px;border-radius:50%;
+  border:3px solid transparent;border-bottom-color:var(--acc);border-left-color:var(--pri);
+  animation:trailSpin .72s linear infinite reverse
+}
+.trail-dot{
+  position:absolute;top:-3px;left:50%;width:10px;height:10px;margin-left:-5px;
+  border-radius:50%;background:var(--acc);box-shadow:0 0 14px var(--acc)
+}
+@keyframes trailSpin{to{transform:rotate(360deg)}}
+
+/* Pond Ripple Overlay (Click & Scroll) */
+.pond-layer{position:fixed;inset:0;pointer-events:none;z-index:75;overflow:hidden}
+.pond-ring{
+  position:absolute;border-radius:50%;
+  border:2px solid var(--pri);background:radial-gradient(circle, rgba(255,255,255,.14) 0%, transparent 72%);
+  transform:translate(-50%,-50%) scale(.15);opacity:.9;
+  animation:pondExpand var(--pdur,.85s) cubic-bezier(.16,.84,.44,1) forwards
+}
+@keyframes pondExpand{
+  0%{transform:translate(-50%,-50%) scale(.15);opacity:.85}
+  100%{transform:translate(-50%,-50%) scale(var(--pscale,4.2));opacity:0}
+}
+
 header{
-  position:sticky;top:0;z-index:25;background:var(--glass);backdrop-filter:blur(12px);
+  position:sticky;top:0;z-index:25;
+  background:var(--glass);backdrop-filter:blur(16px) saturate(150%);
   border-bottom:1px solid var(--line);padding:10px 14px;
   display:flex;justify-content:space-between;align-items:center;gap:8px
 }
@@ -37,14 +83,15 @@ header h1{margin:0;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-ove
 .h-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
 main{max-width:1180px;margin:0 auto;padding:14px}
 .card{
-  background:var(--card);border:1px solid var(--line);
-  border-radius:16px;padding:16px;margin-bottom:14px
+  background:var(--card);backdrop-filter:blur(14px) saturate(145%);
+  border:1px solid var(--line);border-radius:18px;padding:16px;
+  margin-bottom:14px;box-shadow:var(--shadow)
 }
 .grid2{display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:720px){.grid2{grid-template-columns:1fr 1fr}}
 input,select,textarea{
   width:100%;padding:10px 12px;border:1px solid var(--line);
-  border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:8px;
+  border-radius:10px;background:var(--card2);color:var(--ink);margin-bottom:8px;
   font:inherit;transition:border-color .2s ease
 }
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri)}
@@ -61,12 +108,10 @@ button:active{transform:scale(.98)}
 .alarm-banner{
   position:sticky;top:52px;z-index:24;
   background:linear-gradient(90deg,#b91c1c,#ea580c,#b91c1c);
-  background-size:200% 200%;animation:alarmPulse 1s infinite;
   color:#fff;padding:11px 14px;display:none;align-items:center;
   justify-content:space-between;gap:10px;box-shadow:0 8px 24px rgba(220,38,38,.45)
 }
 .alarm-banner.on{display:flex}
-@keyframes alarmPulse{0%{filter:brightness(1)}50%{filter:brightness(1.18)}100%{filter:brightness(1)}}
 
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 14px}
 .auth-tab{
@@ -99,7 +144,6 @@ button:active{transform:scale(.98)}
 }
 .wa-svg{width:17px;height:17px;display:block}
 
-/* QR Cards (Screen = Grid, Print = 1 QR per Page + Custom Color) */
 .qr-sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:14px}
 .qr-card{
   background:var(--card2);border:1px solid var(--line);border-radius:14px;
@@ -110,7 +154,7 @@ button:active{transform:scale(.98)}
 
 .nav{
   position:fixed;left:0;right:0;bottom:0;width:100%;
-  background:var(--glass);backdrop-filter:blur(12px);
+  background:var(--glass);backdrop-filter:blur(16px) saturate(150%);
   border-top:1px solid var(--line);
   display:grid;grid-template-columns:repeat(5,1fr);z-index:30;
   padding-bottom:env(safe-area-inset-bottom,0px)
@@ -126,7 +170,7 @@ button:active{transform:scale(.98)}
 @media print{
   @page{size:A4 portrait;margin:12mm}
   html,body{background:#fff !important;color:#000 !important;padding:0 !important;margin:0 !important}
-  header,.nav,.alarm-banner,#pg-orders,#pg-menu,#pg-reviews,#pg-settings,#pg-qr .no-print,.qr-card .no-print{display:none !important}
+  header,.nav,.alarm-banner,.trail-loader,.pond-layer,#pg-orders,#pg-menu,#pg-reviews,#pg-settings,#pg-qr .no-print,.qr-card .no-print{display:none !important}
   main{max-width:100% !important;width:100% !important;padding:0 !important;margin:0 !important}
   #pg-qr{display:block !important}
   #pg-qr .card{background:#fff !important;border:0 !important;padding:0 !important;margin:0 !important}
@@ -144,6 +188,16 @@ button:active{transform:scale(.98)}
 </style>
 </head>
 <body>
+
+<div class="trail-loader" id="trailLoader">
+  <div class="trail-orbit">
+    <div class="trail-arc"><span class="trail-dot"></span></div>
+    <div class="trail-arc-2"></div>
+  </div>
+  <div style="font-weight:700;color:#fff">লোড হচ্ছে...</div>
+</div>
+
+<div class="pond-layer" id="pondLayer"></div>
 
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
   <symbol id="icon-whatsapp-logo" viewBox="0 0 32 32">
@@ -168,7 +222,6 @@ button:active{transform:scale(.98)}
 </div>
 
 <main>
-  <!-- LOGIN / SIGN UP + CONTINUE WITH GOOGLE -->
   <section id="authBox" class="card" style="max-width:520px;margin:20px auto">
     <h2 style="margin:0 0 4px">দোকানদার প্যানেল</h2>
     <p class="mut" style="margin:0">Login অথবা Sign Up করুন, অথবা নিচে Continue with Google ব্যবহার করুন (সব তথ্য Google ID-তে সেভ হবে)।</p>
@@ -215,7 +268,6 @@ button:active{transform:scale(.98)}
     <button class="btn-google" type="button" onclick="continueWithGoogle()">G Continue with Google</button>
   </section>
 
-  <!-- ADMIN DASHBOARD -->
   <section id="dash" class="hide">
     <div class="card" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
       <div>
@@ -230,12 +282,10 @@ button:active{transform:scale(.98)}
       </div>
     </div>
 
-    <!-- ORDERS TAB -->
     <div id="pg-orders">
       <div id="orders"></div>
     </div>
 
-    <!-- MENU TAB (CREATE + EDIT + ADD/CHANGE PICTURE) -->
     <div id="pg-menu" class="hide">
       <div class="card">
         <h3>📂 ক্যাটাগরি যোগ করুন</h3>
@@ -272,48 +322,58 @@ button:active{transform:scale(.98)}
       </div>
 
       <div class="card">
-        <h3>📋 বর্তমান মেনু তালিকা (Edit বা Picture Change করতে পারবেন)</h3>
+        <h3>📋 বর্তমান মেনু তালিকা</h3>
         <div id="menuList"></div>
       </div>
     </div>
 
-    <!-- TABLE QR TAB (WIFI PASSWORD MIXED + SHARE + CUSTOM COLOR + 1 PER PAGE PRINT) -->
+    <!-- TABLE QR TAB -->
     <div id="pg-qr" class="hide">
       <div class="card no-print">
-        <h3>📱 টেবিল QR কোড জেনারেটর (Wi-Fi + Color + Share + 1/Page Print)</h3>
+        <h3>📱 টেবিল QR কোড জেনারেটর (Wi-Fi Connect + Color + Share All + 1/Page Print)</h3>
         <div class="grid2">
           <div>
             <label class="mut">শুরুর টেবিল নম্বর:</label>
-            <input id="qrStart" type="number" min="1" max="9999" value="1">
+            <input id="qrStart" type="number" min="1" max="9999" value="1" onchange="saveAndRenderQRs()">
           </div>
           <div>
             <label class="mut">শেষ টেবিল নম্বর:</label>
-            <input id="qrEnd" type="number" min="1" max="9999" value="6">
+            <input id="qrEnd" type="number" min="1" max="9999" value="6" onchange="saveAndRenderQRs()">
           </div>
         </div>
         <div class="grid2">
           <div>
-            <label class="mut">রেস্টুরেন্ট Wi-Fi নাম (ঐচ্ছিক):</label>
-            <input id="qrWifiSsid" placeholder="যেমন: KhawarHotel_WiFi" oninput="saveQrPrefs()">
+            <label class="mut">রেস্টুরেন্ট Wi-Fi নাম (SSID — ঐচ্ছিক):</label>
+            <input id="qrWifiSsid" placeholder="যেমন: KhawarHotel_WiFi" oninput="saveAndRenderQRs()">
           </div>
           <div>
-            <label class="mut">রেস্টুরেন্ট Wi-Fi পাসওয়ার্ড (ঐচ্ছিক — দিলে QR-এ মিক্স হবে):</label>
-            <input id="qrWifiPass" placeholder="Wi-Fi পাসওয়ার্ড লিখুন (না লিখলেও চলবে)" oninput="saveQrPrefs()">
+            <label class="mut">রেস্টুরেন্ট Wi-Fi পাসওয়ার্ড (ঐচ্ছিক):</label>
+            <input id="qrWifiPass" placeholder="Wi-Fi পাসওয়ার্ড লিখুন" oninput="saveAndRenderQRs()">
           </div>
         </div>
         <div class="grid2">
           <div>
-            <label class="mut">QR কালার (Foreground):</label>
-            <input id="qrFgColor" type="color" value="#000000" onchange="saveQrPrefs();generateTableQRs()">
+            <label class="mut">QR কোড টাইপ (Wi-Fi Auto Connect বা Menu Link):</label>
+            <select id="qrEncodeMode" onchange="saveAndRenderQRs()">
+              <option value="wifi">Wi-Fi Auto-Connect QR (WIFI:T:WPA;S:...;P:...;;)</option>
+              <option value="menu">Table Order Menu QR (লিংক + Wi-Fi তথ্য)</option>
+            </select>
           </div>
-          <div>
-            <label class="mut">QR ব্যাকগ্রাউন্ড কালার (Background):</label>
-            <input id="qrBgColor" type="color" value="#ffffff" onchange="saveQrPrefs();generateTableQRs()">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div>
+              <label class="mut">QR কালার:</label>
+              <input id="qrFgColor" type="color" value="#000000" onchange="saveAndRenderQRs()">
+            </div>
+            <div>
+              <label class="mut">ব্যাকগ্রাউন্ড:</label>
+              <input id="qrBgColor" type="color" value="#ffffff" onchange="saveAndRenderQRs()">
+            </div>
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" type="button" onclick="generateTableQRs()">QR কোড তৈরি করুন</button>
-          <button class="btn-acc" type="button" onclick="window.print()">🖨️ প্রিন্ট করুন (প্রতি পেজে ১টি QR)</button>
+          <button class="btn" type="button" onclick="saveAndRenderQRs()">QR কোড তৈরি ও সেভ করুন</button>
+          <button class="btn-acc" type="button" onclick="shareAllQRs()">📤 সব QR একসাথে Share করুন</button>
+          <button class="btn-mut" type="button" onclick="window.print()">🖨️ প্রিন্ট করুন (প্রতি পেজে ১টি QR)</button>
         </div>
       </div>
       <div class="card">
@@ -321,7 +381,6 @@ button:active{transform:scale(.98)}
       </div>
     </div>
 
-    <!-- REVIEWS TAB -->
     <div id="pg-reviews" class="hide">
       <div class="card">
         <h3>⭐ কাস্টমার রিভিউসমূহ</h3>
@@ -329,7 +388,6 @@ button:active{transform:scale(.98)}
       </div>
     </div>
 
-    <!-- SETTINGS TAB -->
     <div id="pg-settings" class="hide">
       <div class="card" style="border-color:var(--acc)">
         <h3 style="margin-top:0">🔐 Google ID ভেরিফিকেশন দিয়ে Password / Restaurant Name / Restaurant Number পরিবর্তন</h3>
@@ -413,8 +471,8 @@ button:active{transform:scale(.98)}
             <input id="setTagline" placeholder="ট্যাগলাইন">
           </div>
           <div>
-            <label class="mut">WhatsApp নম্বর:</label>
-            <input id="setWaPhone" placeholder="8801700000000">
+            <label class="mut">WhatsApp নম্বর (দেশের কোডসহ, যেমন: 8801712345678):</label>
+            <input id="setWaPhone" placeholder="8801712345678">
           </div>
         </div>
         <button class="btn" type="button" onclick="saveSettings()">সেটিংস সংরক্ষণ করুন</button>
@@ -442,6 +500,34 @@ const esc = (s) => String(s ?? '').replace(/[&<>"'`]/g, (c) => ({
 }[c]));
 const bn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
 
+function setTrailLoading(on) {
+  $('#trailLoader').classList.toggle('on', Boolean(on));
+}
+
+function spawnPondRipple(x, y, scale = 4.2, dur = 0.85) {
+  const layer = $('#pondLayer');
+  if (!layer) return;
+  const ring = document.createElement('span');
+  ring.className = 'pond-ring';
+  ring.style.left = x + 'px';
+  ring.style.top = y + 'px';
+  ring.style.width = '44px';
+  ring.style.height = '44px';
+  ring.style.setProperty('--pscale', scale);
+  ring.style.setProperty('--pdur', dur + 's');
+  layer.appendChild(ring);
+  setTimeout(() => ring.remove(), dur * 1000 + 80);
+}
+document.addEventListener('pointerdown', (e) => spawnPondRipple(e.clientX, e.clientY, 4.4, 0.85), { passive: true });
+let lastScrollRipple = 0;
+window.addEventListener('scroll', () => {
+  const now = Date.now();
+  if (now - lastScrollRipple > 200) {
+    lastScrollRipple = now;
+    spawnPondRipple(Math.round(window.innerWidth * (0.25 + Math.random() * 0.5)), Math.round(window.innerHeight * (0.3 + Math.random() * 0.4)), 5.0, 0.9);
+  }
+}, { passive: true });
+
 let token = localStorage.getItem('adm_token') || '';
 let restInfo = null, categories = [], menuItems = [];
 let knownOrderIds = null, alarmTimer = null, alarmRinging = false, audioCtx = null;
@@ -456,7 +542,6 @@ function toggleAdminTheme() {
 }
 applyAdminTheme(localStorage.getItem('adm_ui_mode') || 'dark');
 
-// Continuous Alarm
 function alarmToneOnce() {
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -467,12 +552,10 @@ function alarmToneOnce() {
       const gain = audioCtx.createGain();
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(freq, start);
-      gain.gain.setValueAtTime(0.9, start);
+      gain.gain.setValueAtTime(0.95, start);
       gain.gain.exponentialRampToValueAtTime(0.01, start + 0.15);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(start);
-      osc.stop(start + 0.16);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(start); osc.stop(start + 0.16);
     });
     if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 700]);
   } catch (_) {}
@@ -508,10 +591,12 @@ async function submitLogin() {
   const email = $('#loginEmail').value.trim().toLowerCase();
   const password = $('#loginPass').value;
   if (!email || !password) return alert('ইমেইল ও পাসওয়ার্ড দিন');
+  setTrailLoading(true);
   const r = await fetch(API + '/api/auth/login', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password })
   });
+  setTrailLoading(false);
   const d = await r.json();
   if (!r.ok) return alert(d.error || 'লগইন করা যায়নি');
   token = d.token; localStorage.setItem('adm_token', token); restInfo = d.restaurant;
@@ -525,10 +610,12 @@ async function submitSignup() {
   const password = $('#signupPass').value;
   const theme_id = $('#signupTheme').value;
   if (!email || !restaurant_name || !password) return alert('সব বাধ্যতামূলক তথ্য পূরণ করুন');
+  setTrailLoading(true);
   const r = await fetch(API + '/api/auth/signup', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, restaurant_name, phone, password, theme_id })
   });
+  setTrailLoading(false);
   const d = await r.json();
   if (!r.ok) return alert(d.error || 'সাইন আপ করা যায়নি');
   token = d.token; localStorage.setItem('adm_token', token); restInfo = d.restaurant;
@@ -538,10 +625,12 @@ async function submitSignup() {
 async function continueWithGoogle() {
   const email = ($('#googleEmailInput').value || $('#loginEmail').value || '').trim().toLowerCase();
   if (!email || !email.includes('@')) return alert('আপনার Google অ্যাকাউন্টের ইমেইল দিন');
+  setTrailLoading(true);
   const r = await fetch(API + '/api/auth/google', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email })
   });
+  setTrailLoading(false);
   const d = await r.json();
   if (!r.ok) return alert(d.error || 'Google লগইন ব্যর্থ হয়েছে');
   token = d.token; localStorage.setItem('adm_token', token); restInfo = d.restaurant;
@@ -588,7 +677,6 @@ function showTab(tab) {
 
 const ah = () => ({ Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' });
 
-// Security 6-digit Google Code
 function toggleSecurityFields() {
   const p = $('#secPurpose').value;
   $('#secFieldPassword').classList.toggle('hide', p !== 'password');
@@ -613,9 +701,11 @@ async function verifyGoogleAndUpdate() {
   if (purpose === 'restaurant_name') payload.new_restaurant_name = $('#secNewName').value.trim();
   if (purpose === 'restaurant_phone') payload.new_restaurant_phone = $('#secNewPhone').value.trim();
 
+  setTrailLoading(true);
   const r = await fetch(API + '/api/admin/security/verify-update', {
     method: 'POST', headers: ah(), body: JSON.stringify(payload)
   });
+  setTrailLoading(false);
   const d = await r.json();
   if (!r.ok) return alert(d.error || 'যাচাই করা যায়নি');
   restInfo = d.restaurant;
@@ -628,12 +718,14 @@ async function verifyGoogleAndUpdate() {
 
 function updateBannerInfo() {
   if (!restInfo) return;
+  const st = restInfo.settings || {};
+  const waNum = st.whatsapp_phone || restInfo.phone || '8801700000000';
   $('#hdrTitle').textContent = '🍽️ ' + restInfo.name;
   $('#restBannerName').textContent = restInfo.name;
   $('#restBannerSlug').textContent = ` (slug: ${restInfo.slug})`;
-  $('#restBannerGoogle').textContent = `Google ID: ${restInfo.email} · ফোন: ${restInfo.phone || 'সেট করা হয়নি'}`;
+  $('#restBannerGoogle').textContent = `Google ID: ${restInfo.email} · WhatsApp/ফোন: ${waNum}`;
   $('#secGoogleInfo').textContent = `সংযুক্ত Google ID: ${restInfo.email} — পরিবর্তন নিশ্চিত করতে এই Google ID-তে আসা ৬ সংখ্যার কোড দিন।`;
-  const waDigits = String((restInfo.settings && restInfo.settings.whatsapp_phone) || '8801700000000').replace(/\D/g, '') || '8801700000000';
+  const waDigits = String(waNum).replace(/\D/g, '') || '8801700000000';
   $('#adminWaLink').href = `https://wa.me/${waDigits}`;
 }
 
@@ -645,36 +737,38 @@ function hydrateSettingsForm() {
   $('#setAddr').value = restInfo.address || '';
   $('#setDeliveryCharge').value = st.delivery_charge ?? 0;
   $('#setTagline').value = restInfo.tagline || '';
-  $('#setWaPhone').value = st.whatsapp_phone || '8801700000000';
+  $('#setWaPhone').value = st.whatsapp_phone || restInfo.phone || '8801700000000';
 }
 
 async function saveSettings() {
+  const cleanWa = ($('#setWaPhone').value || '').trim();
   const payload = {
     address: $('#setAddr').value.trim(),
     tagline: $('#setTagline').value.trim(),
+    phone: cleanWa,
     settings: {
       theme_id: $('#setThemeId').value,
       dark_mode: $('#setDarkMode').value === 'true',
       delivery_charge: Number($('#setDeliveryCharge').value) || 0,
-      whatsapp_phone: $('#setWaPhone').value.trim()
+      whatsapp_phone: cleanWa
     }
   };
+  setTrailLoading(true);
   const r = await fetch(API + '/api/admin/profile', { method: 'PUT', headers: ah(), body: JSON.stringify(payload) });
+  setTrailLoading(false);
   const d = await r.json();
   if (!r.ok) return alert(d.error || 'সেটিংস সংরক্ষণ করা যায়নি');
   restInfo = d.restaurant;
   updateBannerInfo();
-  alert('✅ সেটিংস সংরক্ষণ হয়েছে!');
+  alert('✅ WhatsApp নম্বর ও সেটিংস সংরক্ষণ হয়েছে!');
 }
 
-// Menu Create + Edit + Picture Resize (800x800) & Change
 function renderFormMediaPreview(url, type) {
   if (!url) { $('#mPreviewWrap').innerHTML = ''; return; }
   $('#mPreviewWrap').innerHTML = type === 'video'
     ? `<video src="${esc(url)}" controls style="max-height:110px;border-radius:10px"></video>`
     : `<img src="${esc(url)}" alt="Preview" style="width:88px;height:88px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`;
 }
-
 function resizeImageTo800(file) {
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -694,17 +788,13 @@ function resizeImageTo800(file) {
     reader.readAsDataURL(file);
   });
 }
-
 async function handleMenuFileSelect(e) {
   const file = e.target.files && e.target.files[0];
   if (!file) return;
   if (file.type.startsWith('video/')) {
     $('#mMediaType').value = 'video';
     const reader = new FileReader();
-    reader.onload = (ev) => {
-      $('#mMediaUrl').value = ev.target.result;
-      renderFormMediaPreview(ev.target.result, 'video');
-    };
+    reader.onload = (ev) => { $('#mMediaUrl').value = ev.target.result; renderFormMediaPreview(ev.target.result, 'video'); };
     reader.readAsDataURL(file);
   } else {
     $('#mMediaType').value = 'image';
@@ -713,7 +803,6 @@ async function handleMenuFileSelect(e) {
     renderFormMediaPreview(resized, 'image');
   }
 }
-
 function startEditMenu(id) {
   const item = menuItems.find((x) => x.id === id);
   if (!item) return;
@@ -724,26 +813,19 @@ function startEditMenu(id) {
   $('#mMediaType').value = item.media_type || 'image';
   $('#mMediaUrl').value = item.media_url || '';
   $('#mDesc').value = item.description || '';
-  $('#mFormTitle').textContent = `✏️ খাবার এডিট করুন (#${item.name})`;
+  $('#mFormTitle').textContent = `✏️ খাবার এডিট করুন (${item.name})`;
   $('#mSaveBtn').textContent = 'পরিবর্তন সংরক্ষণ করুন';
   $('#mCancelEditBtn').classList.remove('hide');
   renderFormMediaPreview(item.media_url || '', item.media_type || 'image');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-
 function resetMenuForm() {
-  $('#editId').value = '';
-  $('#mName').value = '';
-  $('#mPrice').value = '';
-  $('#mMediaUrl').value = '';
-  $('#mFileInput').value = '';
-  $('#mDesc').value = '';
+  $('#editId').value = ''; $('#mName').value = ''; $('#mPrice').value = '';
+  $('#mMediaUrl').value = ''; $('#mFileInput').value = ''; $('#mDesc').value = '';
   $('#mFormTitle').textContent = '➕ নতুন খাবার যোগ করুন';
   $('#mSaveBtn').textContent = 'মেনুতে যোগ করুন';
   $('#mCancelEditBtn').classList.add('hide');
   $('#mPreviewWrap').innerHTML = '';
 }
-
 async function loadCategories() {
   const r = await fetch(API + '/api/admin/categories', { headers: { Authorization: 'Bearer ' + token } });
   if (!r.ok) return;
@@ -756,21 +838,17 @@ async function loadCategories() {
     </span>
   `).join('');
 }
-
 async function addCategory() {
   const name = $('#newCatName').value.trim();
   if (!name) return alert('ক্যাটাগরির নাম লিখুন');
   const r = await fetch(API + '/api/admin/categories', { method: 'POST', headers: ah(), body: JSON.stringify({ name }) });
   if (!r.ok) return alert('ক্যাটাগরি যোগ করা যায়নি');
-  $('#newCatName').value = '';
-  loadCategories();
+  $('#newCatName').value = ''; loadCategories();
 }
-
 async function delCategory(id) {
   await fetch(`${API}/api/admin/categories/${id}`, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
   loadCategories();
 }
-
 async function loadMenu() {
   const r = await fetch(API + '/api/admin/menu', { headers: { Authorization: 'Bearer ' + token } });
   if (!r.ok) return;
@@ -793,32 +871,25 @@ async function loadMenu() {
     </div>
   `).join('') : '<p class="mut">কোনো খাবার নেই।</p>';
 }
-
 async function saveMenu() {
   const editId = $('#editId').value.trim();
   const payload = {
-    name: $('#mName').value.trim(),
-    price: Number($('#mPrice').value),
-    category: $('#mCat').value,
-    media_type: $('#mMediaType').value,
-    media_url: $('#mMediaUrl').value.trim(),
-    description: $('#mDesc').value.trim()
+    name: $('#mName').value.trim(), price: Number($('#mPrice').value),
+    category: $('#mCat').value, media_type: $('#mMediaType').value,
+    media_url: $('#mMediaUrl').value.trim(), description: $('#mDesc').value.trim()
   };
-  const url = editId ? `${API}/api/admin/menu/${editId}` : `${API}/api/admin/menu`;
-  const method = editId ? 'PUT' : 'POST';
-  const r = await fetch(url, { method, headers: ah(), body: JSON.stringify(payload) });
+  const r = await fetch(editId ? `${API}/api/admin/menu/${editId}` : `${API}/api/admin/menu`, {
+    method: editId ? 'PUT' : 'POST', headers: ah(), body: JSON.stringify(payload)
+  });
   const d = await r.json();
   if (!r.ok) return alert(d.error || 'সংরক্ষণ করা যায়নি');
-  resetMenuForm();
-  loadMenu();
+  resetMenuForm(); loadMenu();
 }
-
 async function delMenu(id) {
   await fetch(`${API}/api/admin/menu/${id}`, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
   loadMenu();
 }
 
-// Orders + Alarm Detection
 async function loadOrders(silent = false) {
   const r = await fetch(API + '/api/orders', { headers: { Authorization: 'Bearer ' + token } });
   if (!r.ok) return;
@@ -827,7 +898,7 @@ async function loadOrders(silent = false) {
   if (!silent && knownOrderIds !== null) {
     const newOnes = ids.filter((id) => !knownOrderIds.includes(id));
     if (newOnes.length > 0) {
-      triggerAlarm(`🚨 নতুন অর্ডার এসেছে (#${bn(newOnes[0])})!`);
+      triggerAlarm(`🚨 নতুন অর্ডার এসেছে (#${bn(newOnes[0])})! Alarm Off না চাপলে বাজতে থাকবে।`);
     }
   }
   knownOrderIds = ids;
@@ -855,45 +926,96 @@ async function loadOrders(silent = false) {
     </div>
   `).join('') : '<div class="card"><p class="mut">এখনো কোনো অর্ডার আসেনি।</p></div>';
 }
-
 async function setOrderStatus(id, status) {
   await fetch(`${API}/api/order/${id}`, { method: 'PATCH', headers: ah(), body: JSON.stringify({ status }) });
   loadOrders(true);
 }
 
-// QR Generator (Wi-Fi Mixed + Color + Share + 1 QR Per Page Print)
-function saveQrPrefs() {
-  localStorage.setItem('qr_wifi_ssid', $('#qrWifiSsid').value);
-  localStorage.setItem('qr_wifi_pass', $('#qrWifiPass').value);
-  localStorage.setItem('qr_fg', $('#qrFgColor').value);
-  localStorage.setItem('qr_bg', $('#qrBgColor').value);
-}
+// QR Persistence + Wi-Fi Connect String + Share All
 function loadQrPrefs() {
-  if (localStorage.getItem('qr_wifi_ssid')) $('#qrWifiSsid').value = localStorage.getItem('qr_wifi_ssid');
-  if (localStorage.getItem('qr_wifi_pass')) $('#qrWifiPass').value = localStorage.getItem('qr_wifi_pass');
-  if (localStorage.getItem('qr_fg')) $('#qrFgColor').value = localStorage.getItem('qr_fg');
-  if (localStorage.getItem('qr_bg')) $('#qrBgColor').value = localStorage.getItem('qr_bg');
+  const slugKey = (restInfo && restInfo.slug) || 'default';
+  const st = (restInfo && restInfo.settings) || {};
+  $('#qrStart').value = localStorage.getItem('qr_start_' + slugKey) || st.qr_start || 1;
+  $('#qrEnd').value = localStorage.getItem('qr_end_' + slugKey) || st.qr_end || 6;
+  $('#qrWifiSsid').value = localStorage.getItem('qr_wifi_ssid_' + slugKey) || st.qr_wifi_ssid || '';
+  $('#qrWifiPass').value = localStorage.getItem('qr_wifi_pass_' + slugKey) || st.qr_wifi_pass || '';
+  $('#qrEncodeMode').value = localStorage.getItem('qr_mode_' + slugKey) || 'wifi';
+  $('#qrFgColor').value = localStorage.getItem('qr_fg_' + slugKey) || st.qr_fg || '#000000';
+  $('#qrBgColor').value = localStorage.getItem('qr_bg_' + slugKey) || st.qr_bg || '#ffffff';
 }
 
-function buildQrPayload(url, tableNo) {
-  const ssid = ($('#qrWifiSsid').value || '').trim() || ((restInfo && restInfo.name) || 'Restaurant_WiFi');
-  const pass = ($('#qrWifiPass').value || '').trim();
-  if (!pass) return url;
-  const wifiPart = `WIFI:T:WPA;S:${ssid};P:${pass};;`;
-  return `${url} | ${wifiPart} | Table:${tableNo}`;
-}
-
-async function shareQrItem(tableNo, url) {
+function saveAndRenderQRs() {
+  const slugKey = (restInfo && restInfo.slug) || 'default';
+  const start = parseInt($('#qrStart').value, 10) || 1;
+  const end = parseInt($('#qrEnd').value, 10) || 6;
   const ssid = ($('#qrWifiSsid').value || '').trim();
   const pass = ($('#qrWifiPass').value || '').trim();
-  const shareText = `টেবিল ${tableNo} মেনু লিংক: ${url}${pass ? `\nWi-Fi (${ssid || 'Restaurant'}): ${pass}` : ''}`;
+  const mode = $('#qrEncodeMode').value;
+  const fg = $('#qrFgColor').value || '#000000';
+  const bg = $('#qrBgColor').value || '#ffffff';
+
+  localStorage.setItem('qr_start_' + slugKey, String(start));
+  localStorage.setItem('qr_end_' + slugKey, String(end));
+  localStorage.setItem('qr_wifi_ssid_' + slugKey, ssid);
+  localStorage.setItem('qr_wifi_pass_' + slugKey, pass);
+  localStorage.setItem('qr_mode_' + slugKey, mode);
+  localStorage.setItem('qr_fg_' + slugKey, fg);
+  localStorage.setItem('qr_bg_' + slugKey, bg);
+
+  generateTableQRs();
+}
+
+function buildWifiConnectString(ssid, pass) {
+  const cleanSsid = String(ssid || '').replace(/([\\;,:"])/g, '\\$1');
+  const cleanPass = String(pass || '').replace(/([\\;,:"])/g, '\\$1');
+  if (!cleanSsid) return '';
+  if (!cleanPass) return `WIFI:T:nopass;S:${cleanSsid};;`;
+  return `WIFI:T:WPA;S:${cleanSsid};P:${cleanPass};H:false;;`;
+}
+
+function buildQrValue(menuUrl, tableNo) {
+  const ssid = ($('#qrWifiSsid').value || '').trim();
+  const pass = ($('#qrWifiPass').value || '').trim();
+  const mode = $('#qrEncodeMode').value;
+  const wifiStr = buildWifiConnectString(ssid, pass);
+
+  if (mode === 'wifi' && wifiStr) {
+    return wifiStr;
+  }
+  return wifiStr ? `${menuUrl} | ${wifiStr}` : menuUrl;
+}
+
+function getAllQrShareSummary() {
+  let start = parseInt($('#qrStart').value, 10) || 1;
+  let end = parseInt($('#qrEnd').value, 10) || 6;
+  if (start < 1) start = 1;
+  if (end < start) end = start;
+  if (end - start > 149) end = start + 149;
+
+  const s = (restInfo && restInfo.slug) || 'demo';
+  const base = getCustomerBaseUrl();
+  const ssid = ($('#qrWifiSsid').value || '').trim();
+  const pass = ($('#qrWifiPass').value || '').trim();
+
+  const lines = [`🍽️ ${(restInfo && restInfo.name) || 'Restaurant'} — Table QR Codes`];
+  if (ssid || pass) {
+    lines.push(`📶 Wi-Fi: ${ssid || 'Restaurant'} | Password: ${pass || 'Open'}`);
+  }
+  for (let t = start; t <= end; t++) {
+    lines.push(`টেবিল ${t}: ${base}?r=${encodeURIComponent(s)}&table=${t}`);
+  }
+  return lines.join('\n');
+}
+
+async function shareAllQRs() {
+  const summary = getAllQrShareSummary();
   if (navigator.share) {
     try {
-      await navigator.share({ title: `Table ${tableNo} QR`, text: shareText, url });
+      await navigator.share({ title: 'All Table QR Codes', text: summary });
       return;
     } catch (_) {}
   }
-  window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank', 'noopener,noreferrer');
+  window.open(`https://wa.me/?text=${encodeURIComponent(summary)}`, '_blank', 'noopener,noreferrer');
 }
 
 function generateTableQRs() {
@@ -907,14 +1029,16 @@ function generateTableQRs() {
 
   const fg = $('#qrFgColor').value || '#000000';
   const bg = $('#qrBgColor').value || '#ffffff';
+  const ssid = ($('#qrWifiSsid').value || '').trim();
   const pass = ($('#qrWifiPass').value || '').trim();
+  const mode = $('#qrEncodeMode').value;
   const s = (restInfo && restInfo.slug) || 'demo';
   const base = getCustomerBaseUrl();
   sheet.innerHTML = '';
 
   for (let t = start; t <= end; t++) {
-    const url = `${base}?r=${encodeURIComponent(s)}&table=${t}`;
-    const payload = buildQrPayload(url, t);
+    const menuUrl = `${base}?r=${encodeURIComponent(s)}&table=${t}`;
+    const qrText = buildQrValue(menuUrl, t);
     const card = document.createElement('div');
     card.className = 'qr-card';
     card.style.background = bg;
@@ -922,15 +1046,14 @@ function generateTableQRs() {
     card.innerHTML = `
       <h3 style="margin:0;color:${esc(fg)}">টেবিল ${bn(t)}</h3>
       <div class="qr-box" id="qr-${t}" style="background:${esc(bg)}"></div>
-      <div class="mut" style="color:${esc(fg)};opacity:.85">${pass ? '📶 Wi-Fi পাসওয়ার্ড যুক্ত আছে' : '🔗 টেবিল মেনু QR'}</div>
-      <div class="mut" style="font-size:.75rem;word-break:break-all;color:${esc(fg)};opacity:.75">${esc(url)}</div>
-      <button class="btn btn-sm no-print" type="button" onclick="shareQrItem(${t}, '${esc(url)}')">📤 Share QR</button>
+      <div class="mut" style="color:${esc(fg)};opacity:.88">${mode === 'wifi' && ssid ? `📶 Wi-Fi Auto-Connect: ${esc(ssid)}` : '🔗 Table Menu QR'}</div>
+      <div class="mut" style="font-size:.75rem;word-break:break-all;color:${esc(fg)};opacity:.78">${esc(menuUrl)}</div>
     `;
     sheet.appendChild(card);
     new QRCode(card.querySelector(`#qr-${t}`), {
-      text: payload,
-      width: 164,
-      height: 164,
+      text: qrText,
+      width: 170,
+      height: 170,
       colorDark: fg,
       colorLight: bg
     });
@@ -950,18 +1073,24 @@ async function loadAdminReviews() {
 }
 
 async function loadProfileAndAll() {
-  const r = await fetch(API + '/api/admin/profile', { headers: { Authorization: 'Bearer ' + token } });
-  if (r.status === 401) { token = ''; localStorage.removeItem('adm_token'); return; }
-  restInfo = await r.json();
-  updateBannerInfo();
-  hydrateSettingsForm();
-  await Promise.all([loadOrders(true), loadCategories(), loadMenu(), loadAdminReviews()]);
-  generateTableQRs();
+  setTrailLoading(true);
+  try {
+    const r = await fetch(API + '/api/admin/profile', { headers: { Authorization: 'Bearer ' + token } });
+    if (r.status === 401) { token = ''; localStorage.removeItem('adm_token'); return; }
+    restInfo = await r.json();
+    updateBannerInfo();
+    hydrateSettingsForm();
+    loadQrPrefs();
+    await Promise.all([loadOrders(true), loadCategories(), loadMenu(), loadAdminReviews()]);
+    generateTableQRs();
+  } finally {
+    setTrailLoading(false);
+  }
 }
 
 if (token) {
   enterDash();
-  setInterval(() => { if (token) loadOrders(false); }, 5000);
+  setInterval(() => { if (token) loadOrders(false); }, 3000);
 }
 </script>
 </body>
