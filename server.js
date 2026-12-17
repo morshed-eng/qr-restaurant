@@ -61,48 +61,13 @@ const slugify = (s) => String(s || '').trim().toLowerCase().replace(/[^a-z0-9]+/
 const generateCode6 = () => String(crypto.randomInt(100000, 999999));
 
 const THEME_CATALOG = [
-  {
-    id: 'warm-cozy',
-    name: 'Theme 1: Warm & Cozy (Desi / Khawar Hotel)',
-    brandDefault: 'Khawar Hotel — Shuddho Deshi Khabar',
-    swatches: { primary: '#C0392B', secondary: '#E67E22', accent: '#F39C12', bg: '#FFF8E7', text: '#3E2723' }
-  },
-  {
-    id: 'classic-fine-dining',
-    name: 'Theme 2: Classic Fine Dining',
-    brandDefault: 'Maison Dorée — Fine Dining',
-    swatches: { primary: '#1A1A1A', secondary: '#8B0000', accent: '#D4AF37', bg: '#F5F0E6', text: '#2C2C2C' }
-  },
-  {
-    id: 'fresh-organic',
-    name: 'Theme 3: Fresh & Organic (Healthy/Café)',
-    brandDefault: 'Verdant Leaf — Organic Café',
-    swatches: { primary: '#2E7D32', secondary: '#81C784', accent: '#FFC107', bg: '#FAFAF5', text: '#263238' }
-  },
-  {
-    id: 'modern-fast-food',
-    name: 'Theme 4: Modern Fast Food (Trendy)',
-    brandDefault: 'Crisp & Crave — Street Kitchen',
-    swatches: { primary: '#FF5722', secondary: '#FFC107', accent: '#212121', bg: '#FFFFFF', text: '#212121' }
-  },
-  {
-    id: 'seafood-coastal',
-    name: 'Theme 5: Seafood / Coastal',
-    brandDefault: 'Blue Tide — Coastal Grill',
-    swatches: { primary: '#0077B6', secondary: '#00B4D8', accent: '#FFB703', bg: '#F1F9FF', text: '#023E8A' }
-  },
-  {
-    id: 'coffee-bakery',
-    name: 'Theme 6: Coffee Shop / Bakery',
-    brandDefault: 'Roast & Crumb — Artisan Bakery',
-    swatches: { primary: '#6F4E37', secondary: '#C8A27A', accent: '#E8D5B7', bg: '#FDF6EC', text: '#3E2723' }
-  },
-  {
-    id: 'asian-sushi',
-    name: 'Theme 7: Asian / Sushi (Minimal)',
-    brandDefault: 'Kuro & Hana — Minimal Sushi',
-    swatches: { primary: '#2C2C2C', secondary: '#E63946', accent: '#A8DADC', bg: '#F1FAEE', text: '#1D3557' }
-  }
+  { id: 'warm-cozy', name: 'Theme 1: Warm & Cozy (Desi / Khawar Hotel)', swatches: { primary: '#C0392B', secondary: '#E67E22', accent: '#F39C12', bg: '#FFF8E7', text: '#3E2723' } },
+  { id: 'classic-fine-dining', name: 'Theme 2: Classic Fine Dining', swatches: { primary: '#1A1A1A', secondary: '#8B0000', accent: '#D4AF37', bg: '#F5F0E6', text: '#2C2C2C' } },
+  { id: 'fresh-organic', name: 'Theme 3: Fresh & Organic (Healthy/Café)', swatches: { primary: '#2E7D32', secondary: '#81C784', accent: '#FFC107', bg: '#FAFAF5', text: '#263238' } },
+  { id: 'modern-fast-food', name: 'Theme 4: Modern Fast Food (Trendy)', swatches: { primary: '#FF5722', secondary: '#FFC107', accent: '#212121', bg: '#FFFFFF', text: '#212121' } },
+  { id: 'seafood-coastal', name: 'Theme 5: Seafood / Coastal', swatches: { primary: '#0077B6', secondary: '#00B4D8', accent: '#FFB703', bg: '#F1F9FF', text: '#023E8A' } },
+  { id: 'coffee-bakery', name: 'Theme 6: Coffee Shop / Bakery', swatches: { primary: '#6F4E37', secondary: '#C8A27A', accent: '#E8D5B7', bg: '#FDF6EC', text: '#3E2723' } },
+  { id: 'asian-sushi', name: 'Theme 7: Asian / Sushi (Minimal)', swatches: { primary: '#2C2C2C', secondary: '#E63946', accent: '#A8DADC', bg: '#F1FAEE', text: '#1D3557' } }
 ];
 
 const DEFAULT_SETTINGS = {
@@ -111,20 +76,18 @@ const DEFAULT_SETTINGS = {
   currency: '৳',
   delivery_charge: 0,
   menu_img_size: '1 / 1',
-  banner_size: 'medium',
   accept_orders: true,
   whatsapp_phone: '8801700000000',
   whatsapp_name: 'Khawar Hotel Support',
-  google_url: 'https://accounts.google.com',
-  facebook_url: 'https://www.facebook.com',
-  gmail_url: 'https://mail.google.com',
-  hours: 'প্রতিদিন সকাল ৮:০০ – রাত ১১:০০',
-  about_text: 'তাজা উপকরণ, পরিচ্ছন্ন রান্নাঘর এবং আন্তরিক আতিথেয়তায় আমরা প্রতিটি খাবার তৈরি করি।',
-  about_image: '',
+  qr_start: 1,
+  qr_end: 6,
+  qr_fg: '#000000',
+  qr_bg: '#ffffff',
+  qr_wifi_ssid: '',
+  qr_wifi_pass: '',
   ad_active: true,
   ad_badge: 'COMBO DEAL',
   ad_title: 'ফ্যামিলি প্যাক ও স্পেশাল কম্বো অফারে ১৫% সাশ্রয়!',
-  ad_link: '',
   ad_media: '',
   help_guide: {
     enabled: true,
@@ -315,7 +278,7 @@ async function seedStarterDataForRestaurant(restaurantId, brandName) {
 
 async function createSession(restaurantId) {
   const token = crypto.randomBytes(32).toString('hex');
-  const expiresAt = Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 30;
+  const expiresAt = Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 365;
   await run('INSERT INTO sessions (token, restaurant_id, expires_at) VALUES (?, ?, ?)', [token, restaurantId, expiresAt]);
   return token;
 }
@@ -368,7 +331,7 @@ async function dispatchGoogleVerificationCode(toEmail, code, purposeLabel) {
           from: FROM_EMAIL,
           to: [toEmail],
           subject: `রেস্টুরেন্ট সিকিউরিটি কোড: ${code}`,
-          html: `<p>আপনার রেস্টুরেন্ট অ্যাকাউন্টে (${purposeLabel}) পরিবর্তনের জন্য ৬ সংখ্যার ভেরিফিকেশন কোড হলো: <b>${code}</b></p><p>এই কোডটি ১০ মিনিটের জন্য বৈধ।</p>`
+          html: `<p>আপনার রেস্টুরেন্ট অ্যাকাউন্টে (${purposeLabel}) পরিবর্তনের জন্য ৬ সংখ্যার ভেরিফিকেশন কোড হলো: <b>${code}</b></p>`
         })
       });
     } catch (_) {}
@@ -424,7 +387,7 @@ app.post('/api/auth/signup', async (req, res) => {
     }
 
     const now = Math.floor(Date.now() / 1000);
-    const initSettings = { ...DEFAULT_SETTINGS, theme_id: themeId, whatsapp_name: `${restaurantName} Support` };
+    const initSettings = { ...DEFAULT_SETTINGS, theme_id: themeId, whatsapp_phone: phone.replace(/\D/g, '') || '8801700000000', whatsapp_name: `${restaurantName} Support` };
     const ins = await run(
       `INSERT INTO restaurants (slug, name, email, google_sub, auth_provider, password_hash, phone, address, tagline, settings_json, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -583,7 +546,7 @@ app.put('/api/admin/profile', authAdmin, async (req, res) => {
 
     const name = typeof req.body.name === 'string' && req.body.name.trim() ? req.body.name.trim() : req.restaurant.name;
     const address = typeof req.body.address === 'string' ? req.body.address.trim() : req.restaurant.address;
-    const phone = typeof req.body.phone === 'string' ? req.body.phone.trim() : req.restaurant.phone;
+    const phone = typeof req.body.phone === 'string' ? req.body.phone.trim() : (mergedSettings.whatsapp_phone || req.restaurant.phone);
     const tagline = typeof req.body.tagline === 'string' ? req.body.tagline.trim() : req.restaurant.tagline;
 
     await run('UPDATE restaurants SET name = ?, address = ?, phone = ?, tagline = ?, settings_json = ? WHERE id = ?', [name, address, phone, tagline, JSON.stringify(mergedSettings), req.restaurant.id]);
@@ -602,7 +565,7 @@ app.get('/api/menu', async (req, res) => {
 
     const categories = await all('SELECT id, name, sort_order FROM categories WHERE restaurant_id = ? ORDER BY sort_order ASC, id ASC', [rest.id]);
     const items = await all('SELECT * FROM menu_items WHERE restaurant_id = ? AND available = 1 ORDER BY id DESC', [rest.id]);
-    const reviews = await all('SELECT id, rating, customer_name, comment, created_at FROM reviews WHERE restaurant_id = ? ORDER BY id DESC LIMIT 30', [rest.id]);
+    const reviews = await all('SELECT id, rating, customer_name, comment, created_at FROM reviews WHERE restaurant_id = ? ORDER BY id DESC LIMIT 50', [rest.id]);
 
     res.json({
       restaurant: formatRestaurantPublic(rest),
@@ -714,7 +677,7 @@ app.post('/api/otp/verify', async (req, res) => {
 app.post('/api/order', async (req, res) => {
   try {
     const slug = String(req.body.restaurant || 'demo').trim().toLowerCase();
-    const rest = await get('SELECT * FROM restaurants WHERE slug = ?', [slug]);
+    const rest = await get('SELECT * FROM restaurants WHERE slug = ?', [slug]) || await get('SELECT * FROM restaurants WHERE slug = ?', ['demo']);
     if (!rest) return res.status(404).json({ error: 'রেস্টুরেন্ট পাওয়া যায়নি' });
 
     const cfg = mergeSettings(rest.settings_json);
@@ -725,16 +688,11 @@ app.post('/api/order', async (req, res) => {
     const customerName = String(req.body.customer_name || '').trim();
     const customerPhone = orderType === 'dine-in' ? '' : String(req.body.customer_phone || '').trim();
     const deliveryAddress = orderType === 'parcel' ? String(req.body.delivery_address || '').trim() : '';
-    const bookingDate = String(req.body.booking_date || '').trim();
-    const bookingTime = String(req.body.booking_time || '').trim();
-    const guests = Math.max(1, Number(req.body.guests) || 1);
     const note = String(req.body.note || '').trim();
     const sessionKey = String(req.body.session_key || '').trim();
     const reqItems = Array.isArray(req.body.items) ? req.body.items : [];
 
-    if (orderType === 'dine-in' && tableNo <= 0) return res.status(400).json({ error: 'টেবিল নম্বর প্রয়োজন' });
     if (orderType === 'parcel' && (!customerName || !customerPhone)) return res.status(400).json({ error: 'পার্সেলের জন্য নাম ও মোবাইল নম্বর দিন' });
-    if (orderType === 'booking' && (!customerName || !bookingDate || !bookingTime)) return res.status(400).json({ error: 'বুকিংয়ের জন্য নাম, তারিখ ও সময় দিন' });
 
     const resolvedItems = [];
     let subtotal = 0;
@@ -748,7 +706,7 @@ app.post('/api/order', async (req, res) => {
       }
     }
 
-    if (orderType !== 'booking' && resolvedItems.length === 0) return res.status(400).json({ error: 'অন্তত একটি খাবার নির্বাচন করুন' });
+    if (resolvedItems.length === 0) return res.status(400).json({ error: 'অন্তত একটি খাবার নির্বাচন করুন' });
 
     const deliveryCharge = (orderType === 'parcel' && resolvedItems.length > 0) ? (Number(cfg.delivery_charge) || 0) : 0;
     const total = Math.round((subtotal + deliveryCharge) * 100) / 100;
@@ -756,8 +714,8 @@ app.post('/api/order', async (req, res) => {
 
     const ins = await run(
       `INSERT INTO orders (restaurant_id, order_type, table_no, customer_name, customer_phone, delivery_address, delivery_eta, booking_date, booking_time, guests, note, session_key, items_json, subtotal, delivery_charge, total, status, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, '', ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
-      [rest.id, orderType, tableNo, customerName, customerPhone, deliveryAddress, bookingDate, bookingTime, guests, note, sessionKey, JSON.stringify(resolvedItems), subtotal, deliveryCharge, total, now]
+       VALUES (?, ?, ?, ?, ?, ?, '', '', '', 1, ?, ?, ?, ?, ?, ?, 'pending', ?)`,
+      [rest.id, orderType, tableNo, customerName, customerPhone, deliveryAddress, note, sessionKey, JSON.stringify(resolvedItems), subtotal, deliveryCharge, total, now]
     );
 
     res.status(201).json({ id: ins.id, subtotal, delivery_charge: deliveryCharge, total });
@@ -829,22 +787,17 @@ app.patch('/api/order/:id', authAdmin, async (req, res) => {
   res.json({ ok: true });
 });
 
-app.delete('/api/order/:id', authAdmin, async (req, res) => {
-  await run('DELETE FROM orders WHERE id = ? AND restaurant_id = ?', [req.params.id, req.restaurant.id]);
-  res.json({ ok: true });
-});
-
 app.get('/api/reviews', async (req, res) => {
   const slug = String(req.query.r || 'demo').trim().toLowerCase();
   const rest = await get('SELECT id FROM restaurants WHERE slug = ?', [slug]);
   if (!rest) return res.json([]);
-  const rows = await all('SELECT id, rating, customer_name, comment, created_at FROM reviews WHERE restaurant_id = ? ORDER BY id DESC LIMIT 50', [rest.id]);
+  const rows = await all('SELECT id, rating, customer_name, comment, created_at FROM reviews WHERE restaurant_id = ? ORDER BY id DESC LIMIT 100', [rest.id]);
   res.json(rows);
 });
 
 app.post('/api/reviews', async (req, res) => {
   const slug = String(req.body.restaurant || 'demo').trim().toLowerCase();
-  const rest = await get('SELECT id FROM restaurants WHERE slug = ?', [slug]);
+  const rest = await get('SELECT id FROM restaurants WHERE slug = ?', [slug]) || await get('SELECT id FROM restaurants WHERE slug = ?', ['demo']);
   if (!rest) return res.status(404).json({ error: 'রেস্টুরেন্ট পাওয়া যায়নি' });
 
   const rating = Math.min(5, Math.max(1, parseInt(req.body.rating, 10) || 5));
