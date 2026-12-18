@@ -10,13 +10,14 @@ const DB_PATH = process.env.DB_PATH || './restaurant.db';
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
 const RESEND_API_KEY = process.env.RESEND_API_KEY || '';
 const FROM_EMAIL = process.env.FROM_EMAIL || 'onboarding@resend.dev';
+const SUPER_ADMIN_KEY = process.env.SUPER_ADMIN_KEY || 'CHANGE_ME_SUPER_ADMIN_KEY';
 
 const googleClient = GOOGLE_CLIENT_ID ? new OAuth2Client(GOOGLE_CLIENT_ID) : null;
 
 app.use(cors({
   origin: '*',
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Super-Admin-Key']
 }));
 app.options('*', cors());
 app.use(express.json({ limit: '260mb' }));
@@ -42,7 +43,7 @@ app.use((req, res, next) => {
       if (v.resetAt < now) rateBuckets.delete(k);
     }
   }
-  if (bucket.count > 180) {
+  if (bucket.count > 240) {
     return res.status(429).json({ error: 'Too many requests, please slow down' });
   }
   next();
@@ -77,6 +78,18 @@ const all = (sql, params = []) => new Promise((resolve, reject) => {
   });
 });
 
+// SSE Live Broadcast Hub (no-refresh live updates)
+const sseClients = new Map(); // slug -> Set(res)
+function broadcastLive(slug, eventName, data) {
+  const key = String(slug || 'demo').toLowerCase();
+  const set = sseClients.get(key);
+  if (!set) return;
+  const payload = `event: ${eventName}\ndata: ${JSON.stringify(data)}\n\n`;
+  for (const res of set) {
+    try { res.write(payload); } catch (_) {}
+  }
+}
+
 const hashPassword = (pw) => {
   const salt = crypto.randomBytes(16).toString('hex');
   const derived = crypto.scryptSync(String(pw), salt, 64).toString('hex');
@@ -95,6 +108,13 @@ const verifyPassword = (pw, stored) => {
 const normalizeEmail = (e) => String(e || '').trim().toLowerCase();
 const slugify = (s) => String(s || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36);
 const generateCode6 = () => String(crypto.randomInt(100000, 999999));
+
+const SAAS_PLANS = {
+  trial: { id: 'trial', name: 'Free Trial (14 Days)', monthly_bdt: 0, yearly_bdt: 0, staff_limit: 2, branches: 1, reports: 'Basic' },
+  starter: { id: 'starter', name: 'Starter', monthly_bdt: 499, yearly_bdt: 4990, staff_limit: 2, branches: 1, reports: 'Basic' },
+  pro: { id: 'pro', name: 'Pro', monthly_bdt: 999, yearly_bdt: 9990, staff_limit: 5, branches: 1, reports: 'Advanced' },
+  business: { id: 'business', name: 'Business', monthly_bdt: 1999, yearly_bdt: 19990, staff_limit: 9999, branches: 9999, reports: 'Advanced' }
+};
 
 const THEME_CATALOG = [
   { id: 'warm-cozy', name: 'Theme 1: Warm & Cozy (Desi / Khawar Hotel)', swatches: { primary: '#C0392B', secondary: '#E67E22', accent: '#F39C12', bg: '#FFF8E7', text: '#3E2723' } },
@@ -121,6 +141,7 @@ const DEFAULT_SETTINGS = {
   qr_bg: '#ffffff',
   qr_wifi_ssid: '',
   qr_wifi_pass: '',
+  qr_mode: 'dual',
   ad_active: true,
   ad_badge: 'COMBO DEAL',
   ad_title: 'ফ্যামিলি প্যাক ও স্পেশাল কম্বো অফারে ১৫% সাশ্রয়!',
@@ -165,6 +186,31 @@ function mergeSettings(raw) {
   return merged;
 }
 
+function computeEffectiveSubscription(rest) {
+  const now = Math.floor(Date.now() / 1000);
+  const expiresAt = Number(rest.plan_expires_at) || 0;
+  let status = rest.subscription_status || 'trial';
+  if (status === 'active' || status === 'trial') {
+    if (expiresAt > 0 && expiresAt < now) status = 'expired';
+  }
+  const planId = SAAS_PLANS[rest.plan_id] ? rest.plan_id : 'trial';
+  return {
+    plan_id: planId,
+    plan_name: SAAS_PLANS[planId].name,
+    billing_cycle: rest.billing_cycle || 'trial',
+    status,
+    expires_at: expiresAt,
+    can_accept_orders: status !== 'expired' && status !== 'suspended'
+  };
+}
+
+async function ensureColumn(table, col, def) {
+  const cols = await all(`PRAGMA table_info(${table})`);
+  if (!cols.some((c) => c.name === col)) {
+    await run(`ALTER TABLE ${table} ADD COLUMN ${col} ${def}`);
+  }
+}
+
 async function initDb() {
   await run(`CREATE TABLE IF NOT EXISTS restaurants (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -178,7 +224,31 @@ async function initDb() {
     address TEXT DEFAULT '',
     tagline TEXT DEFAULT 'শুদ্ধ দেশি খাবার ও আন্তরিক সেবা',
     settings_json TEXT DEFAULT '{}',
+    plan_id TEXT DEFAULT 'trial',
+    billing_cycle TEXT DEFAULT 'trial',
+    subscription_status TEXT DEFAULT 'trial',
+    plan_expires_at INTEGER DEFAULT 0,
     created_at INTEGER NOT NULL
+  )`);
+
+  await ensureColumn('restaurants', 'plan_id', "TEXT DEFAULT 'trial'");
+  await ensureColumn('restaurants', 'billing_cycle', "TEXT DEFAULT 'trial'");
+  await ensureColumn('restaurants', 'subscription_status', "TEXT DEFAULT 'trial'");
+  await ensureColumn('restaurants', 'plan_expires_at', 'INTEGER DEFAULT 0');
+
+  await run(`CREATE TABLE IF NOT EXISTS invoices (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    invoice_no TEXT UNIQUE NOT NULL,
+    restaurant_id INTEGER NOT NULL,
+    plan_id TEXT NOT NULL,
+    billing_cycle TEXT NOT NULL,
+    amount_bdt REAL NOT NULL,
+    payment_method TEXT DEFAULT 'manual',
+    status TEXT DEFAULT 'pending',
+    tx_ref TEXT DEFAULT '',
+    created_at INTEGER NOT NULL,
+    paid_at INTEGER DEFAULT 0,
+    FOREIGN KEY (restaurant_id) REFERENCES restaurants(id) ON DELETE CASCADE
   )`);
 
   await run(`CREATE TABLE IF NOT EXISTS sessions (
@@ -267,13 +337,15 @@ async function initDb() {
   await run('CREATE INDEX IF NOT EXISTS idx_orders_rest_id ON orders(restaurant_id, id DESC)');
   await run('CREATE INDEX IF NOT EXISTS idx_orders_session ON orders(restaurant_id, session_key, id DESC)');
   await run('CREATE INDEX IF NOT EXISTS idx_reviews_rest_id ON reviews(restaurant_id, id DESC)');
+  await run('CREATE INDEX IF NOT EXISTS idx_invoices_rest ON invoices(restaurant_id, id DESC)');
 
   const demo = await get('SELECT id FROM restaurants WHERE slug = ?', ['demo']);
   if (!demo) {
     const now = Math.floor(Date.now() / 1000);
+    const trialEnd = now + 60 * 60 * 24 * 365;
     const ins = await run(
-      `INSERT INTO restaurants (slug, name, email, google_sub, auth_provider, password_hash, phone, address, tagline, settings_json, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO restaurants (slug, name, email, google_sub, auth_provider, password_hash, phone, address, tagline, settings_json, plan_id, billing_cycle, subscription_status, plan_expires_at, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pro', 'yearly', 'active', ?, ?)`,
       [
         'demo',
         'Khawar Hotel — Shuddho Deshi Khabar',
@@ -285,6 +357,7 @@ async function initDb() {
         'আমিরাবাদ, চট্টগ্রাম, বাংলাদেশ',
         'শুদ্ধ দেশি খাবার, গরম কাবাব ও বিরিয়ানির আসল স্বাদ',
         JSON.stringify(DEFAULT_SETTINGS),
+        trialEnd,
         now
       ]
     );
@@ -349,6 +422,14 @@ async function authAdmin(req, res, next) {
   }
 }
 
+function authSuperAdmin(req, res, next) {
+  const key = String(req.headers['x-super-admin-key'] || '').trim();
+  if (!key || key !== SUPER_ADMIN_KEY) {
+    return res.status(403).json({ error: 'Unauthorized Super Admin key' });
+  }
+  next();
+}
+
 async function verifyGoogleTokenOrPayload({ idToken, email, name, googleSub }) {
   if (googleClient && idToken) {
     const ticket = await googleClient.verifyIdToken({ idToken, audience: GOOGLE_CLIENT_ID });
@@ -395,6 +476,7 @@ function formatRestaurantPublic(rest) {
     phone: rest.phone || '',
     address: rest.address || '',
     tagline: rest.tagline || '',
+    subscription: computeEffectiveSubscription(rest),
     settings: mergeSettings(rest.settings_json)
   };
 }
@@ -408,7 +490,24 @@ function formatRestaurantAdmin(rest) {
   };
 }
 
-app.get('/api/themes', (req, res) => res.json({ themes: THEME_CATALOG }));
+// SSE live stream (no-refresh live updates)
+app.get('/api/stream', (req, res) => {
+  const slug = String(req.query.r || 'demo').trim().toLowerCase();
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+  res.flushHeaders?.();
+  if (!sseClients.has(slug)) sseClients.set(slug, new Set());
+  sseClients.get(slug).add(res);
+  res.write(`event: connected\ndata: ${JSON.stringify({ slug })}\n\n`);
+  const ping = setInterval(() => { try { res.write(': ping\n\n'); } catch (_) {} }, 25000);
+  req.on('close', () => {
+    clearInterval(ping);
+    sseClients.get(slug)?.delete(res);
+  });
+});
+
+app.get('/api/themes', (req, res) => res.json({ themes: THEME_CATALOG, plans: SAAS_PLANS }));
 
 app.post('/api/auth/signup', async (req, res) => {
   try {
@@ -435,11 +534,12 @@ app.post('/api/auth/signup', async (req, res) => {
     }
 
     const now = Math.floor(Date.now() / 1000);
+    const trialExpires = now + 60 * 60 * 24 * 14; // 14-day Free Trial
     const initSettings = { ...DEFAULT_SETTINGS, theme_id: themeId, whatsapp_phone: phone.replace(/\D/g, '') || '8801700000000', whatsapp_name: `${restaurantName} Support` };
     const ins = await run(
-      `INSERT INTO restaurants (slug, name, email, google_sub, auth_provider, password_hash, phone, address, tagline, settings_json, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [finalSlug, restaurantName, email, '', 'email', hashPassword(password), phone, address, 'তাজা খাবার ও আন্তরিক সেবা', JSON.stringify(initSettings), now]
+      `INSERT INTO restaurants (slug, name, email, google_sub, auth_provider, password_hash, phone, address, tagline, settings_json, plan_id, billing_cycle, subscription_status, plan_expires_at, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'trial', 'trial', 'trial', ?, ?)`,
+      [finalSlug, restaurantName, email, '', 'email', hashPassword(password), phone, address, 'তাজা খাবার ও আন্তরিক সেবা', JSON.stringify(initSettings), trialExpires, now]
     );
     await seedStarterDataForRestaurant(ins.id, restaurantName);
     const rest = await get('SELECT * FROM restaurants WHERE id = ?', [ins.id]);
@@ -489,11 +589,12 @@ app.post('/api/auth/google', async (req, res) => {
         finalSlug = `${baseSlug}-${counter}`;
       }
       const now = Math.floor(Date.now() / 1000);
+      const trialExpires = now + 60 * 60 * 24 * 14;
       const initSettings = { ...DEFAULT_SETTINGS, whatsapp_name: `${brandName} Support` };
       const ins = await run(
-        `INSERT INTO restaurants (slug, name, email, google_sub, auth_provider, password_hash, phone, address, tagline, settings_json, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [finalSlug, brandName, gUser.email, gUser.googleSub, 'google', null, '', '', 'স্বাগতম! আমাদের মেনু থেকে অর্ডার করুন', JSON.stringify(initSettings), now]
+        `INSERT INTO restaurants (slug, name, email, google_sub, auth_provider, password_hash, phone, address, tagline, settings_json, plan_id, billing_cycle, subscription_status, plan_expires_at, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'trial', 'trial', 'trial', ?, ?)`,
+        [finalSlug, brandName, gUser.email, gUser.googleSub, 'google', null, '', '', 'স্বাগতম! আমাদের মেনু থেকে অর্ডার করুন', JSON.stringify(initSettings), trialExpires, now]
       );
       await seedStarterDataForRestaurant(ins.id, brandName);
       rest = await get('SELECT * FROM restaurants WHERE id = ?', [ins.id]);
@@ -508,6 +609,112 @@ app.post('/api/auth/google', async (req, res) => {
   } catch (err) {
     res.status(400).json({ error: err.message || 'Google লগইন ব্যর্থ হয়েছে' });
   }
+});
+
+// Subscription & Invoices (Restaurant Admin)
+app.get('/api/admin/subscription', authAdmin, async (req, res) => {
+  const invoices = await all('SELECT * FROM invoices WHERE restaurant_id = ? ORDER BY id DESC LIMIT 30', [req.restaurant.id]);
+  res.json({
+    plans: SAAS_PLANS,
+    subscription: computeEffectiveSubscription(req.restaurant),
+    invoices
+  });
+});
+
+app.post('/api/admin/subscription/checkout', authAdmin, async (req, res) => {
+  const planId = ['starter', 'pro', 'business'].includes(req.body.plan_id) ? req.body.plan_id : 'starter';
+  const cycle = req.body.billing_cycle === 'yearly' ? 'yearly' : 'monthly';
+  const method = String(req.body.payment_method || 'bkash').trim();
+  const plan = SAAS_PLANS[planId];
+  const amount = cycle === 'yearly' ? plan.yearly_bdt : plan.monthly_bdt;
+  const now = Math.floor(Date.now() / 1000);
+  const invNo = `INV-${now}-${crypto.randomInt(100, 999)}`;
+  const ins = await run(
+    'INSERT INTO invoices (invoice_no, restaurant_id, plan_id, billing_cycle, amount_bdt, payment_method, status, tx_ref, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    [invNo, req.restaurant.id, planId, cycle, amount, method, 'pending', '', now]
+  );
+  res.status(201).json({ id: ins.id, invoice_no: invNo, amount_bdt: amount, status: 'pending' });
+});
+
+app.post('/api/admin/subscription/confirm-demo', authAdmin, async (req, res) => {
+  const invoiceId = Number(req.body.invoice_id);
+  const txRef = String(req.body.tx_ref || `TX-${Date.now()}`).trim();
+  const inv = await get('SELECT * FROM invoices WHERE id = ? AND restaurant_id = ?', [invoiceId, req.restaurant.id]);
+  if (!inv) return res.status(404).json({ error: 'Invoice পাওয়া যায়নি' });
+  const now = Math.floor(Date.now() / 1000);
+  const days = inv.billing_cycle === 'yearly' ? 365 : 30;
+  const base = Math.max(now, Number(req.restaurant.plan_expires_at) || 0);
+  const newExpires = base + days * 86400;
+
+  await run("UPDATE invoices SET status = 'paid', tx_ref = ?, paid_at = ? WHERE id = ?", [txRef, now, inv.id]);
+  await run("UPDATE restaurants SET plan_id = ?, billing_cycle = ?, subscription_status = 'active', plan_expires_at = ? WHERE id = ?", [inv.plan_id, inv.billing_cycle, newExpires, req.restaurant.id]);
+  invalidateMenuCache(req.restaurant.slug);
+  const updated = await get('SELECT * FROM restaurants WHERE id = ?', [req.restaurant.id]);
+  broadcastLive(req.restaurant.slug, 'subscription', computeEffectiveSubscription(updated));
+  res.json({ ok: true, subscription: computeEffectiveSubscription(updated) });
+});
+
+// Super Admin APIs
+app.get('/api/super/overview', authSuperAdmin, async (req, res) => {
+  const rests = await all('SELECT * FROM restaurants ORDER BY id DESC');
+  const invoices = await all('SELECT i.*, r.name AS restaurant_name, r.slug FROM invoices i LEFT JOIN restaurants r ON r.id = i.restaurant_id ORDER BY i.id DESC LIMIT 100');
+  const orderStats = await get('SELECT COUNT(*) AS total_orders, COALESCE(SUM(total), 0) AS gmv FROM orders WHERE status != "cancelled"');
+  res.json({
+    plans: SAAS_PLANS,
+    stats: {
+      restaurants: rests.length,
+      total_orders: orderStats?.total_orders || 0,
+      gmv: orderStats?.gmv || 0,
+      paid_revenue_bdt: invoices.filter((x) => x.status === 'paid').reduce((s, x) => s + Number(x.amount_bdt || 0), 0)
+    },
+    restaurants: rests.map((r) => ({ ...formatRestaurantAdmin(r), subscription: computeEffectiveSubscription(r) })),
+    invoices
+  });
+});
+
+app.patch('/api/super/restaurants/:id/subscription', authSuperAdmin, async (req, res) => {
+  const rid = Number(req.params.id);
+  const rest = await get('SELECT * FROM restaurants WHERE id = ?', [rid]);
+  if (!rest) return res.status(404).json({ error: 'রেস্টুরেন্ট পাওয়া যায়নি' });
+
+  const planId = SAAS_PLANS[req.body.plan_id] ? req.body.plan_id : (rest.plan_id || 'trial');
+  const cycle = ['trial', 'monthly', 'yearly'].includes(req.body.billing_cycle) ? req.body.billing_cycle : (rest.billing_cycle || 'monthly');
+  const status = ['trial', 'active', 'expired', 'pending', 'suspended'].includes(req.body.status) ? req.body.status : 'active';
+  const daysToAdd = Number(req.body.days_to_add);
+  const now = Math.floor(Date.now() / 1000);
+  let nextExpires = Number(rest.plan_expires_at) || 0;
+  if (Number.isFinite(daysToAdd) && daysToAdd !== 0) {
+    nextExpires = Math.max(now, nextExpires) + daysToAdd * 86400;
+  } else if (status === 'expired') {
+    nextExpires = now - 10;
+  }
+
+  await run(
+    'UPDATE restaurants SET plan_id = ?, billing_cycle = ?, subscription_status = ?, plan_expires_at = ? WHERE id = ?',
+    [planId, cycle, status, nextExpires, rid]
+  );
+  invalidateMenuCache(rest.slug);
+  const updated = await get('SELECT * FROM restaurants WHERE id = ?', [rid]);
+  broadcastLive(rest.slug, 'subscription', computeEffectiveSubscription(updated));
+  res.json({ ok: true, restaurant: formatRestaurantAdmin(updated) });
+});
+
+app.patch('/api/super/invoices/:id', authSuperAdmin, async (req, res) => {
+  const inv = await get('SELECT * FROM invoices WHERE id = ?', [req.params.id]);
+  if (!inv) return res.status(404).json({ error: 'Invoice পাওয়া যায়নি' });
+  const status = ['pending', 'paid', 'failed'].includes(req.body.status) ? req.body.status : inv.status;
+  const now = Math.floor(Date.now() / 1000);
+  await run('UPDATE invoices SET status = ?, paid_at = ? WHERE id = ?', [status, status === 'paid' ? now : inv.paid_at, inv.id]);
+  if (status === 'paid') {
+    const rest = await get('SELECT * FROM restaurants WHERE id = ?', [inv.restaurant_id]);
+    if (rest) {
+      const days = inv.billing_cycle === 'yearly' ? 365 : 30;
+      const newExp = Math.max(now, Number(rest.plan_expires_at) || 0) + days * 86400;
+      await run("UPDATE restaurants SET plan_id = ?, billing_cycle = ?, subscription_status = 'active', plan_expires_at = ? WHERE id = ?", [inv.plan_id, inv.billing_cycle, newExp, rest.id]);
+      invalidateMenuCache(rest.slug);
+    }
+  }
+  res.json({ ok: true });
 });
 
 app.post('/api/admin/security/request-code', authAdmin, async (req, res) => {
@@ -569,6 +776,7 @@ app.post('/api/admin/security/verify-update', authAdmin, async (req, res) => {
     await run('UPDATE google_security_codes SET used = 1 WHERE id = ?', [row.id]);
     invalidateMenuCache(req.restaurant.slug);
     const updated = await get('SELECT * FROM restaurants WHERE id = ?', [req.restaurant.id]);
+    broadcastLive(req.restaurant.slug, 'menu', { ts: Date.now() });
     res.json({ ok: true, message: 'Google কোড যাচাই হয়েছে এবং তথ্য সফলভাবে আপডেট হয়েছে!', restaurant: formatRestaurantAdmin(updated) });
   } catch (_) {
     res.status(500).json({ error: 'আপডেট করতে সমস্যা হয়েছে' });
@@ -603,6 +811,7 @@ app.put('/api/admin/profile', authAdmin, async (req, res) => {
     await run('UPDATE restaurants SET name = ?, address = ?, phone = ?, tagline = ?, settings_json = ? WHERE id = ?', [name, address, phone, tagline, JSON.stringify(mergedSettings), req.restaurant.id]);
     invalidateMenuCache(req.restaurant.slug);
     const updated = await get('SELECT * FROM restaurants WHERE id = ?', [req.restaurant.id]);
+    broadcastLive(req.restaurant.slug, 'menu', { ts: Date.now() });
     res.json({ restaurant: formatRestaurantAdmin(updated) });
   } catch (_) {
     res.status(500).json({ error: 'প্রোফাইল সেভ করতে সমস্যা হয়েছে' });
@@ -650,6 +859,7 @@ app.post('/api/admin/categories', authAdmin, async (req, res) => {
   try {
     const ins = await run('INSERT INTO categories (restaurant_id, name, sort_order) VALUES (?, ?, 99)', [req.restaurant.id, name]);
     invalidateMenuCache(req.restaurant.slug);
+    broadcastLive(req.restaurant.slug, 'menu', { ts: Date.now() });
     res.status(201).json({ id: ins.id, name });
   } catch (_) {
     res.status(409).json({ error: 'এই ক্যাটাগরি ইতিমধ্যে আছে' });
@@ -659,6 +869,7 @@ app.post('/api/admin/categories', authAdmin, async (req, res) => {
 app.delete('/api/admin/categories/:id', authAdmin, async (req, res) => {
   await run('DELETE FROM categories WHERE id = ? AND restaurant_id = ?', [req.params.id, req.restaurant.id]);
   invalidateMenuCache(req.restaurant.slug);
+  broadcastLive(req.restaurant.slug, 'menu', { ts: Date.now() });
   res.json({ ok: true });
 });
 
@@ -683,6 +894,7 @@ app.post('/api/admin/menu', authAdmin, async (req, res) => {
     [req.restaurant.id, name, price, category, description, mediaType, mediaUrl, available]
   );
   invalidateMenuCache(req.restaurant.slug);
+  broadcastLive(req.restaurant.slug, 'menu', { ts: Date.now() });
   res.status(201).json({ id: ins.id });
 });
 
@@ -704,12 +916,14 @@ app.put('/api/admin/menu/:id', authAdmin, async (req, res) => {
     [name, price, category, description, mediaType, mediaUrl, available, existing.id, req.restaurant.id]
   );
   invalidateMenuCache(req.restaurant.slug);
+  broadcastLive(req.restaurant.slug, 'menu', { ts: Date.now() });
   res.json({ ok: true });
 });
 
 app.delete('/api/admin/menu/:id', authAdmin, async (req, res) => {
   await run('DELETE FROM menu_items WHERE id = ? AND restaurant_id = ?', [req.params.id, req.restaurant.id]);
   invalidateMenuCache(req.restaurant.slug);
+  broadcastLive(req.restaurant.slug, 'menu', { ts: Date.now() });
   res.json({ ok: true });
 });
 
@@ -743,6 +957,11 @@ app.post('/api/order', async (req, res) => {
     const slug = String(req.body.restaurant || 'demo').trim().toLowerCase();
     const rest = await get('SELECT * FROM restaurants WHERE slug = ?', [slug]) || await get('SELECT * FROM restaurants WHERE slug = ?', ['demo']);
     if (!rest) return res.status(404).json({ error: 'রেস্টুরেন্ট পাওয়া যায়নি' });
+
+    const sub = computeEffectiveSubscription(rest);
+    if (!sub.can_accept_orders) {
+      return res.status(402).json({ error: 'এই রেস্টুরেন্টের সাবস্ক্রিপশনের মেয়াদ শেষ হয়েছে। পুরোনো মেনু/অর্ডার محفوظ আছে, তবে নতুন অর্ডার সাময়িক বন্ধ।' });
+    }
 
     const cfg = mergeSettings(rest.settings_json);
     if (cfg.accept_orders === false) return res.status(400).json({ error: 'এই রেস্টুরেন্টে বর্তমানে অর্ডার গ্রহণ সাময়িক বন্ধ আছে' });
@@ -782,6 +1001,7 @@ app.post('/api/order', async (req, res) => {
       [rest.id, orderType, tableNo, customerName, customerPhone, deliveryAddress, note, sessionKey, JSON.stringify(resolvedItems), subtotal, deliveryCharge, total, now]
     );
 
+    broadcastLive(rest.slug, 'orders', { id: ins.id, status: 'pending' });
     res.status(201).json({ id: ins.id, subtotal, delivery_charge: deliveryCharge, total });
   } catch (_) {
     res.status(500).json({ error: 'অর্ডার সাবমিট করতে সমস্যা হয়েছে' });
@@ -822,6 +1042,7 @@ app.post('/api/my-orders/:id/cancel-item', async (req, res) => {
 
     if (itemIndex < 0 || !Array.isArray(items) || items.length <= 1) {
       await run("UPDATE orders SET items_json = '[]', subtotal = 0, delivery_charge = 0, total = 0, status = 'cancelled' WHERE id = ?", [order.id]);
+      broadcastLive(rest.slug, 'orders', { id: order.id, status: 'cancelled' });
       return res.json({ ok: true, cancelled_all: true });
     }
 
@@ -831,6 +1052,7 @@ app.post('/api/my-orders/:id/cancel-item', async (req, res) => {
     const total = Math.round((subtotal + deliveryCharge) * 100) / 100;
 
     await run('UPDATE orders SET items_json = ?, subtotal = ?, delivery_charge = ?, total = ? WHERE id = ?', [JSON.stringify(items), subtotal, deliveryCharge, total, order.id]);
+    broadcastLive(rest.slug, 'orders', { id: order.id, total });
     res.json({ ok: true, cancelled_all: false, total });
   } catch (_) {
     res.status(500).json({ error: 'ক্যান্সেল করতে সমস্যা হয়েছে' });
@@ -848,6 +1070,7 @@ app.patch('/api/order/:id', authAdmin, async (req, res) => {
   const status = typeof req.body.status === 'string' && req.body.status.trim() ? req.body.status.trim() : existing.status;
   const deliveryEta = typeof req.body.delivery_eta === 'string' ? req.body.delivery_eta.trim() : existing.delivery_eta;
   await run('UPDATE orders SET status = ?, delivery_eta = ? WHERE id = ? AND restaurant_id = ?', [status, deliveryEta, existing.id, req.restaurant.id]);
+  broadcastLive(req.restaurant.slug, 'orders', { id: existing.id, status });
   res.json({ ok: true });
 });
 
@@ -861,7 +1084,7 @@ app.get('/api/reviews', async (req, res) => {
 
 app.post('/api/reviews', async (req, res) => {
   const slug = String(req.body.restaurant || 'demo').trim().toLowerCase();
-  const rest = await get('SELECT id FROM restaurants WHERE slug = ?', [slug]) || await get('SELECT id FROM restaurants WHERE slug = ?', ['demo']);
+  const rest = await get('SELECT id, slug FROM restaurants WHERE slug = ?', [slug]) || await get('SELECT id, slug FROM restaurants WHERE slug = ?', ['demo']);
   if (!rest) return res.status(404).json({ error: 'রেস্টুরেন্ট পাওয়া যায়নি' });
 
   const rating = Math.min(5, Math.max(1, parseInt(req.body.rating, 10) || 5));
@@ -872,10 +1095,11 @@ app.post('/api/reviews', async (req, res) => {
   const now = Math.floor(Date.now() / 1000);
   const ins = await run('INSERT INTO reviews (restaurant_id, rating, customer_name, comment, created_at) VALUES (?, ?, ?, ?, ?)', [rest.id, rating, customerName, comment, now]);
   invalidateMenuCache(rest.slug);
+  broadcastLive(rest.slug, 'reviews', { id: ins.id });
   res.status(201).json({ id: ins.id });
 });
 
-app.get('/', (req, res) => res.json({ status: 'ok', service: 'qr-restaurant-backend', themes: THEME_CATALOG.length }));
+app.get('/', (req, res) => res.json({ status: 'ok', service: 'qr-restaurant-saas-backend', themes: THEME_CATALOG.length, plans: Object.keys(SAAS_PLANS) }));
 
 process.on('unhandledRejection', (err) => console.error('Unhandled Rejection:', err));
 process.on('uncaughtException', (err) => console.error('Uncaught Exception:', err));
