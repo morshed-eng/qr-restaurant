@@ -34,7 +34,7 @@ body{
   transition:background .25s ease,color .25s ease
 }
 
-/* Infinite Trail Loader */
+/* লোডিং অ্যানিমেশন */
 .trail-loader{
   position:fixed;inset:0;z-index:90;
   background:rgba(10,14,12,.56);backdrop-filter:blur(12px);
@@ -59,7 +59,7 @@ body{
 }
 @keyframes trailSpin{to{transform:rotate(360deg)}}
 
-/* Pond Ripple Overlay (Click & Scroll) */
+/* ক্লিক ও স্ক্রল ঢেউ */
 .pond-layer{position:fixed;inset:0;pointer-events:none;z-index:75;overflow:hidden}
 .pond-ring{
   position:absolute;border-radius:50%;
@@ -230,71 +230,71 @@ th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
 <header>
   <div class="h-left">
     <h1 id="hdrTitle">🍽️ রেস্টুরেন্ট অ্যাডমিন</h1>
-    <span class="sub-chip trial hide" id="hdrSubChip" onclick="showTab('subscription')">Plan: Trial</span>
-    <span class="mut hide" id="hdrLiveTag">● SSE Live</span>
+    <span class="sub-chip trial hide" id="hdrSubChip" onclick="showTab('subscription')">প্ল্যান: ট্রায়াল</span>
+    <span class="mut hide" id="hdrLiveTag">● সরাসরি যুক্ত</span>
   </div>
   <div class="h-actions">
-    <button class="btn-mut btn-sm" type="button" onclick="toggleAdminTheme()">☀️/🌙</button>
-    <button class="btn-mut btn-sm hide" id="btnSettingsTop" type="button" onclick="showTab('settings')">⚙️ Settings</button>
+    <button class="btn-mut btn-sm" type="button" onclick="toggleAdminTheme()">আলো/অন্ধকার</button>
+    <button class="btn-mut btn-sm hide" id="btnSettingsTop" type="button" onclick="showTab('settings')">⚙️ সেটিংস</button>
     <button class="btn-bad btn-sm hide" id="btnLogout" type="button" onclick="logout()">লগআউট</button>
   </div>
 </header>
 
 <div class="sub-alert" id="subAlert">
-  <span>⚠️ আপনার সাবস্ক্রিপশনের মেয়াদ শেষ হয়েছে। পুরোনো মেনু ও অর্ডার নিরাপদ আছে, তবে নতুন অর্ডার সাময়িক বন্ধ।</span>
-  <button class="btn-acc btn-sm" type="button" onclick="showTab('subscription')">এখনই রিনিউ করুন</button>
+  <span>⚠️ আপনার সাবস্ক্রিপশনের মেয়াদ শেষ হয়েছে। পুরোনো মেনু ও অর্ডার নিরাপদ আছে, তবে নতুন অর্ডার সাময়িক বন্ধ।</span>
+  <button class="btn-acc btn-sm" type="button" onclick="showTab('subscription')">এখনই নবায়ন করুন</button>
 </div>
 
 <div class="alarm-banner" id="alarmBanner">
   <span id="alarmText" style="font-weight:700">🚨 নতুন অর্ডার এসেছে!</span>
-  <button class="btn-mut btn-sm" style="background:#fff;color:#991b1b;border:0" type="button" onclick="stopAlarm()">🔕 Alarm Off</button>
+  <button class="btn-mut btn-sm" style="background:#fff;color:#991b1b;border:0" type="button" onclick="stopAlarm()">🔕 অ্যালার্ম বন্ধ</button>
 </div>
 
 <main>
   <section id="authBox" class="card" style="max-width:520px;margin:20px auto">
     <h2 style="margin:0 0 4px">দোকানদার প্যানেল</h2>
-    <p class="mut" style="margin:0">Login অথবা Sign Up করুন, অথবা নিচে Continue with Google ব্যবহার করুন (সব তথ্য Google ID-তে সেভ হবে)।</p>
+    <p class="mut" style="margin:0">লগইন অথবা সাইন আপ করুন, অথবা নিচে গুগল দিয়ে যুক্ত হন (সব তথ্য গুগল আইডিতে সংরক্ষিত হবে)।</p>
 
     <div class="auth-tabs">
-      <button class="auth-tab on" id="tabLogin" type="button" onclick="setAuthMode('login')">🔑 Login</button>
-      <button class="auth-tab" id="tabSignup" type="button" onclick="setAuthMode('signup')">✨ Sign Up</button>
+      <button class="auth-tab on" id="tabLogin" type="button" onclick="setAuthMode('login')">🔑 লগইন</button>
+      <button class="auth-tab" id="tabSignup" type="button" onclick="setAuthMode('signup')">✨ সাইন আপ</button>
     </div>
 
     <div id="formLogin">
-      <label class="mut">Google ID / Email:</label>
+      <label class="mut">গুগল আইডি / ইমেইল:</label>
       <input id="loginEmail" type="email" placeholder="owner@gmail.com">
-      <label class="mut">Password:</label>
-      <input id="loginPass" type="password" placeholder="আপনার পাসওয়ার্ড">
-      <button class="btn" style="width:100%" type="button" onclick="submitLogin()">Login করুন</button>
+      <label class="mut">পাসওয়ার্ড:</label>
+      <input id="loginPass" type="password" placeholder="আপনার পাসওয়ার্ড">
+      <button class="btn" style="width:100%" type="button" onclick="submitLogin()">লগইন করুন</button>
     </div>
 
     <div id="formSignup" class="hide">
-      <label class="mut">Google ID / Email *:</label>
+      <label class="mut">গুগল আইডি / ইমেইল *:</label>
       <input id="signupEmail" type="email" placeholder="owner@gmail.com">
       <label class="mut">রেস্টুরেন্টের নাম *:</label>
-      <input id="signupRestName" placeholder="যেমন: Khawar Hotel">
+      <input id="signupRestName" placeholder="যেমন: খাওয়ার হোটেল">
       <label class="mut">রেস্টুরেন্ট নম্বর:</label>
       <input id="signupPhone" placeholder="+880 17xxxxxxxx">
-      <label class="mut">Password (অন্তত ৬ অক্ষর) *:</label>
-      <input id="signupPass" type="password" placeholder="নতুন পাসওয়ার্ড দিন">
-      <label class="mut">পছন্দের কালার থিম:</label>
+      <label class="mut">পাসওয়ার্ড (অন্তত ৬ অক্ষর) *:</label>
+      <input id="signupPass" type="password" placeholder="নতুন পাসওয়ার্ড দিন">
+      <label class="mut">পছন্দের রঙের থিম:</label>
       <select id="signupTheme">
-        <option value="warm-cozy">1. Warm & Cozy (Desi / Khawar Hotel)</option>
-        <option value="classic-fine-dining">2. Classic Fine Dining</option>
-        <option value="fresh-organic">3. Fresh & Organic (Healthy/Café)</option>
-        <option value="modern-fast-food">4. Modern Fast Food (Trendy)</option>
-        <option value="seafood-coastal">5. Seafood / Coastal</option>
-        <option value="coffee-bakery">6. Coffee Shop / Bakery</option>
-        <option value="asian-sushi">7. Asian / Sushi (Minimal)</option>
+        <option value="warm-cozy">১. উষ্ণ ও ঘরোয়া (দেশি / খাওয়ার হোটেল)</option>
+        <option value="classic-fine-dining">২. ক্লাসিক ফাইন ডাইনিং</option>
+        <option value="fresh-organic">৩. সতেজ ও অর্গানিক (ক্যাফে)</option>
+        <option value="modern-fast-food">৪. আধুনিক ফাস্ট ফুড</option>
+        <option value="seafood-coastal">৫. সামুদ্রিক খাবার</option>
+        <option value="coffee-bakery">৬. কফি শপ ও বেকারি</option>
+        <option value="asian-sushi">৭. এশিয়ান / মিনিমাল</option>
       </select>
-      <button class="btn" style="width:100%" type="button" onclick="submitSignup()">Sign Up ও অ্যাকাউন্ট তৈরি করুন</button>
+      <button class="btn" style="width:100%" type="button" onclick="submitSignup()">সাইন আপ ও অ্যাকাউন্ট তৈরি করুন</button>
     </div>
 
     <div class="divider">অথবা</div>
 
-    <label class="mut">Google অ্যাকাউন্টের ইমেইল (Continue with Google):</label>
+    <label class="mut">গুগল অ্যাকাউন্টের ইমেইল (গুগল দিয়ে চালিয়ে যান):</label>
     <input id="googleEmailInput" type="email" placeholder="yourname@gmail.com">
-    <button class="btn-google" type="button" onclick="continueWithGoogle()">G Continue with Google</button>
+    <button class="btn-google" type="button" onclick="continueWithGoogle()">গুগল দিয়ে চালিয়ে যান</button>
   </section>
 
   <section id="dash" class="hide">
@@ -305,8 +305,8 @@ th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
         <div class="mut" id="restBannerGoogle"></div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-sm" type="button" onclick="enableAudio()">🔊 Alarm On</button>
-        <button class="btn-mut btn-sm" type="button" onclick="stopAlarm()">🔕 Alarm Off</button>
+        <button class="btn btn-sm" type="button" onclick="enableAudio()">🔊 অ্যালার্ম চালু</button>
+        <button class="btn-mut btn-sm" type="button" onclick="stopAlarm()">🔕 অ্যালার্ম বন্ধ</button>
         <button class="btn-mut btn-sm" type="button" onclick="openCustomerView()">🔗 কাস্টমার পেজ</button>
       </div>
     </div>
@@ -319,7 +319,7 @@ th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
       <div class="card">
         <h3>📂 ক্যাটাগরি যোগ করুন</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <input id="newCatName" placeholder="ক্যাটাগরির নাম (যেমন: Biryani, Curry, BBQ)" style="margin:0;flex:1;min-width:200px">
+          <input id="newCatName" placeholder="ক্যাটাগরির নাম (যেমন: বিরিয়ানি, কারি, কাবাব)" style="margin:0;flex:1;min-width:200px">
           <button class="btn-acc" type="button" onclick="addCategory()">+ ক্যাটাগরি যোগ</button>
         </div>
         <div id="catListAdmin" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"></div>
@@ -335,18 +335,18 @@ th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
         <div class="grid2">
           <select id="mCat"></select>
           <select id="mMediaType">
-            <option value="image">ছবি (Image)</option>
-            <option value="video">ভিডিও (Video)</option>
+            <option value="image">ছবি</option>
+            <option value="video">ভিডিও</option>
           </select>
         </div>
-        <label class="mut">ছবি/ভিডিও ফাইল আপলোড করুন (ছবি অটো 800×800 হবে):</label>
+        <label class="mut">ছবি বা ভিডিও ফাইল আপলোড করুন (ছবি স্বয়ংক্রিয়ভাবে ৮০০×৮০০ হবে):</label>
         <input id="mFileInput" type="file" accept="image/*,video/*" onchange="handleMenuFileSelect(event)">
-        <input id="mMediaUrl" placeholder="অথবা ছবি/ভিডিওর লিংক / ডেটা URL">
+        <input id="mMediaUrl" placeholder="অথবা ছবি বা ভিডিওর লিংক / ডেটা ঠিকানা">
         <div id="mPreviewWrap" style="margin-bottom:8px"></div>
         <input id="mDesc" placeholder="খাবারের বিবরণ">
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn" id="mSaveBtn" type="button" onclick="saveMenu()">মেনুতে যোগ করুন</button>
-          <button class="btn-mut hide" id="mCancelEditBtn" type="button" onclick="resetMenuForm()">এডিট বাতিল</button>
+          <button class="btn-mut hide" id="mCancelEditBtn" type="button" onclick="resetMenuForm()">সম্পাদনা বাতিল</button>
         </div>
       </div>
 
@@ -356,10 +356,10 @@ th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
       </div>
     </div>
 
-    <!-- TABLE QR TAB (DUAL QR + 1000+ PAGINATION + DB SYNC) -->
+    <!-- টেবিল কিউআর ট্যাব -->
     <div id="pg-qr" class="hide">
       <div class="card no-print">
-        <h3>📱 টেবিল QR কোড জেনারেটর (Dual QR: Wi-Fi + Menu · ১০০০+ সাপোর্ট)</h3>
+        <h3>📱 টেবিল কিউআর কোড জেনারেটর (একসাথে ওয়াই-ফাই ও মেনু · ১০০০+ সমর্থিত)</h3>
         <div class="grid2">
           <div>
             <label class="mut">শুরুর টেবিল নম্বর:</label>
@@ -372,46 +372,46 @@ th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
         </div>
         <div class="grid2">
           <div>
-            <label class="mut">রেস্টুরেন্ট Wi-Fi নাম (SSID — ঐচ্ছিক):</label>
+            <label class="mut">রেস্টুরেন্ট ওয়াই-ফাই নাম (ঐচ্ছিক):</label>
             <input id="qrWifiSsid" placeholder="যেমন: KhawarHotel_WiFi">
           </div>
           <div>
-            <label class="mut">রেস্টুরেন্ট Wi-Fi পাসওয়ার্ড (ঐচ্ছিক):</label>
-            <input id="qrWifiPass" placeholder="Wi-Fi পাসওয়ার্ড লিখুন">
+            <label class="mut">রেস্টুরেন্ট ওয়াই-ফাই পাসওয়ার্ড (ঐচ্ছিক):</label>
+            <input id="qrWifiPass" placeholder="ওয়াই-ফাই পাসওয়ার্ড লিখুন">
           </div>
         </div>
         <div class="grid2">
           <div>
-            <label class="mut">QR কোড মোড:</label>
+            <label class="mut">কিউআর কোড ধরন:</label>
             <select id="qrEncodeMode">
-              <option value="dual">Dual QR (একসাথে Wi-Fi + Menu)</option>
-              <option value="wifi">শুধু Wi-Fi Auto-Connect QR</option>
-              <option value="menu">শুধু Table Order Menu QR</option>
+              <option value="dual">একসাথে ওয়াই-ফাই ও মেনু</option>
+              <option value="wifi">শুধু ওয়াই-ফাই সংযোগ কিউআর</option>
+              <option value="menu">শুধু টেবিল অর্ডার মেনু কিউআর</option>
             </select>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <div>
-              <label class="mut">QR কালার:</label>
+              <label class="mut">কিউআর রঙ:</label>
               <input id="qrFgColor" type="color" value="#000000">
             </div>
             <div>
-              <label class="mut">ব্যাকগ্রাউন্ড:</label>
+              <label class="mut">পটভূমি:</label>
               <input id="qrBgColor" type="color" value="#ffffff">
             </div>
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" type="button" onclick="saveAndRenderQRs(true)">💾 সেভ ও QR তৈরি করুন</button>
-          <button class="btn-acc" type="button" onclick="shareAllQRs()">📤 সব QR একসাথে Share করুন</button>
-          <button class="btn-mut" type="button" onclick="window.print()">🖨️ প্রিন্ট করুন (প্রতি পেজে ১টি QR)</button>
+          <button class="btn" type="button" onclick="saveAndRenderQRs(true)">💾 সংরক্ষণ ও কিউআর তৈরি করুন</button>
+          <button class="btn-acc" type="button" onclick="shareAllQRs()">📤 সব কিউআর একসাথে শেয়ার করুন</button>
+          <button class="btn-mut" type="button" onclick="window.print()">🖨️ প্রিন্ট করুন (প্রতি পাতায় ১টি কিউআর)</button>
         </div>
       </div>
 
       <div class="card">
         <div class="qr-pager no-print">
-          <button class="btn-mut btn-sm" type="button" onclick="changeQrPage(-1)">⬅️ আগের পেজ</button>
-          <span class="mut" id="qrPageInfo" style="font-weight:700">পেজ ১</span>
-          <button class="btn-mut btn-sm" type="button" onclick="changeQrPage(1)">পরের পেজ ➡️</button>
+          <button class="btn-mut btn-sm" type="button" onclick="changeQrPage(-1)">⬅️ আগের পাতা</button>
+          <span class="mut" id="qrPageInfo" style="font-weight:700">পাতা ১</span>
+          <button class="btn-mut btn-sm" type="button" onclick="changeQrPage(1)">পরের পাতা ➡️</button>
         </div>
         <div id="qrSheet" class="qr-sheet"></div>
       </div>
@@ -424,19 +424,19 @@ th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
       </div>
     </div>
 
-    <!-- SUBSCRIPTION TAB (NEW SaaS UPDATE) -->
+    <!-- সাবস্ক্রিপশন ট্যাব -->
     <div id="pg-subscription" class="hide">
       <div class="card">
-        <h3 style="margin-top:0">💳 সাবস্ক্রিপশন স্ট্যাটাস ও প্ল্যান</h3>
+        <h3 style="margin-top:0">💳 সাবস্ক্রিপশন অবস্থা ও প্ল্যান</h3>
         <div id="subSummary" class="mut" style="margin-bottom:12px">লোড হচ্ছে...</div>
         <div class="grid3" id="planCards"></div>
       </div>
       <div class="card">
-        <h3 style="margin-top:0">🧾 Invoices / Billing History</h3>
+        <h3 style="margin-top:0">🧾 বিল ও ইনভয়েসের তালিকা</h3>
         <div style="overflow-x:auto">
           <table>
             <thead>
-              <tr><th>Invoice</th><th>Plan</th><th>Cycle</th><th>Amount</th><th>Status</th><th>Action</th></tr>
+              <tr><th>ইনভয়েস</th><th>প্ল্যান</th><th>মেয়াদ</th><th>পরিমাণ</th><th>অবস্থা</th><th>কাজ</th></tr>
             </thead>
             <tbody id="invoiceRows"></tbody>
           </table>
@@ -446,40 +446,40 @@ th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
 
     <div id="pg-settings" class="hide">
       <div class="card" style="border-color:var(--acc)">
-        <h3 style="margin-top:0">🔐 Google ID ভেরিফিকেশন দিয়ে Password / Restaurant Name / Restaurant Number পরিবর্তন</h3>
-        <p class="mut" id="secGoogleInfo">আপনার সংযুক্ত Google ID-তে ৬ সংখ্যার ভেরিফিকেশন কোড পাঠানো হবে।</p>
+        <h3 style="margin-top:0">🔐 গুগল আইডি যাচাই করে পাসওয়ার্ড, রেস্টুরেন্টের নাম বা নম্বর পরিবর্তন</h3>
+        <p class="mut" id="secGoogleInfo">আপনার যুক্ত গুগল আইডিতে ৬ সংখ্যার যাচাই কোড পাঠানো হবে।</p>
 
         <div class="grid2">
           <div>
             <label class="mut">কী পরিবর্তন করতে চান?</label>
             <select id="secPurpose" onchange="toggleSecurityFields()">
-              <option value="password">Password পরিবর্তন</option>
-              <option value="restaurant_name">Restaurant Name পরিবর্তন</option>
-              <option value="restaurant_phone">Restaurant Number পরিবর্তন</option>
+              <option value="password">পাসওয়ার্ড পরিবর্তন</option>
+              <option value="restaurant_name">রেস্টুরেন্টের নাম পরিবর্তন</option>
+              <option value="restaurant_phone">রেস্টুরেন্টের নম্বর পরিবর্তন</option>
             </select>
           </div>
           <div style="display:flex;align-items:flex-end">
-            <button class="btn-acc" style="width:100%;margin-bottom:8px" type="button" onclick="requestGoogleCode()">📨 Google ID-তে কোড পাঠান</button>
+            <button class="btn-acc" style="width:100%;margin-bottom:8px" type="button" onclick="requestGoogleCode()">📨 গুগল আইডিতে কোড পাঠান</button>
           </div>
         </div>
 
         <div id="secFieldPassword">
-          <label class="mut">নতুন Password (অন্তত ৬ অক্ষর):</label>
-          <input id="secNewPassword" type="password" placeholder="নতুন পাসওয়ার্ড লিখুন">
+          <label class="mut">নতুন পাসওয়ার্ড (অন্তত ৬ অক্ষর):</label>
+          <input id="secNewPassword" type="password" placeholder="নতুন পাসওয়ার্ড লিখুন">
         </div>
         <div id="secFieldName" class="hide">
-          <label class="mut">নতুন Restaurant Name:</label>
+          <label class="mut">নতুন রেস্টুরেন্টের নাম:</label>
           <input id="secNewName" placeholder="নতুন রেস্টুরেন্টের নাম লিখুন">
         </div>
         <div id="secFieldPhone" class="hide">
-          <label class="mut">নতুন Restaurant Number:</label>
+          <label class="mut">নতুন রেস্টুরেন্টের নম্বর:</label>
           <input id="secNewPhone" placeholder="নতুন রেস্টুরেন্টের নম্বর লিখুন">
         </div>
 
         <div class="grid2">
           <div>
-            <label class="mut">Google ID-তে আসা ৬ সংখ্যার কোড:</label>
-            <input id="secOtpCode" maxlength="6" inputmode="numeric" placeholder="6-digit code">
+            <label class="mut">গুগল আইডিতে আসা ৬ সংখ্যার কোড:</label>
+            <input id="secOtpCode" maxlength="6" inputmode="numeric" placeholder="৬ সংখ্যার কোড">
           </div>
           <div style="display:flex;align-items:flex-end">
             <button class="btn" style="width:100%;margin-bottom:8px" type="button" onclick="verifyGoogleAndUpdate()">✅ কোড যাচাই ও পরিবর্তন সংরক্ষণ</button>
@@ -489,25 +489,25 @@ th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0">🎨 ৭টি কালার থিম ও রেস্টুরেন্ট সেটিংস</h3>
+        <h3 style="margin-top:0">🎨 ৭টি রঙের থিম ও রেস্টুরেন্ট সেটিংস</h3>
         <div class="grid2">
           <div>
-            <label class="mut">কালার থিম নির্বাচন করুন:</label>
+            <label class="mut">রঙের থিম নির্বাচন করুন:</label>
             <select id="setThemeId">
-              <option value="warm-cozy">1. Warm & Cozy (Desi / Khawar Hotel)</option>
-              <option value="classic-fine-dining">2. Classic Fine Dining</option>
-              <option value="fresh-organic">3. Fresh & Organic (Healthy/Café)</option>
-              <option value="modern-fast-food">4. Modern Fast Food (Trendy)</option>
-              <option value="seafood-coastal">5. Seafood / Coastal</option>
-              <option value="coffee-bakery">6. Coffee Shop / Bakery</option>
-              <option value="asian-sushi">7. Asian / Sushi (Minimal)</option>
+              <option value="warm-cozy">১. উষ্ণ ও ঘরোয়া (দেশি / খাওয়ার হোটেল)</option>
+              <option value="classic-fine-dining">২. ক্লাসিক ফাইন ডাইনিং</option>
+              <option value="fresh-organic">৩. সতেজ ও অর্গানিক (ক্যাফে)</option>
+              <option value="modern-fast-food">৪. আধুনিক ফাস্ট ফুড</option>
+              <option value="seafood-coastal">৫. সামুদ্রিক খাবার</option>
+              <option value="coffee-bakery">৬. কফি শপ ও বেকারি</option>
+              <option value="asian-sushi">৭. এশিয়ান / মিনিমাল</option>
             </select>
           </div>
           <div>
-            <label class="mut">কাস্টমার পেজে Dark Mode ডিফল্ট:</label>
+            <label class="mut">কাস্টমার পেজে অন্ধকার মোড ডিফল্ট:</label>
             <select id="setDarkMode">
-              <option value="false">Light Mode (Default)</option>
-              <option value="true">Dark Mode</option>
+              <option value="false">আলোকিত মোড (ডিফল্ট)</option>
+              <option value="true">অন্ধকার মোড</option>
             </select>
           </div>
         </div>
@@ -527,7 +527,7 @@ th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
             <input id="setTagline" placeholder="ট্যাগলাইন">
           </div>
           <div>
-            <label class="mut">WhatsApp নম্বর (দেশের কোডসহ, যেমন: 8801712345678):</label>
+            <label class="mut">হোয়াটসঅ্যাপ নম্বর (দেশের কোডসহ, যেমন: 8801712345678):</label>
             <input id="setWaPhone" placeholder="8801712345678">
           </div>
         </div>
@@ -538,14 +538,14 @@ th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
 </main>
 
 <nav class="nav hide" id="bottomNav">
-  <button id="t-orders" class="on" type="button" onclick="showTab('orders')"><i>📋</i>Orders</button>
-  <button id="t-menu" type="button" onclick="showTab('menu')"><i>🍔</i>Menu</button>
-  <button id="t-qr" type="button" onclick="showTab('qr')"><i>📱</i>Table QR</button>
-  <button id="t-reviews" type="button" onclick="showTab('reviews')"><i>⭐</i>Reviews</button>
-  <button id="t-subscription" type="button" onclick="showTab('subscription')"><i>💳</i>Plan</button>
+  <button id="t-orders" class="on" type="button" onclick="showTab('orders')"><i>📋</i>অর্ডার</button>
+  <button id="t-menu" type="button" onclick="showTab('menu')"><i>🍔</i>মেনু</button>
+  <button id="t-qr" type="button" onclick="showTab('qr')"><i>📱</i>টেবিল কিউআর</button>
+  <button id="t-reviews" type="button" onclick="showTab('reviews')"><i>⭐</i>রিভিউ</button>
+  <button id="t-subscription" type="button" onclick="showTab('subscription')"><i>💳</i>প্ল্যান</button>
   <a class="wa-tab" id="adminWaLink" href="https://wa.me/8801700000000" target="_blank" rel="noopener noreferrer">
     <span class="wa-circle"><svg class="wa-svg" aria-hidden="true"><use href="#icon-whatsapp-logo"></use></svg></span>
-    <span>WhatsApp</span>
+    <span>হোয়াটসঅ্যাপ</span>
   </a>
 </nav>
 
@@ -648,7 +648,7 @@ function setAuthMode(mode) {
 async function submitLogin() {
   const email = $('#loginEmail').value.trim().toLowerCase();
   const password = $('#loginPass').value;
-  if (!email || !password) return alert('ইমেইল ও পাসওয়ার্ড দিন');
+  if (!email || !password) return alert('ইমেইল ও পাসওয়ার্ড দিন');
   setTrailLoading(true);
   try {
     const r = await fetch(API + '/api/auth/login', {
@@ -656,7 +656,7 @@ async function submitLogin() {
       body: JSON.stringify({ email, password })
     });
     const d = await r.json();
-    if (!r.ok) return alert(d.error || 'লগইন করা যায়নি');
+    if (!r.ok) return alert(d.error || 'লগইন করা যায়নি');
     token = d.token; localStorage.setItem('adm_token', token); restInfo = d.restaurant;
     enterDash();
   } finally { setTrailLoading(false); }
@@ -676,7 +676,7 @@ async function submitSignup() {
       body: JSON.stringify({ email, restaurant_name, phone, password, theme_id })
     });
     const d = await r.json();
-    if (!r.ok) return alert(d.error || 'সাইন আপ করা যায়নি');
+    if (!r.ok) return alert(d.error || 'সাইন আপ করা যায়নি');
     token = d.token; localStorage.setItem('adm_token', token); restInfo = d.restaurant;
     enterDash();
   } finally { setTrailLoading(false); }
@@ -684,7 +684,7 @@ async function submitSignup() {
 
 async function continueWithGoogle() {
   const email = ($('#googleEmailInput').value || $('#loginEmail').value || '').trim().toLowerCase();
-  if (!email || !email.includes('@')) return alert('আপনার Google অ্যাকাউন্টের ইমেইল দিন');
+  if (!email || !email.includes('@')) return alert('আপনার গুগল অ্যাকাউন্টের ইমেইল দিন');
   setTrailLoading(true);
   try {
     const r = await fetch(API + '/api/auth/google', {
@@ -692,7 +692,7 @@ async function continueWithGoogle() {
       body: JSON.stringify({ email })
     });
     const d = await r.json();
-    if (!r.ok) return alert(d.error || 'Google লগইন ব্যর্থ হয়েছে');
+    if (!r.ok) return alert(d.error || 'গুগল লগইন ব্যর্থ হয়েছে');
     token = d.token; localStorage.setItem('adm_token', token); restInfo = d.restaurant;
     enterDash();
   } finally { setTrailLoading(false); }
@@ -759,7 +759,7 @@ function applySubscriptionUI(sub) {
   const status = s.status || 'trial';
   const chip = $('#hdrSubChip');
   chip.className = `sub-chip ${status}`;
-  chip.textContent = `Plan: ${s.plan_name || s.plan_id || 'Trial'} · ${status}`;
+  chip.textContent = `প্ল্যান: ${s.plan_name || s.plan_id || 'ট্রায়াল'} · ${status}`;
   $('#subAlert').classList.toggle('on', s.can_accept_orders === false);
 }
 
@@ -771,12 +771,12 @@ function toggleSecurityFields() {
 }
 async function requestGoogleCode() {
   const purpose = $('#secPurpose').value;
-  $('#secStatusMsg').textContent = 'Google ID-তে ৬ সংখ্যার কোড পাঠানো হচ্ছে...';
+  $('#secStatusMsg').textContent = 'গুগল আইডিতে ৬ সংখ্যার কোড পাঠানো হচ্ছে...';
   const r = await fetch(API + '/api/admin/security/request-code', {
     method: 'POST', headers: ah(), body: JSON.stringify({ purpose })
   });
   const d = await r.json();
-  if (!r.ok) return alert(d.error || 'কোড পাঠানো যায়নি');
+  if (!r.ok) return alert(d.error || 'কোড পাঠানো যায়নি');
   $('#secStatusMsg').textContent = d.message;
 }
 async function verifyGoogleAndUpdate() {
@@ -793,7 +793,7 @@ async function verifyGoogleAndUpdate() {
       method: 'POST', headers: ah(), body: JSON.stringify(payload)
     });
     const d = await r.json();
-    if (!r.ok) return alert(d.error || 'যাচাই করা যায়নি');
+    if (!r.ok) return alert(d.error || 'যাচাই করা যায়নি');
     restInfo = d.restaurant;
     $('#secOtpCode').value = '';
     $('#secNewPassword').value = '';
@@ -809,9 +809,9 @@ function updateBannerInfo() {
   const waNum = st.whatsapp_phone || restInfo.phone || '8801700000000';
   $('#hdrTitle').textContent = '🍽️ ' + restInfo.name;
   $('#restBannerName').textContent = restInfo.name;
-  $('#restBannerSlug').textContent = ` (slug: ${restInfo.slug})`;
-  $('#restBannerGoogle').textContent = `Google ID: ${restInfo.email} · WhatsApp/ফোন: ${waNum}`;
-  $('#secGoogleInfo').textContent = `সংযুক্ত Google ID: ${restInfo.email} — পরিবর্তন নিশ্চিত করতে এই Google ID-তে আসা ৬ সংখ্যার কোড দিন।`;
+  $('#restBannerSlug').textContent = ` (কোডনাম: ${restInfo.slug})`;
+  $('#restBannerGoogle').textContent = `গুগল আইডি: ${restInfo.email} · হোয়াটসঅ্যাপ/ফোন: ${waNum}`;
+  $('#secGoogleInfo').textContent = `যুক্ত গুগল আইডি: ${restInfo.email} — পরিবর্তন নিশ্চিত করতে এই গুগল আইডিতে আসা ৬ সংখ্যার কোড দিন।`;
   const waDigits = String(waNum).replace(/\D/g, '') || '8801700000000';
   $('#adminWaLink').href = `https://wa.me/${waDigits}`;
   applySubscriptionUI(restInfo.subscription);
@@ -845,10 +845,10 @@ async function saveSettings() {
   try {
     const r = await fetch(API + '/api/admin/profile', { method: 'PUT', headers: ah(), body: JSON.stringify(payload) });
     const d = await r.json();
-    if (!r.ok) return alert(d.error || 'সেটিংস সংরক্ষণ করা যায়নি');
+    if (!r.ok) return alert(d.error || 'সেটিংস সংরক্ষণ করা যায়নি');
     restInfo = d.restaurant;
     updateBannerInfo();
-    alert('✅ WhatsApp নম্বর ও সেটিংস সংরক্ষণ হয়েছে!');
+    alert('✅ হোয়াটসঅ্যাপ নম্বর ও সেটিংস সংরক্ষণ হয়েছে!');
   } finally { setTrailLoading(false); }
 }
 
@@ -856,7 +856,7 @@ function renderFormMediaPreview(url, type) {
   if (!url) { $('#mPreviewWrap').innerHTML = ''; return; }
   $('#mPreviewWrap').innerHTML = type === 'video'
     ? `<video src="${esc(url)}" controls style="max-height:110px;border-radius:10px"></video>`
-    : `<img src="${esc(url)}" alt="Preview" style="width:88px;height:88px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`;
+    : `<img src="${esc(url)}" alt="প্রিভিউ" style="width:88px;height:88px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">`;
 }
 function resizeImageTo800(file) {
   return new Promise((resolve) => {
@@ -902,7 +902,7 @@ function startEditMenu(id) {
   $('#mMediaType').value = item.media_type || 'image';
   $('#mMediaUrl').value = item.media_url || '';
   $('#mDesc').value = item.description || '';
-  $('#mFormTitle').textContent = `✏️ খাবার এডিট করুন (${item.name})`;
+  $('#mFormTitle').textContent = `✏️ খাবার সম্পাদনা করুন (${item.name})`;
   $('#mSaveBtn').textContent = 'পরিবর্তন সংরক্ষণ করুন';
   $('#mCancelEditBtn').classList.remove('hide');
   renderFormMediaPreview(item.media_url || '', item.media_type || 'image');
@@ -931,7 +931,7 @@ async function addCategory() {
   const name = $('#newCatName').value.trim();
   if (!name) return alert('ক্যাটাগরির নাম লিখুন');
   const r = await fetch(API + '/api/admin/categories', { method: 'POST', headers: ah(), body: JSON.stringify({ name }) });
-  if (!r.ok) return alert('ক্যাটাগরি যোগ করা যায়নি');
+  if (!r.ok) return alert('ক্যাটাগরি যোগ করা যায়নি');
   $('#newCatName').value = ''; loadCategories();
 }
 async function delCategory(id) {
@@ -954,7 +954,7 @@ async function loadMenu() {
         </div>
       </div>
       <div style="display:flex;gap:6px">
-        <button class="btn-acc btn-sm" type="button" onclick="startEditMenu(${i.id})">✏️ Edit</button>
+        <button class="btn-acc btn-sm" type="button" onclick="startEditMenu(${i.id})">✏️ সম্পাদনা</button>
         <button class="btn-bad btn-sm" type="button" onclick="delMenu(${i.id})">মুছুন</button>
       </div>
     </div>
@@ -971,7 +971,7 @@ async function saveMenu() {
     method: editId ? 'PUT' : 'POST', headers: ah(), body: JSON.stringify(payload)
   });
   const d = await r.json();
-  if (!r.ok) return alert(d.error || 'সংরক্ষণ করা যায়নি');
+  if (!r.ok) return alert(d.error || 'সংরক্ষণ করা যায়নি');
   resetMenuForm(); loadMenu();
 }
 async function delMenu(id) {
@@ -988,7 +988,7 @@ async function loadOrders(silent = false) {
     if (!silent && knownOrderIds !== null) {
       const newOnes = ids.filter((id) => !knownOrderIds.includes(id));
       if (newOnes.length > 0) {
-        triggerAlarm(`🚨 নতুন অর্ডার এসেছে (#${bn(newOnes[0])})! Alarm Off না চাপলে বাজতে থাকবে।`);
+        triggerAlarm(`🚨 নতুন অর্ডার এসেছে (#${bn(newOnes[0])})! অ্যালার্ম বন্ধ না চাপলে বাজতে থাকবে।`);
       }
     }
     knownOrderIds = ids;
@@ -1006,11 +1006,11 @@ async function loadOrders(silent = false) {
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
           <strong>মোট: ৳${bn(o.total)}</strong>
           <select onchange="setOrderStatus(${o.id}, this.value)" style="width:auto;margin:0">
-            <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>pending</option>
-            <option value="preparing" ${o.status === 'preparing' ? 'selected' : ''}>preparing</option>
-            <option value="ready" ${o.status === 'ready' ? 'selected' : ''}>ready</option>
-            <option value="done" ${o.status === 'done' ? 'selected' : ''}>done</option>
-            <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>cancelled</option>
+            <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>অপেক্ষমাণ</option>
+            <option value="preparing" ${o.status === 'preparing' ? 'selected' : ''}>তৈরি হচ্ছে</option>
+            <option value="ready" ${o.status === 'ready' ? 'selected' : ''}>প্রস্তুত</option>
+            <option value="done" ${o.status === 'done' ? 'selected' : ''}>সম্পন্ন</option>
+            <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>বাতিল</option>
           </select>
         </div>
       </div>
@@ -1022,7 +1022,6 @@ async function setOrderStatus(id, status) {
   loadOrders(true);
 }
 
-// QR Persistence (DB + localStorage) + Dual QR + 1000+ Pagination
 const QR_PAGE_SIZE = 20;
 let qrPage = 1;
 
@@ -1101,8 +1100,8 @@ function getAllQrShareSummary() {
   const ssid = ($('#qrWifiSsid').value || '').trim();
   const pass = ($('#qrWifiPass').value || '').trim();
 
-  const lines = [`🍽️ ${(restInfo && restInfo.name) || 'Restaurant'} — Table QR (${start}-${end})`];
-  if (ssid || pass) lines.push(`📶 Wi-Fi: ${ssid || 'Restaurant'} | Password: ${pass || 'Open'}`);
+  const lines = [`🍽️ ${(restInfo && restInfo.name) || 'রেস্টুরেন্ট'} — টেবিল কিউআর (${start}-${end})`];
+  if (ssid || pass) lines.push(`📶 ওয়াই-ফাই: ${ssid || 'রেস্টুরেন্ট'} | পাসওয়ার্ড: ${pass || 'খোলা'}`);
   const limit = Math.min(end, start + 99);
   for (let t = start; t <= limit; t++) {
     lines.push(`টেবিল ${t}: ${base}?r=${encodeURIComponent(s)}&table=${t}`);
@@ -1115,7 +1114,7 @@ async function shareAllQRs() {
   const summary = getAllQrShareSummary();
   if (navigator.share) {
     try {
-      await navigator.share({ title: 'All Table QR Codes', text: summary });
+      await navigator.share({ title: 'সব টেবিল কিউআর কোড', text: summary });
       return;
     } catch (_) {}
   }
@@ -1133,7 +1132,7 @@ function generateTableQRs() {
 
   const pageStart = start + (qrPage - 1) * QR_PAGE_SIZE;
   const pageEnd = Math.min(end, pageStart + QR_PAGE_SIZE - 1);
-  $('#qrPageInfo').textContent = `পেজ ${bn(qrPage)} / ${bn(totalPages)} (টেবিল ${bn(pageStart)}–${bn(pageEnd)}, মোট ${bn(totalCount)}টি)`;
+  $('#qrPageInfo').textContent = `পাতা ${bn(qrPage)} / ${bn(totalPages)} (টেবিল ${bn(pageStart)}–${bn(pageEnd)}, মোট ${bn(totalCount)}টি)`;
 
   const fg = $('#qrFgColor').value || '#000000';
   const bg = $('#qrBgColor').value || '#ffffff';
@@ -1158,11 +1157,11 @@ function generateTableQRs() {
         <div class="qr-dual">
           <div class="qr-sub">
             <div class="qr-box" id="qrw-${t}" style="background:${esc(bg)}"></div>
-            <small style="color:${esc(fg)};font-weight:700">📶 Wi-Fi</small>
+            <small style="color:${esc(fg)};font-weight:700">📶 ওয়াই-ফাই</small>
           </div>
           <div class="qr-sub">
             <div class="qr-box" id="qrm-${t}" style="background:${esc(bg)}"></div>
-            <small style="color:${esc(fg)};font-weight:700">🍽️ Menu</small>
+            <small style="color:${esc(fg)};font-weight:700">🍽️ মেনু</small>
           </div>
         </div>
         <div class="mut" style="font-size:.74rem;word-break:break-all;color:${esc(fg)};opacity:.8">${esc(menuUrl)}</div>
@@ -1175,7 +1174,7 @@ function generateTableQRs() {
       card.innerHTML = `
         <h3 style="margin:0;color:${esc(fg)}">টেবিল ${bn(t)}</h3>
         <div class="qr-box" id="qr-${t}" style="background:${esc(bg)}"></div>
-        <div class="mut" style="color:${esc(fg)};opacity:.88">${mode === 'wifi' && wifiStr ? `📶 Wi-Fi: ${esc(ssid)}` : '🔗 Table Menu QR'}</div>
+        <div class="mut" style="color:${esc(fg)};opacity:.88">${mode === 'wifi' && wifiStr ? `📶 ওয়াই-ফাই: ${esc(ssid)}` : '🔗 টেবিল মেনু কিউআর'}</div>
         <div class="mut" style="font-size:.75rem;word-break:break-all;color:${esc(fg)};opacity:.78">${esc(menuUrl)}</div>
       `;
       sheet.appendChild(card);
@@ -1198,7 +1197,6 @@ async function loadAdminReviews() {
   } catch (_) {}
 }
 
-// Subscription Tab (New SaaS Update)
 async function loadSubscriptionTab() {
   try {
     const r = await fetch(API + '/api/admin/subscription', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
@@ -1207,18 +1205,18 @@ async function loadSubscriptionTab() {
     const s = d.subscription || {};
     applySubscriptionUI(s);
     const expText = s.expires_at ? new Date(s.expires_at * 1000).toLocaleDateString('bn-BD') : '-';
-    $('#subSummary').innerHTML = `বর্তমান প্ল্যান: <b>${esc(s.plan_name || s.plan_id)}</b> · স্ট্যাটাস: <b>${esc(s.status)}</b> · মেয়াদ শেষ: <b>${expText}</b>`;
+    $('#subSummary').innerHTML = `বর্তমান প্ল্যান: <b>${esc(s.plan_name || s.plan_id)}</b> · অবস্থা: <b>${esc(s.status)}</b> · মেয়াদ শেষ: <b>${expText}</b>`;
 
     const plans = d.plans || {};
     $('#planCards').innerHTML = ['starter', 'pro', 'business'].filter((k) => plans[k]).map((k) => {
       const p = plans[k];
       return `<div class="qr-card" style="text-align:left;align-items:stretch">
         <h4 style="margin:0 0 4px">${esc(p.name)}</h4>
-        <div class="mut">Monthly: ৳${bn(p.monthly_bdt)} · Yearly: ৳${bn(p.yearly_bdt)}</div>
-        <div class="mut" style="margin:6px 0 10px">Staff: ${p.staff_limit > 900 ? 'Unlimited' : bn(p.staff_limit)} · Reports: ${esc(p.reports)}</div>
+        <div class="mut">মাসিক: ৳${bn(p.monthly_bdt)} · বার্ষিক: ৳${bn(p.yearly_bdt)}</div>
+        <div class="mut" style="margin:6px 0 10px">কর্মী: ${p.staff_limit > 900 ? 'অসীম' : bn(p.staff_limit)} · রিপোর্ট: ${esc(p.reports)}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn btn-sm" type="button" onclick="checkoutPlan('${k}','monthly')">Monthly</button>
-          <button class="btn-acc btn-sm" type="button" onclick="checkoutPlan('${k}','yearly')">Yearly</button>
+          <button class="btn btn-sm" type="button" onclick="checkoutPlan('${k}','monthly')">মাসিক</button>
+          <button class="btn-acc btn-sm" type="button" onclick="checkoutPlan('${k}','yearly')">বার্ষিক</button>
         </div>
       </div>`;
     }).join('');
@@ -1228,12 +1226,12 @@ async function loadSubscriptionTab() {
       <tr>
         <td><b>${esc(inv.invoice_no)}</b></td>
         <td>${esc(inv.plan_id)}</td>
-        <td>${esc(inv.billing_cycle)}</td>
+        <td>${esc(inv.billing_cycle === 'yearly' ? 'বার্ষিক' : 'মাসিক')}</td>
         <td>৳${bn(inv.amount_bdt)}</td>
-        <td><span class="badge ${inv.status === 'paid' ? 'ready' : ''}">${esc(inv.status)}</span></td>
-        <td>${inv.status !== 'paid' ? `<button class="btn btn-sm" type="button" onclick="confirmDemoInvoice(${inv.id})">Confirm Demo Pay</button>` : '✅'}</td>
+        <td><span class="badge ${inv.status === 'paid' ? 'ready' : ''}">${esc(inv.status === 'paid' ? 'পরিশোধিত' : inv.status)}</span></td>
+        <td>${inv.status !== 'paid' ? `<button class="btn btn-sm" type="button" onclick="confirmDemoInvoice(${inv.id})">ডেমো পেমেন্ট নিশ্চিত</button>` : '✅'}</td>
       </tr>
-    `).join('') : '<tr><td colspan="6" class="mut">কোনো Invoice নেই।</td></tr>';
+    `).join('') : '<tr><td colspan="6" class="mut">কোনো ইনভয়েস নেই।</td></tr>';
   } catch (_) {}
 }
 
@@ -1242,7 +1240,7 @@ async function checkoutPlan(plan_id, billing_cycle) {
     method: 'POST', headers: ah(),
     body: JSON.stringify({ plan_id, billing_cycle, payment_method: 'bkash_manual' })
   });
-  if (r.ok) { alert('✅ Invoice তৈরি হয়েছে!'); loadSubscriptionTab(); }
+  if (r.ok) { alert('✅ ইনভয়েস তৈরি হয়েছে!'); loadSubscriptionTab(); }
 }
 
 async function confirmDemoInvoice(invoice_id) {
@@ -1251,9 +1249,9 @@ async function confirmDemoInvoice(invoice_id) {
     body: JSON.stringify({ invoice_id, tx_ref: 'DEMO-' + Date.now() })
   });
   const d = await r.json();
-  if (!r.ok) return alert(d.error || 'কনফার্ম করা যায়নি');
+  if (!r.ok) return alert(d.error || 'নিশ্চিত করা যায়নি');
   applySubscriptionUI(d.subscription);
-  alert('🎉 সাবস্ক্রিপশন সক্রিয় হয়েছে!');
+  alert('🎉 সাবস্ক্রিপশন চালু হয়েছে!');
   loadSubscriptionTab();
 }
 
@@ -1280,6 +1278,32 @@ if (token) {
     if (!token || document.hidden) return;
     loadOrders(false);
   }, 3000);
+}
+
+/* সার্ভিস ওয়ার্কার রেজিস্ট্রেশন ও নতুন ভার্সনে স্বয়ংক্রিয় রিলোড */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+      reg.update().catch(() => {});
+
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshing || sessionStorage.getItem('sw_reloaded') === '1') return;
+        refreshing = true;
+        sessionStorage.setItem('sw_reloaded', '1');
+        location.reload();
+      });
+
+      setInterval(() => {
+        if (!document.hidden) reg.update().catch(() => {});
+      }, 5 * 60 * 1000);
+    } catch (err) {
+      console.warn('সার্ভিস ওয়ার্কার চালু করা যায়নি:', err);
+    }
+  });
+
+  sessionStorage.removeItem('sw_reloaded');
 }
 </script>
 </body>
