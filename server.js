@@ -13,12 +13,48 @@ const FROM_EMAIL = process.env.FROM_EMAIL || 'onboarding@resend.dev';
 
 const googleClient = GOOGLE_CLIENT_ID ? new OAuth2Client(GOOGLE_CLIENT_ID) : null;
 
-app.use(cors({ origin: '*', methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'], allowedHeaders: ['Content-Type', 'Authorization'] }));
+app.use(cors({
+  origin: '*',
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
 app.options('*', cors());
 app.use(express.json({ limit: '260mb' }));
 app.use(express.urlencoded({ limit: '260mb', extended: true }));
 
+// Rate guard for burst/concurrent traffic
+const rateBuckets = new Map();
+app.use((req, res, next) => {
+  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'ip')
+    .toString()
+    .split(',')[0]
+    .trim();
+  const now = Date.now();
+  const bucket = rateBuckets.get(ip) || { count: 0, resetAt: now + 10000 };
+  if (now > bucket.resetAt) {
+    bucket.count = 0;
+    bucket.resetAt = now + 10000;
+  }
+  bucket.count += 1;
+  rateBuckets.set(ip, bucket);
+  if (rateBuckets.size > 50000) {
+    for (const [k, v] of rateBuckets.entries()) {
+      if (v.resetAt < now) rateBuckets.delete(k);
+    }
+  }
+  if (bucket.count > 180) {
+    return res.status(429).json({ error: 'Too many requests, please slow down' });
+  }
+  next();
+});
+
 const db = new sqlite3.Database(DB_PATH);
+db.serialize(() => {
+  db.run('PRAGMA journal_mode = WAL;');
+  db.run('PRAGMA synchronous = NORMAL;');
+  db.run('PRAGMA busy_timeout = 5000;');
+  db.run('PRAGMA temp_store = MEMORY;');
+});
 
 const run = (sql, params = []) => new Promise((resolve, reject) => {
   db.run(sql, params, function onRun(err) {
@@ -106,6 +142,13 @@ const DEFAULT_MENU_ITEMS = [
   { name: 'শাহী ফিরনি / ডেজার্ট', price: 95, category: 'Dessert', description: 'কাঠবাদাম ও পেস্তা সাজানো ঠান্ডা শাহী ডেজার্ট', media_type: 'image', media_url: '' },
   { name: 'বোরহানি / ফ্রেশ লেমনেড', price: 70, category: 'Drinks', description: 'পুদিনা ও বিট লবণে তৈরি রিফ্রেশিং পানীয়', media_type: 'image', media_url: '' }
 ];
+
+const menuCache = new Map();
+const MENU_CACHE_TTL_MS = 2500;
+function invalidateMenuCache(slug) {
+  if (slug) menuCache.delete(slug);
+  else menuCache.clear();
+}
 
 function safeJsonParse(str, fallback) {
   try { return str ? JSON.parse(str) : fallback; } catch (_) { return fallback; }
@@ -219,6 +262,11 @@ async function initDb() {
     verified INTEGER DEFAULT 0,
     expires_at INTEGER NOT NULL
   )`);
+
+  await run('CREATE INDEX IF NOT EXISTS idx_menu_rest_avail ON menu_items(restaurant_id, available)');
+  await run('CREATE INDEX IF NOT EXISTS idx_orders_rest_id ON orders(restaurant_id, id DESC)');
+  await run('CREATE INDEX IF NOT EXISTS idx_orders_session ON orders(restaurant_id, session_key, id DESC)');
+  await run('CREATE INDEX IF NOT EXISTS idx_reviews_rest_id ON reviews(restaurant_id, id DESC)');
 
   const demo = await get('SELECT id FROM restaurants WHERE slug = ?', ['demo']);
   if (!demo) {
@@ -396,6 +444,7 @@ app.post('/api/auth/signup', async (req, res) => {
     await seedStarterDataForRestaurant(ins.id, restaurantName);
     const rest = await get('SELECT * FROM restaurants WHERE id = ?', [ins.id]);
     const token = await createSession(ins.id);
+    invalidateMenuCache(finalSlug);
     res.status(201).json({ token, restaurant: formatRestaurantAdmin(rest) });
   } catch (err) {
     res.status(500).json({ error: err.message || 'সাইন আপ করতে সমস্যা হয়েছে' });
@@ -448,6 +497,7 @@ app.post('/api/auth/google', async (req, res) => {
       );
       await seedStarterDataForRestaurant(ins.id, brandName);
       rest = await get('SELECT * FROM restaurants WHERE id = ?', [ins.id]);
+      invalidateMenuCache(finalSlug);
     } else if (!rest.google_sub && gUser.googleSub) {
       await run('UPDATE restaurants SET google_sub = ? WHERE id = ?', [gUser.googleSub, rest.id]);
       rest = await get('SELECT * FROM restaurants WHERE id = ?', [rest.id]);
@@ -517,6 +567,7 @@ app.post('/api/admin/security/verify-update', authAdmin, async (req, res) => {
 
     await run('UPDATE restaurants SET name = ?, phone = ?, password_hash = ? WHERE id = ?', [nextName, nextPhone, nextPassHash, req.restaurant.id]);
     await run('UPDATE google_security_codes SET used = 1 WHERE id = ?', [row.id]);
+    invalidateMenuCache(req.restaurant.slug);
     const updated = await get('SELECT * FROM restaurants WHERE id = ?', [req.restaurant.id]);
     res.json({ ok: true, message: 'Google কোড যাচাই হয়েছে এবং তথ্য সফলভাবে আপডেট হয়েছে!', restaurant: formatRestaurantAdmin(updated) });
   } catch (_) {
@@ -550,6 +601,7 @@ app.put('/api/admin/profile', authAdmin, async (req, res) => {
     const tagline = typeof req.body.tagline === 'string' ? req.body.tagline.trim() : req.restaurant.tagline;
 
     await run('UPDATE restaurants SET name = ?, address = ?, phone = ?, tagline = ?, settings_json = ? WHERE id = ?', [name, address, phone, tagline, JSON.stringify(mergedSettings), req.restaurant.id]);
+    invalidateMenuCache(req.restaurant.slug);
     const updated = await get('SELECT * FROM restaurants WHERE id = ?', [req.restaurant.id]);
     res.json({ restaurant: formatRestaurantAdmin(updated) });
   } catch (_) {
@@ -560,6 +612,11 @@ app.put('/api/admin/profile', authAdmin, async (req, res) => {
 app.get('/api/menu', async (req, res) => {
   try {
     const slug = String(req.query.r || 'demo').trim().toLowerCase();
+    const cached = menuCache.get(slug);
+    if (cached && cached.expiresAt > Date.now()) {
+      return res.json(cached.payload);
+    }
+
     const rest = await get('SELECT * FROM restaurants WHERE slug = ?', [slug]) || await get('SELECT * FROM restaurants WHERE slug = ?', ['demo']);
     if (!rest) return res.status(404).json({ error: 'রেস্টুরেন্ট পাওয়া যায়নি' });
 
@@ -567,14 +624,16 @@ app.get('/api/menu', async (req, res) => {
     const items = await all('SELECT * FROM menu_items WHERE restaurant_id = ? AND available = 1 ORDER BY id DESC', [rest.id]);
     const reviews = await all('SELECT id, rating, customer_name, comment, created_at FROM reviews WHERE restaurant_id = ? ORDER BY id DESC LIMIT 50', [rest.id]);
 
-    res.json({
+    const payload = {
       restaurant: formatRestaurantPublic(rest),
       themes: THEME_CATALOG,
       categories,
       items,
       reviews,
       latest_review: reviews[0] || null
-    });
+    };
+    menuCache.set(slug, { expiresAt: Date.now() + MENU_CACHE_TTL_MS, payload });
+    res.json(payload);
   } catch (_) {
     res.status(500).json({ error: 'মেনু লোড করতে সমস্যা হয়েছে' });
   }
@@ -590,6 +649,7 @@ app.post('/api/admin/categories', authAdmin, async (req, res) => {
   if (!name) return res.status(400).json({ error: 'ক্যাটাগরির নাম লিখুন' });
   try {
     const ins = await run('INSERT INTO categories (restaurant_id, name, sort_order) VALUES (?, ?, 99)', [req.restaurant.id, name]);
+    invalidateMenuCache(req.restaurant.slug);
     res.status(201).json({ id: ins.id, name });
   } catch (_) {
     res.status(409).json({ error: 'এই ক্যাটাগরি ইতিমধ্যে আছে' });
@@ -598,6 +658,7 @@ app.post('/api/admin/categories', authAdmin, async (req, res) => {
 
 app.delete('/api/admin/categories/:id', authAdmin, async (req, res) => {
   await run('DELETE FROM categories WHERE id = ? AND restaurant_id = ?', [req.params.id, req.restaurant.id]);
+  invalidateMenuCache(req.restaurant.slug);
   res.json({ ok: true });
 });
 
@@ -621,6 +682,7 @@ app.post('/api/admin/menu', authAdmin, async (req, res) => {
     'INSERT INTO menu_items (restaurant_id, name, price, category, description, media_type, media_url, available) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
     [req.restaurant.id, name, price, category, description, mediaType, mediaUrl, available]
   );
+  invalidateMenuCache(req.restaurant.slug);
   res.status(201).json({ id: ins.id });
 });
 
@@ -641,11 +703,13 @@ app.put('/api/admin/menu/:id', authAdmin, async (req, res) => {
     'UPDATE menu_items SET name = ?, price = ?, category = ?, description = ?, media_type = ?, media_url = ?, available = ? WHERE id = ? AND restaurant_id = ?',
     [name, price, category, description, mediaType, mediaUrl, available, existing.id, req.restaurant.id]
   );
+  invalidateMenuCache(req.restaurant.slug);
   res.json({ ok: true });
 });
 
 app.delete('/api/admin/menu/:id', authAdmin, async (req, res) => {
   await run('DELETE FROM menu_items WHERE id = ? AND restaurant_id = ?', [req.params.id, req.restaurant.id]);
+  invalidateMenuCache(req.restaurant.slug);
   res.json({ ok: true });
 });
 
@@ -807,9 +871,13 @@ app.post('/api/reviews', async (req, res) => {
 
   const now = Math.floor(Date.now() / 1000);
   const ins = await run('INSERT INTO reviews (restaurant_id, rating, customer_name, comment, created_at) VALUES (?, ?, ?, ?, ?)', [rest.id, rating, customerName, comment, now]);
+  invalidateMenuCache(rest.slug);
   res.status(201).json({ id: ins.id });
 });
 
 app.get('/', (req, res) => res.json({ status: 'ok', service: 'qr-restaurant-backend', themes: THEME_CATALOG.length }));
+
+process.on('unhandledRejection', (err) => console.error('Unhandled Rejection:', err));
+process.on('uncaughtException', (err) => console.error('Uncaught Exception:', err));
 
 initDb().then(() => app.listen(PORT, () => console.log(`Server running on port ${PORT}`)));
