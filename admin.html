@@ -78,9 +78,24 @@ header{
   border-bottom:1px solid var(--line);padding:10px 14px;
   display:flex;justify-content:space-between;align-items:center;gap:8px
 }
-.h-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.h-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1;flex-wrap:wrap}
 header h1{margin:0;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .h-actions{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.sub-chip{
+  padding:3px 9px;border-radius:999px;font-size:.75rem;font-weight:700;
+  background:var(--card2);border:1px solid var(--line);cursor:pointer;white-space:nowrap
+}
+.sub-chip.active,.sub-chip.trial{background:rgba(16,185,129,.2);color:#34d399}
+.sub-chip.expired,.sub-chip.suspended{background:rgba(239,68,68,.22);color:#f87171}
+.sub-chip.pending{background:rgba(245,158,11,.2);color:#fbbf24}
+
+.sub-alert{
+  background:linear-gradient(90deg,#7f1d1d,#b45309);color:#fff;
+  padding:10px 14px;font-size:.88rem;font-weight:700;display:none;
+  justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap
+}
+.sub-alert.on{display:flex}
+
 main{max-width:1180px;margin:0 auto;padding:14px}
 .card{
   background:var(--card);backdrop-filter:blur(14px) saturate(145%);
@@ -88,7 +103,9 @@ main{max-width:1180px;margin:0 auto;padding:14px}
   margin-bottom:14px;box-shadow:var(--shadow)
 }
 .grid2{display:grid;grid-template-columns:1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:720px){.grid2{grid-template-columns:1fr 1fr}}
+@media(min-width:860px){.grid3{grid-template-columns:repeat(3,1fr)}}
 input,select,textarea{
   width:100%;padding:10px 12px;border:1px solid var(--line);
   border-radius:10px;background:var(--card2);color:var(--ink);margin-bottom:8px;
@@ -137,6 +154,8 @@ button:active{transform:scale(.98)}
 .thumb{width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--line);background:var(--card2);flex-shrink:0;display:flex;align-items:center;justify-content:center}
 .mut{color:var(--mut);font-size:.88rem;white-space:pre-line}
 .hide{display:none !important}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}
 
 .wa-circle{
   width:30px;height:30px;border-radius:50%;background:var(--wa);color:var(--wa-ink);
@@ -159,12 +178,12 @@ button:active{transform:scale(.98)}
   position:fixed;left:0;right:0;bottom:0;width:100%;
   background:var(--glass);backdrop-filter:blur(16px) saturate(150%);
   border-top:1px solid var(--line);
-  display:grid;grid-template-columns:repeat(5,1fr);z-index:30;
+  display:grid;grid-template-columns:repeat(6,1fr);z-index:30;
   padding-bottom:env(safe-area-inset-bottom,0px)
 }
 .nav button,.nav a{
   background:none;border:0;padding:7px 2px;color:var(--mut);
-  font-size:.7rem;font-weight:700;display:flex;flex-direction:column;
+  font-size:.66rem;font-weight:700;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:2px;text-decoration:none;text-align:center
 }
 .nav button.on{color:var(--pri)}
@@ -173,7 +192,7 @@ button:active{transform:scale(.98)}
 @media print{
   @page{size:A4 portrait;margin:12mm}
   html,body{background:#fff !important;color:#000 !important;padding:0 !important;margin:0 !important}
-  header,.nav,.alarm-banner,.trail-loader,.pond-layer,#pg-orders,#pg-menu,#pg-reviews,#pg-settings,#pg-qr .no-print,.qr-card .no-print,.qr-pager{display:none !important}
+  header,.nav,.alarm-banner,.sub-alert,.trail-loader,.pond-layer,#pg-orders,#pg-menu,#pg-reviews,#pg-settings,#pg-subscription,#pg-qr .no-print,.qr-card .no-print,.qr-pager{display:none !important}
   main{max-width:100% !important;width:100% !important;padding:0 !important;margin:0 !important}
   #pg-qr{display:block !important}
   #pg-qr .card{background:#fff !important;border:0 !important;padding:0 !important;margin:0 !important}
@@ -211,6 +230,8 @@ button:active{transform:scale(.98)}
 <header>
   <div class="h-left">
     <h1 id="hdrTitle">🍽️ রেস্টুরেন্ট অ্যাডমিন</h1>
+    <span class="sub-chip trial hide" id="hdrSubChip" onclick="showTab('subscription')">Plan: Trial</span>
+    <span class="mut hide" id="hdrLiveTag">● SSE Live</span>
   </div>
   <div class="h-actions">
     <button class="btn-mut btn-sm" type="button" onclick="toggleAdminTheme()">☀️/🌙</button>
@@ -218,6 +239,11 @@ button:active{transform:scale(.98)}
     <button class="btn-bad btn-sm hide" id="btnLogout" type="button" onclick="logout()">লগআউট</button>
   </div>
 </header>
+
+<div class="sub-alert" id="subAlert">
+  <span>⚠️ আপনার সাবস্ক্রিপশনের মেয়াদ শেষ হয়েছে। পুরোনো মেনু ও অর্ডার নিরাপদ আছে, তবে নতুন অর্ডার সাময়িক বন্ধ।</span>
+  <button class="btn-acc btn-sm" type="button" onclick="showTab('subscription')">এখনই রিনিউ করুন</button>
+</div>
 
 <div class="alarm-banner" id="alarmBanner">
   <span id="alarmText" style="font-weight:700">🚨 নতুন অর্ডার এসেছে!</span>
@@ -398,6 +424,26 @@ button:active{transform:scale(.98)}
       </div>
     </div>
 
+    <!-- SUBSCRIPTION TAB (NEW SaaS UPDATE) -->
+    <div id="pg-subscription" class="hide">
+      <div class="card">
+        <h3 style="margin-top:0">💳 সাবস্ক্রিপশন স্ট্যাটাস ও প্ল্যান</h3>
+        <div id="subSummary" class="mut" style="margin-bottom:12px">লোড হচ্ছে...</div>
+        <div class="grid3" id="planCards"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">🧾 Invoices / Billing History</h3>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr><th>Invoice</th><th>Plan</th><th>Cycle</th><th>Amount</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="invoiceRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <div id="pg-settings" class="hide">
       <div class="card" style="border-color:var(--acc)">
         <h3 style="margin-top:0">🔐 Google ID ভেরিফিকেশন দিয়ে Password / Restaurant Name / Restaurant Number পরিবর্তন</h3>
@@ -496,6 +542,7 @@ button:active{transform:scale(.98)}
   <button id="t-menu" type="button" onclick="showTab('menu')"><i>🍔</i>Menu</button>
   <button id="t-qr" type="button" onclick="showTab('qr')"><i>📱</i>Table QR</button>
   <button id="t-reviews" type="button" onclick="showTab('reviews')"><i>⭐</i>Reviews</button>
+  <button id="t-subscription" type="button" onclick="showTab('subscription')"><i>💳</i>Plan</button>
   <a class="wa-tab" id="adminWaLink" href="https://wa.me/8801700000000" target="_blank" rel="noopener noreferrer">
     <span class="wa-circle"><svg class="wa-svg" aria-hidden="true"><use href="#icon-whatsapp-logo"></use></svg></span>
     <span>WhatsApp</span>
@@ -541,6 +588,7 @@ window.addEventListener('scroll', () => {
 let token = localStorage.getItem('adm_token') || '';
 let restInfo = null, categories = [], menuItems = [];
 let knownOrderIds = null, alarmTimer = null, alarmRinging = false, audioCtx = null;
+let adminSource = null;
 
 function applyAdminTheme(mode) {
   const isLight = mode === 'light';
@@ -652,7 +700,9 @@ async function continueWithGoogle() {
 
 async function logout() {
   if (token) { try { await fetch(API + '/api/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + token } }); } catch (_) {} }
-  token = ''; localStorage.removeItem('adm_token'); location.reload();
+  token = ''; localStorage.removeItem('adm_token');
+  if (adminSource) adminSource.close();
+  location.reload();
 }
 
 function enterDash() {
@@ -661,6 +711,8 @@ function enterDash() {
   $('#bottomNav').classList.remove('hide');
   $('#btnSettingsTop').classList.remove('hide');
   $('#btnLogout').classList.remove('hide');
+  $('#hdrSubChip').classList.remove('hide');
+  $('#hdrLiveTag').classList.remove('hide');
   loadQrPrefs();
   loadProfileAndAll();
 }
@@ -677,7 +729,7 @@ function openCustomerView() {
 }
 
 function showTab(tab) {
-  ['orders', 'menu', 'qr', 'reviews', 'settings'].forEach((t) => {
+  ['orders', 'menu', 'qr', 'reviews', 'subscription', 'settings'].forEach((t) => {
     $('#pg-' + t).classList.toggle('hide', t !== tab);
     if ($('#t-' + t)) $('#t-' + t).classList.toggle('on', t === tab);
   });
@@ -685,10 +737,31 @@ function showTab(tab) {
   if (tab === 'orders') loadOrders(true);
   if (tab === 'menu') { loadCategories(); loadMenu(); }
   if (tab === 'reviews') loadAdminReviews();
+  if (tab === 'subscription') loadSubscriptionTab();
   if (tab === 'settings') hydrateSettingsForm();
 }
 
 const ah = () => ({ Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' });
+
+function connectAdminLiveStream() {
+  if (!restInfo?.slug || typeof EventSource === 'undefined') return;
+  if (adminSource) adminSource.close();
+  adminSource = new EventSource(`${API}/api/stream?r=${encodeURIComponent(restInfo.slug)}`);
+  adminSource.addEventListener('orders', () => loadOrders(false));
+  adminSource.addEventListener('subscription', () => {
+    loadSubscriptionTab();
+    loadProfileAndAll();
+  });
+}
+
+function applySubscriptionUI(sub) {
+  const s = sub || {};
+  const status = s.status || 'trial';
+  const chip = $('#hdrSubChip');
+  chip.className = `sub-chip ${status}`;
+  chip.textContent = `Plan: ${s.plan_name || s.plan_id || 'Trial'} · ${status}`;
+  $('#subAlert').classList.toggle('on', s.can_accept_orders === false);
+}
 
 function toggleSecurityFields() {
   const p = $('#secPurpose').value;
@@ -741,6 +814,7 @@ function updateBannerInfo() {
   $('#secGoogleInfo').textContent = `সংযুক্ত Google ID: ${restInfo.email} — পরিবর্তন নিশ্চিত করতে এই Google ID-তে আসা ৬ সংখ্যার কোড দিন।`;
   const waDigits = String(waNum).replace(/\D/g, '') || '8801700000000';
   $('#adminWaLink').href = `https://wa.me/${waDigits}`;
+  applySubscriptionUI(restInfo.subscription);
 }
 
 function hydrateSettingsForm() {
@@ -907,7 +981,7 @@ async function delMenu(id) {
 
 async function loadOrders(silent = false) {
   try {
-    const r = await fetch(API + '/api/orders', { headers: { Authorization: 'Bearer ' + token } });
+    const r = await fetch(API + '/api/orders', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
     if (!r.ok) return;
     const list = await r.json();
     const ids = list.map((o) => Number(o.id));
@@ -1124,6 +1198,65 @@ async function loadAdminReviews() {
   } catch (_) {}
 }
 
+// Subscription Tab (New SaaS Update)
+async function loadSubscriptionTab() {
+  try {
+    const r = await fetch(API + '/api/admin/subscription', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
+    if (!r.ok) return;
+    const d = await r.json();
+    const s = d.subscription || {};
+    applySubscriptionUI(s);
+    const expText = s.expires_at ? new Date(s.expires_at * 1000).toLocaleDateString('bn-BD') : '-';
+    $('#subSummary').innerHTML = `বর্তমান প্ল্যান: <b>${esc(s.plan_name || s.plan_id)}</b> · স্ট্যাটাস: <b>${esc(s.status)}</b> · মেয়াদ শেষ: <b>${expText}</b>`;
+
+    const plans = d.plans || {};
+    $('#planCards').innerHTML = ['starter', 'pro', 'business'].filter((k) => plans[k]).map((k) => {
+      const p = plans[k];
+      return `<div class="qr-card" style="text-align:left;align-items:stretch">
+        <h4 style="margin:0 0 4px">${esc(p.name)}</h4>
+        <div class="mut">Monthly: ৳${bn(p.monthly_bdt)} · Yearly: ৳${bn(p.yearly_bdt)}</div>
+        <div class="mut" style="margin:6px 0 10px">Staff: ${p.staff_limit > 900 ? 'Unlimited' : bn(p.staff_limit)} · Reports: ${esc(p.reports)}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm" type="button" onclick="checkoutPlan('${k}','monthly')">Monthly</button>
+          <button class="btn-acc btn-sm" type="button" onclick="checkoutPlan('${k}','yearly')">Yearly</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    const invs = d.invoices || [];
+    $('#invoiceRows').innerHTML = invs.length ? invs.map((inv) => `
+      <tr>
+        <td><b>${esc(inv.invoice_no)}</b></td>
+        <td>${esc(inv.plan_id)}</td>
+        <td>${esc(inv.billing_cycle)}</td>
+        <td>৳${bn(inv.amount_bdt)}</td>
+        <td><span class="badge ${inv.status === 'paid' ? 'ready' : ''}">${esc(inv.status)}</span></td>
+        <td>${inv.status !== 'paid' ? `<button class="btn btn-sm" type="button" onclick="confirmDemoInvoice(${inv.id})">Confirm Demo Pay</button>` : '✅'}</td>
+      </tr>
+    `).join('') : '<tr><td colspan="6" class="mut">কোনো Invoice নেই।</td></tr>';
+  } catch (_) {}
+}
+
+async function checkoutPlan(plan_id, billing_cycle) {
+  const r = await fetch(API + '/api/admin/subscription/checkout', {
+    method: 'POST', headers: ah(),
+    body: JSON.stringify({ plan_id, billing_cycle, payment_method: 'bkash_manual' })
+  });
+  if (r.ok) { alert('✅ Invoice তৈরি হয়েছে!'); loadSubscriptionTab(); }
+}
+
+async function confirmDemoInvoice(invoice_id) {
+  const r = await fetch(API + '/api/admin/subscription/confirm-demo', {
+    method: 'POST', headers: ah(),
+    body: JSON.stringify({ invoice_id, tx_ref: 'DEMO-' + Date.now() })
+  });
+  const d = await r.json();
+  if (!r.ok) return alert(d.error || 'কনফার্ম করা যায়নি');
+  applySubscriptionUI(d.subscription);
+  alert('🎉 সাবস্ক্রিপশন সক্রিয় হয়েছে!');
+  loadSubscriptionTab();
+}
+
 async function loadProfileAndAll() {
   setTrailLoading(true);
   try {
@@ -1133,7 +1266,8 @@ async function loadProfileAndAll() {
     updateBannerInfo();
     hydrateSettingsForm();
     loadQrPrefs();
-    await Promise.all([loadOrders(true), loadCategories(), loadMenu(), loadAdminReviews()]);
+    connectAdminLiveStream();
+    await Promise.all([loadOrders(true), loadCategories(), loadMenu(), loadAdminReviews(), loadSubscriptionTab()]);
     generateTableQRs();
   } finally {
     setTrailLoading(false);
