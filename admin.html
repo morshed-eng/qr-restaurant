@@ -144,13 +144,16 @@ button:active{transform:scale(.98)}
 }
 .wa-svg{width:17px;height:17px;display:block}
 
-.qr-sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:14px}
+.qr-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.qr-sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:10px}
 .qr-card{
   background:var(--card2);border:1px solid var(--line);border-radius:14px;
   padding:14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;
   break-inside:avoid;page-break-inside:avoid
 }
 .qr-box{padding:10px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center}
+.qr-dual{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+.qr-sub{display:flex;flex-direction:column;align-items:center;gap:4px}
 
 .nav{
   position:fixed;left:0;right:0;bottom:0;width:100%;
@@ -170,7 +173,7 @@ button:active{transform:scale(.98)}
 @media print{
   @page{size:A4 portrait;margin:12mm}
   html,body{background:#fff !important;color:#000 !important;padding:0 !important;margin:0 !important}
-  header,.nav,.alarm-banner,.trail-loader,.pond-layer,#pg-orders,#pg-menu,#pg-reviews,#pg-settings,#pg-qr .no-print,.qr-card .no-print{display:none !important}
+  header,.nav,.alarm-banner,.trail-loader,.pond-layer,#pg-orders,#pg-menu,#pg-reviews,#pg-settings,#pg-qr .no-print,.qr-card .no-print,.qr-pager{display:none !important}
   main{max-width:100% !important;width:100% !important;padding:0 !important;margin:0 !important}
   #pg-qr{display:block !important}
   #pg-qr .card{background:#fff !important;border:0 !important;padding:0 !important;margin:0 !important}
@@ -183,7 +186,7 @@ button:active{transform:scale(.98)}
     page-break-inside:avoid !important;break-inside:avoid !important
   }
   .qr-card:last-child{page-break-after:auto !important;break-after:auto !important}
-  .qr-box canvas,.qr-box img{width:240px !important;height:240px !important}
+  .qr-box canvas,.qr-box img{width:210px !important;height:210px !important}
 }
 </style>
 </head>
@@ -327,56 +330,63 @@ button:active{transform:scale(.98)}
       </div>
     </div>
 
-    <!-- TABLE QR TAB -->
+    <!-- TABLE QR TAB (DUAL QR + 1000+ PAGINATION + DB SYNC) -->
     <div id="pg-qr" class="hide">
       <div class="card no-print">
-        <h3>📱 টেবিল QR কোড জেনারেটর (Wi-Fi Connect + Color + Share All + 1/Page Print)</h3>
+        <h3>📱 টেবিল QR কোড জেনারেটর (Dual QR: Wi-Fi + Menu · ১০০০+ সাপোর্ট)</h3>
         <div class="grid2">
           <div>
             <label class="mut">শুরুর টেবিল নম্বর:</label>
-            <input id="qrStart" type="number" min="1" max="9999" value="1" onchange="saveAndRenderQRs()">
+            <input id="qrStart" type="number" min="1" max="9999" value="1">
           </div>
           <div>
-            <label class="mut">শেষ টেবিল নম্বর:</label>
-            <input id="qrEnd" type="number" min="1" max="9999" value="6" onchange="saveAndRenderQRs()">
+            <label class="mut">শেষ টেবিল নম্বর (১০০০+ দেওয়া যাবে):</label>
+            <input id="qrEnd" type="number" min="1" max="9999" value="6">
           </div>
         </div>
         <div class="grid2">
           <div>
             <label class="mut">রেস্টুরেন্ট Wi-Fi নাম (SSID — ঐচ্ছিক):</label>
-            <input id="qrWifiSsid" placeholder="যেমন: KhawarHotel_WiFi" oninput="saveAndRenderQRs()">
+            <input id="qrWifiSsid" placeholder="যেমন: KhawarHotel_WiFi">
           </div>
           <div>
             <label class="mut">রেস্টুরেন্ট Wi-Fi পাসওয়ার্ড (ঐচ্ছিক):</label>
-            <input id="qrWifiPass" placeholder="Wi-Fi পাসওয়ার্ড লিখুন" oninput="saveAndRenderQRs()">
+            <input id="qrWifiPass" placeholder="Wi-Fi পাসওয়ার্ড লিখুন">
           </div>
         </div>
         <div class="grid2">
           <div>
-            <label class="mut">QR কোড টাইপ (Wi-Fi Auto Connect বা Menu Link):</label>
-            <select id="qrEncodeMode" onchange="saveAndRenderQRs()">
-              <option value="wifi">Wi-Fi Auto-Connect QR (WIFI:T:WPA;S:...;P:...;;)</option>
-              <option value="menu">Table Order Menu QR (লিংক + Wi-Fi তথ্য)</option>
+            <label class="mut">QR কোড মোড:</label>
+            <select id="qrEncodeMode">
+              <option value="dual">Dual QR (একসাথে Wi-Fi + Menu)</option>
+              <option value="wifi">শুধু Wi-Fi Auto-Connect QR</option>
+              <option value="menu">শুধু Table Order Menu QR</option>
             </select>
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <div>
               <label class="mut">QR কালার:</label>
-              <input id="qrFgColor" type="color" value="#000000" onchange="saveAndRenderQRs()">
+              <input id="qrFgColor" type="color" value="#000000">
             </div>
             <div>
               <label class="mut">ব্যাকগ্রাউন্ড:</label>
-              <input id="qrBgColor" type="color" value="#ffffff" onchange="saveAndRenderQRs()">
+              <input id="qrBgColor" type="color" value="#ffffff">
             </div>
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn" type="button" onclick="saveAndRenderQRs()">QR কোড তৈরি ও সেভ করুন</button>
+          <button class="btn" type="button" onclick="saveAndRenderQRs(true)">💾 সেভ ও QR তৈরি করুন</button>
           <button class="btn-acc" type="button" onclick="shareAllQRs()">📤 সব QR একসাথে Share করুন</button>
           <button class="btn-mut" type="button" onclick="window.print()">🖨️ প্রিন্ট করুন (প্রতি পেজে ১টি QR)</button>
         </div>
       </div>
+
       <div class="card">
+        <div class="qr-pager no-print">
+          <button class="btn-mut btn-sm" type="button" onclick="changeQrPage(-1)">⬅️ আগের পেজ</button>
+          <span class="mut" id="qrPageInfo" style="font-weight:700">পেজ ১</span>
+          <button class="btn-mut btn-sm" type="button" onclick="changeQrPage(1)">পরের পেজ ➡️</button>
+        </div>
         <div id="qrSheet" class="qr-sheet"></div>
       </div>
     </div>
@@ -592,15 +602,16 @@ async function submitLogin() {
   const password = $('#loginPass').value;
   if (!email || !password) return alert('ইমেইল ও পাসওয়ার্ড দিন');
   setTrailLoading(true);
-  const r = await fetch(API + '/api/auth/login', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password })
-  });
-  setTrailLoading(false);
-  const d = await r.json();
-  if (!r.ok) return alert(d.error || 'লগইন করা যায়নি');
-  token = d.token; localStorage.setItem('adm_token', token); restInfo = d.restaurant;
-  enterDash();
+  try {
+    const r = await fetch(API + '/api/auth/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const d = await r.json();
+    if (!r.ok) return alert(d.error || 'লগইন করা যায়নি');
+    token = d.token; localStorage.setItem('adm_token', token); restInfo = d.restaurant;
+    enterDash();
+  } finally { setTrailLoading(false); }
 }
 
 async function submitSignup() {
@@ -611,30 +622,32 @@ async function submitSignup() {
   const theme_id = $('#signupTheme').value;
   if (!email || !restaurant_name || !password) return alert('সব বাধ্যতামূলক তথ্য পূরণ করুন');
   setTrailLoading(true);
-  const r = await fetch(API + '/api/auth/signup', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, restaurant_name, phone, password, theme_id })
-  });
-  setTrailLoading(false);
-  const d = await r.json();
-  if (!r.ok) return alert(d.error || 'সাইন আপ করা যায়নি');
-  token = d.token; localStorage.setItem('adm_token', token); restInfo = d.restaurant;
-  enterDash();
+  try {
+    const r = await fetch(API + '/api/auth/signup', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, restaurant_name, phone, password, theme_id })
+    });
+    const d = await r.json();
+    if (!r.ok) return alert(d.error || 'সাইন আপ করা যায়নি');
+    token = d.token; localStorage.setItem('adm_token', token); restInfo = d.restaurant;
+    enterDash();
+  } finally { setTrailLoading(false); }
 }
 
 async function continueWithGoogle() {
   const email = ($('#googleEmailInput').value || $('#loginEmail').value || '').trim().toLowerCase();
   if (!email || !email.includes('@')) return alert('আপনার Google অ্যাকাউন্টের ইমেইল দিন');
   setTrailLoading(true);
-  const r = await fetch(API + '/api/auth/google', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email })
-  });
-  setTrailLoading(false);
-  const d = await r.json();
-  if (!r.ok) return alert(d.error || 'Google লগইন ব্যর্থ হয়েছে');
-  token = d.token; localStorage.setItem('adm_token', token); restInfo = d.restaurant;
-  enterDash();
+  try {
+    const r = await fetch(API + '/api/auth/google', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+    const d = await r.json();
+    if (!r.ok) return alert(d.error || 'Google লগইন ব্যর্থ হয়েছে');
+    token = d.token; localStorage.setItem('adm_token', token); restInfo = d.restaurant;
+    enterDash();
+  } finally { setTrailLoading(false); }
 }
 
 async function logout() {
@@ -702,18 +715,19 @@ async function verifyGoogleAndUpdate() {
   if (purpose === 'restaurant_phone') payload.new_restaurant_phone = $('#secNewPhone').value.trim();
 
   setTrailLoading(true);
-  const r = await fetch(API + '/api/admin/security/verify-update', {
-    method: 'POST', headers: ah(), body: JSON.stringify(payload)
-  });
-  setTrailLoading(false);
-  const d = await r.json();
-  if (!r.ok) return alert(d.error || 'যাচাই করা যায়নি');
-  restInfo = d.restaurant;
-  $('#secOtpCode').value = '';
-  $('#secNewPassword').value = '';
-  $('#secStatusMsg').textContent = d.message;
-  hydrateSettingsForm();
-  updateBannerInfo();
+  try {
+    const r = await fetch(API + '/api/admin/security/verify-update', {
+      method: 'POST', headers: ah(), body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if (!r.ok) return alert(d.error || 'যাচাই করা যায়নি');
+    restInfo = d.restaurant;
+    $('#secOtpCode').value = '';
+    $('#secNewPassword').value = '';
+    $('#secStatusMsg').textContent = d.message;
+    hydrateSettingsForm();
+    updateBannerInfo();
+  } finally { setTrailLoading(false); }
 }
 
 function updateBannerInfo() {
@@ -754,13 +768,14 @@ async function saveSettings() {
     }
   };
   setTrailLoading(true);
-  const r = await fetch(API + '/api/admin/profile', { method: 'PUT', headers: ah(), body: JSON.stringify(payload) });
-  setTrailLoading(false);
-  const d = await r.json();
-  if (!r.ok) return alert(d.error || 'সেটিংস সংরক্ষণ করা যায়নি');
-  restInfo = d.restaurant;
-  updateBannerInfo();
-  alert('✅ WhatsApp নম্বর ও সেটিংস সংরক্ষণ হয়েছে!');
+  try {
+    const r = await fetch(API + '/api/admin/profile', { method: 'PUT', headers: ah(), body: JSON.stringify(payload) });
+    const d = await r.json();
+    if (!r.ok) return alert(d.error || 'সেটিংস সংরক্ষণ করা যায়নি');
+    restInfo = d.restaurant;
+    updateBannerInfo();
+    alert('✅ WhatsApp নম্বর ও সেটিংস সংরক্ষণ হয়েছে!');
+  } finally { setTrailLoading(false); }
 }
 
 function renderFormMediaPreview(url, type) {
@@ -891,68 +906,76 @@ async function delMenu(id) {
 }
 
 async function loadOrders(silent = false) {
-  const r = await fetch(API + '/api/orders', { headers: { Authorization: 'Bearer ' + token } });
-  if (!r.ok) return;
-  const list = await r.json();
-  const ids = list.map((o) => Number(o.id));
-  if (!silent && knownOrderIds !== null) {
-    const newOnes = ids.filter((id) => !knownOrderIds.includes(id));
-    if (newOnes.length > 0) {
-      triggerAlarm(`🚨 নতুন অর্ডার এসেছে (#${bn(newOnes[0])})! Alarm Off না চাপলে বাজতে থাকবে।`);
+  try {
+    const r = await fetch(API + '/api/orders', { headers: { Authorization: 'Bearer ' + token } });
+    if (!r.ok) return;
+    const list = await r.json();
+    const ids = list.map((o) => Number(o.id));
+    if (!silent && knownOrderIds !== null) {
+      const newOnes = ids.filter((id) => !knownOrderIds.includes(id));
+      if (newOnes.length > 0) {
+        triggerAlarm(`🚨 নতুন অর্ডার এসেছে (#${bn(newOnes[0])})! Alarm Off না চাপলে বাজতে থাকবে।`);
+      }
     }
-  }
-  knownOrderIds = ids;
+    knownOrderIds = ids;
 
-  $('#orders').innerHTML = list.length ? list.map((o) => `
-    <div class="card order ${o.status}">
-      <div class="top">
-        <b>অর্ডার #${bn(o.id)} · ${o.order_type === 'parcel' ? '🥡 পার্সেল' : `🍽️ টেবিল ${bn(o.table_no)}`}</b>
-        <span class="badge ${o.status}">${esc(o.status)}</span>
+    $('#orders').innerHTML = list.length ? list.map((o) => `
+      <div class="card order ${o.status}">
+        <div class="top">
+          <b>অর্ডার #${bn(o.id)} · ${o.order_type === 'parcel' ? '🥡 পার্সেল' : `🍽️ টেবিল ${bn(o.table_no)}`}</b>
+          <span class="badge ${o.status}">${esc(o.status)}</span>
+        </div>
+        <div class="mut" style="margin-top:6px">${esc(o.customer_name || '')} ${esc(o.customer_phone || '')} ${esc(o.delivery_address || '')}</div>
+        <ul style="margin:8px 0;padding-left:18px">
+          ${(o.items || []).map((it) => `<li>${esc(it.name)} × ${bn(it.qty)}</li>`).join('')}
+        </ul>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong>মোট: ৳${bn(o.total)}</strong>
+          <select onchange="setOrderStatus(${o.id}, this.value)" style="width:auto;margin:0">
+            <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>pending</option>
+            <option value="preparing" ${o.status === 'preparing' ? 'selected' : ''}>preparing</option>
+            <option value="ready" ${o.status === 'ready' ? 'selected' : ''}>ready</option>
+            <option value="done" ${o.status === 'done' ? 'selected' : ''}>done</option>
+            <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>cancelled</option>
+          </select>
+        </div>
       </div>
-      <div class="mut" style="margin-top:6px">${esc(o.customer_name || '')} ${esc(o.customer_phone || '')} ${esc(o.delivery_address || '')}</div>
-      <ul style="margin:8px 0;padding-left:18px">
-        ${(o.items || []).map((it) => `<li>${esc(it.name)} × ${bn(it.qty)}</li>`).join('')}
-      </ul>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <strong>মোট: ৳${bn(o.total)}</strong>
-        <select onchange="setOrderStatus(${o.id}, this.value)" style="width:auto;margin:0">
-          <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>pending</option>
-          <option value="preparing" ${o.status === 'preparing' ? 'selected' : ''}>preparing</option>
-          <option value="ready" ${o.status === 'ready' ? 'selected' : ''}>ready</option>
-          <option value="done" ${o.status === 'done' ? 'selected' : ''}>done</option>
-          <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>cancelled</option>
-        </select>
-      </div>
-    </div>
-  `).join('') : '<div class="card"><p class="mut">এখনো কোনো অর্ডার আসেনি।</p></div>';
+    `).join('') : '<div class="card"><p class="mut">এখনো কোনো অর্ডার আসেনি।</p></div>';
+  } catch (_) {}
 }
 async function setOrderStatus(id, status) {
   await fetch(`${API}/api/order/${id}`, { method: 'PATCH', headers: ah(), body: JSON.stringify({ status }) });
   loadOrders(true);
 }
 
-// QR Persistence + Wi-Fi Connect String + Share All
+// QR Persistence (DB + localStorage) + Dual QR + 1000+ Pagination
+const QR_PAGE_SIZE = 20;
+let qrPage = 1;
+
 function loadQrPrefs() {
   const slugKey = (restInfo && restInfo.slug) || 'default';
   const st = (restInfo && restInfo.settings) || {};
-  $('#qrStart').value = localStorage.getItem('qr_start_' + slugKey) || st.qr_start || 1;
-  $('#qrEnd').value = localStorage.getItem('qr_end_' + slugKey) || st.qr_end || 6;
-  $('#qrWifiSsid').value = localStorage.getItem('qr_wifi_ssid_' + slugKey) || st.qr_wifi_ssid || '';
-  $('#qrWifiPass').value = localStorage.getItem('qr_wifi_pass_' + slugKey) || st.qr_wifi_pass || '';
-  $('#qrEncodeMode').value = localStorage.getItem('qr_mode_' + slugKey) || 'wifi';
-  $('#qrFgColor').value = localStorage.getItem('qr_fg_' + slugKey) || st.qr_fg || '#000000';
-  $('#qrBgColor').value = localStorage.getItem('qr_bg_' + slugKey) || st.qr_bg || '#ffffff';
+  $('#qrStart').value = st.qr_start || localStorage.getItem('qr_start_' + slugKey) || 1;
+  $('#qrEnd').value = st.qr_end || localStorage.getItem('qr_end_' + slugKey) || 6;
+  $('#qrWifiSsid').value = st.qr_wifi_ssid ?? localStorage.getItem('qr_wifi_ssid_' + slugKey) ?? '';
+  $('#qrWifiPass').value = st.qr_wifi_pass ?? localStorage.getItem('qr_wifi_pass_' + slugKey) ?? '';
+  $('#qrEncodeMode').value = st.qr_mode || localStorage.getItem('qr_mode_' + slugKey) || 'dual';
+  $('#qrFgColor').value = st.qr_fg || localStorage.getItem('qr_fg_' + slugKey) || '#000000';
+  $('#qrBgColor').value = st.qr_bg || localStorage.getItem('qr_bg_' + slugKey) || '#ffffff';
 }
 
-function saveAndRenderQRs() {
+async function saveAndRenderQRs(resetPage = false) {
   const slugKey = (restInfo && restInfo.slug) || 'default';
-  const start = parseInt($('#qrStart').value, 10) || 1;
-  const end = parseInt($('#qrEnd').value, 10) || 6;
+  let start = Math.max(1, parseInt($('#qrStart').value, 10) || 1);
+  let end = Math.max(start, parseInt($('#qrEnd').value, 10) || 6);
   const ssid = ($('#qrWifiSsid').value || '').trim();
   const pass = ($('#qrWifiPass').value || '').trim();
-  const mode = $('#qrEncodeMode').value;
+  const mode = $('#qrEncodeMode').value || 'dual';
   const fg = $('#qrFgColor').value || '#000000';
   const bg = $('#qrBgColor').value || '#ffffff';
+
+  $('#qrStart').value = start;
+  $('#qrEnd').value = end;
 
   localStorage.setItem('qr_start_' + slugKey, String(start));
   localStorage.setItem('qr_end_' + slugKey, String(end));
@@ -962,6 +985,29 @@ function saveAndRenderQRs() {
   localStorage.setItem('qr_fg_' + slugKey, fg);
   localStorage.setItem('qr_bg_' + slugKey, bg);
 
+  if (resetPage) qrPage = 1;
+  generateTableQRs();
+
+  try {
+    const r = await fetch(API + '/api/admin/profile', {
+      method: 'PUT',
+      headers: ah(),
+      body: JSON.stringify({
+        settings: { qr_start: start, qr_end: end, qr_wifi_ssid: ssid, qr_wifi_pass: pass, qr_mode: mode, qr_fg: fg, qr_bg: bg }
+      })
+    });
+    if (r.ok) {
+      const d = await r.json();
+      restInfo = d.restaurant;
+    }
+  } catch (_) {}
+}
+
+function changeQrPage(delta) {
+  let start = Math.max(1, parseInt($('#qrStart').value, 10) || 1);
+  let end = Math.max(start, parseInt($('#qrEnd').value, 10) || 6);
+  const totalPages = Math.max(1, Math.ceil((end - start + 1) / QR_PAGE_SIZE));
+  qrPage = Math.min(totalPages, Math.max(1, qrPage + delta));
   generateTableQRs();
 }
 
@@ -973,37 +1019,21 @@ function buildWifiConnectString(ssid, pass) {
   return `WIFI:T:WPA;S:${cleanSsid};P:${cleanPass};H:false;;`;
 }
 
-function buildQrValue(menuUrl, tableNo) {
-  const ssid = ($('#qrWifiSsid').value || '').trim();
-  const pass = ($('#qrWifiPass').value || '').trim();
-  const mode = $('#qrEncodeMode').value;
-  const wifiStr = buildWifiConnectString(ssid, pass);
-
-  if (mode === 'wifi' && wifiStr) {
-    return wifiStr;
-  }
-  return wifiStr ? `${menuUrl} | ${wifiStr}` : menuUrl;
-}
-
 function getAllQrShareSummary() {
-  let start = parseInt($('#qrStart').value, 10) || 1;
-  let end = parseInt($('#qrEnd').value, 10) || 6;
-  if (start < 1) start = 1;
-  if (end < start) end = start;
-  if (end - start > 149) end = start + 149;
-
+  let start = Math.max(1, parseInt($('#qrStart').value, 10) || 1);
+  let end = Math.max(start, parseInt($('#qrEnd').value, 10) || 6);
   const s = (restInfo && restInfo.slug) || 'demo';
   const base = getCustomerBaseUrl();
   const ssid = ($('#qrWifiSsid').value || '').trim();
   const pass = ($('#qrWifiPass').value || '').trim();
 
-  const lines = [`🍽️ ${(restInfo && restInfo.name) || 'Restaurant'} — Table QR Codes`];
-  if (ssid || pass) {
-    lines.push(`📶 Wi-Fi: ${ssid || 'Restaurant'} | Password: ${pass || 'Open'}`);
-  }
-  for (let t = start; t <= end; t++) {
+  const lines = [`🍽️ ${(restInfo && restInfo.name) || 'Restaurant'} — Table QR (${start}-${end})`];
+  if (ssid || pass) lines.push(`📶 Wi-Fi: ${ssid || 'Restaurant'} | Password: ${pass || 'Open'}`);
+  const limit = Math.min(end, start + 99);
+  for (let t = start; t <= limit; t++) {
     lines.push(`টেবিল ${t}: ${base}?r=${encodeURIComponent(s)}&table=${t}`);
   }
+  if (end > limit) lines.push(`...আরও ${end - limit}টি টেবিল`);
   return lines.join('\n');
 }
 
@@ -1021,55 +1051,77 @@ async function shareAllQRs() {
 function generateTableQRs() {
   const sheet = $('#qrSheet');
   if (!sheet || typeof QRCode === 'undefined') return;
-  let start = parseInt($('#qrStart').value, 10) || 1;
-  let end = parseInt($('#qrEnd').value, 10) || 6;
-  if (start < 1) start = 1;
-  if (end < start) end = start;
-  if (end - start > 149) end = start + 149;
+  let start = Math.max(1, parseInt($('#qrStart').value, 10) || 1);
+  let end = Math.max(start, parseInt($('#qrEnd').value, 10) || 6);
+  const totalCount = end - start + 1;
+  const totalPages = Math.max(1, Math.ceil(totalCount / QR_PAGE_SIZE));
+  if (qrPage > totalPages) qrPage = totalPages;
+
+  const pageStart = start + (qrPage - 1) * QR_PAGE_SIZE;
+  const pageEnd = Math.min(end, pageStart + QR_PAGE_SIZE - 1);
+  $('#qrPageInfo').textContent = `পেজ ${bn(qrPage)} / ${bn(totalPages)} (টেবিল ${bn(pageStart)}–${bn(pageEnd)}, মোট ${bn(totalCount)}টি)`;
 
   const fg = $('#qrFgColor').value || '#000000';
   const bg = $('#qrBgColor').value || '#ffffff';
   const ssid = ($('#qrWifiSsid').value || '').trim();
   const pass = ($('#qrWifiPass').value || '').trim();
-  const mode = $('#qrEncodeMode').value;
+  const mode = $('#qrEncodeMode').value || 'dual';
+  const wifiStr = buildWifiConnectString(ssid, pass);
   const s = (restInfo && restInfo.slug) || 'demo';
   const base = getCustomerBaseUrl();
   sheet.innerHTML = '';
 
-  for (let t = start; t <= end; t++) {
+  for (let t = pageStart; t <= pageEnd; t++) {
     const menuUrl = `${base}?r=${encodeURIComponent(s)}&table=${t}`;
-    const qrText = buildQrValue(menuUrl, t);
     const card = document.createElement('div');
     card.className = 'qr-card';
     card.style.background = bg;
     card.style.color = fg;
-    card.innerHTML = `
-      <h3 style="margin:0;color:${esc(fg)}">টেবিল ${bn(t)}</h3>
-      <div class="qr-box" id="qr-${t}" style="background:${esc(bg)}"></div>
-      <div class="mut" style="color:${esc(fg)};opacity:.88">${mode === 'wifi' && ssid ? `📶 Wi-Fi Auto-Connect: ${esc(ssid)}` : '🔗 Table Menu QR'}</div>
-      <div class="mut" style="font-size:.75rem;word-break:break-all;color:${esc(fg)};opacity:.78">${esc(menuUrl)}</div>
-    `;
-    sheet.appendChild(card);
-    new QRCode(card.querySelector(`#qr-${t}`), {
-      text: qrText,
-      width: 170,
-      height: 170,
-      colorDark: fg,
-      colorLight: bg
-    });
+
+    if (mode === 'dual' && wifiStr) {
+      card.innerHTML = `
+        <h3 style="margin:0;color:${esc(fg)}">টেবিল ${bn(t)}</h3>
+        <div class="qr-dual">
+          <div class="qr-sub">
+            <div class="qr-box" id="qrw-${t}" style="background:${esc(bg)}"></div>
+            <small style="color:${esc(fg)};font-weight:700">📶 Wi-Fi</small>
+          </div>
+          <div class="qr-sub">
+            <div class="qr-box" id="qrm-${t}" style="background:${esc(bg)}"></div>
+            <small style="color:${esc(fg)};font-weight:700">🍽️ Menu</small>
+          </div>
+        </div>
+        <div class="mut" style="font-size:.74rem;word-break:break-all;color:${esc(fg)};opacity:.8">${esc(menuUrl)}</div>
+      `;
+      sheet.appendChild(card);
+      new QRCode(card.querySelector(`#qrw-${t}`), { text: wifiStr, width: 118, height: 118, colorDark: fg, colorLight: bg });
+      new QRCode(card.querySelector(`#qrm-${t}`), { text: menuUrl, width: 118, height: 118, colorDark: fg, colorLight: bg });
+    } else {
+      const qrText = (mode === 'wifi' && wifiStr) ? wifiStr : menuUrl;
+      card.innerHTML = `
+        <h3 style="margin:0;color:${esc(fg)}">টেবিল ${bn(t)}</h3>
+        <div class="qr-box" id="qr-${t}" style="background:${esc(bg)}"></div>
+        <div class="mut" style="color:${esc(fg)};opacity:.88">${mode === 'wifi' && wifiStr ? `📶 Wi-Fi: ${esc(ssid)}` : '🔗 Table Menu QR'}</div>
+        <div class="mut" style="font-size:.75rem;word-break:break-all;color:${esc(fg)};opacity:.78">${esc(menuUrl)}</div>
+      `;
+      sheet.appendChild(card);
+      new QRCode(card.querySelector(`#qr-${t}`), { text: qrText, width: 170, height: 170, colorDark: fg, colorLight: bg });
+    }
   }
 }
 
 async function loadAdminReviews() {
-  const s = (restInfo && restInfo.slug) || 'demo';
-  const r = await fetch(`${API}/api/reviews?r=${encodeURIComponent(s)}`);
-  if (!r.ok) return;
-  const list = await r.json();
-  $('#adminReviewList').innerHTML = list.length ? list.map((rv) => `
-    <div class="row">
-      <div><b>${esc(rv.customer_name)}</b> <span>${'⭐'.repeat(rv.rating)}</span><p style="margin:4px 0 0">${esc(rv.comment)}</p></div>
-    </div>
-  `).join('') : '<p class="mut">কোনো রিভিউ নেই।</p>';
+  try {
+    const s = (restInfo && restInfo.slug) || 'demo';
+    const r = await fetch(`${API}/api/reviews?r=${encodeURIComponent(s)}`);
+    if (!r.ok) return;
+    const list = await r.json();
+    $('#adminReviewList').innerHTML = list.length ? list.map((rv) => `
+      <div class="row">
+        <div><b>${esc(rv.customer_name)}</b> <span>${'⭐'.repeat(rv.rating)}</span><p style="margin:4px 0 0">${esc(rv.comment)}</p></div>
+      </div>
+    `).join('') : '<p class="mut">কোনো রিভিউ নেই।</p>';
+  } catch (_) {}
 }
 
 async function loadProfileAndAll() {
@@ -1090,7 +1142,10 @@ async function loadProfileAndAll() {
 
 if (token) {
   enterDash();
-  setInterval(() => { if (token) loadOrders(false); }, 3000);
+  setInterval(() => {
+    if (!token || document.hidden) return;
+    loadOrders(false);
+  }, 3000);
 }
 </script>
 </body>
