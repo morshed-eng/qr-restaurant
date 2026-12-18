@@ -895,6 +895,22 @@ const ctlHtml = (i) => cart[i.id]
   ? `<button class="q" type="button" onclick="chg(${i.id},-1)">−</button><strong class="n">${bn(cart[i.id])}</strong><button class="q" type="button" onclick="chg(${i.id},1)">+</button>`
   : `<button class="add" type="button" onclick="chg(${i.id},1)">যোগ করুন</button>`;
 
+function renderCatBar() {
+  const allCats = ['ALL', ...new Set([...categories, ...menu.map((x) => x.category)])];
+  $('#catBar').innerHTML = allCats.map((c) => {
+    const active = activeCat === c ? 'on' : '';
+    const label = c === 'ALL' ? 'সব খাবার' : esc(c);
+    return `<button class="cat-pill ${active}" type="button" data-cat="${esc(c)}">${label}</button>`;
+  }).join('');
+  $('#catBar').querySelectorAll('.cat-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.cat || 'ALL';
+      renderCatBar();
+      renderMenu();
+    });
+  });
+}
+
 function renderMenu() {
   const sQuery = ($('#searchMenuInput').value || '').trim().toLowerCase();
   const list = menu.filter((i) => {
@@ -903,11 +919,11 @@ function renderMenu() {
     return catOk && qOk;
   });
   if (!list.length) {
-    $('#menuList').innerHTML = '<div class="card reveal"><p class="mut">কোনো খাবার পাওয়া যায়নি।</p></div>';
+    $('#menuList').innerHTML = '<div class="card reveal in-view"><p class="mut">কোনো খাবার পাওয়া যায়নি।</p></div>';
     return;
   }
   $('#menuList').innerHTML = `<div class="menu-grid">` + list.map((i) => `
-    <div class="food-card reveal">
+    <div class="food-card reveal in-view">
       ${mediaHtml(i)}
       <div class="food-body">
         <div class="food-top"><b>${esc(i.name)}</b><span class="price">${money(i.price)}</span></div>
@@ -920,7 +936,6 @@ function renderMenu() {
     </div>
   `).join('') + `</div>`;
   attachVideoHoldListeners();
-  document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in-view'));
 }
 
 function chg(id, delta) {
@@ -956,42 +971,44 @@ async function submitOrder() {
   if (orderChannel === 'dine-in') {
     const tNo = parseInt($('#tOrderTableInput').value, 10) || urlTable || 1;
     setTrailLoading(true);
-    const r = await fetch(API + '/api/order', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        restaurant: slug, order_type: 'dine-in', table: tNo,
-        customer_name: ($('#tOrderNameInput').value || '').trim(), customer_phone: '',
-        note: ($('#orderNote').value || '').trim(), session_key: sessionKey, items
-      })
-    });
-    setTrailLoading(false);
-    const d = await r.json();
-    if (!r.ok) return alert(d.error || 'অর্ডার পাঠানো যায়নি');
-    cart = {}; togglePullSheet(false); renderMenu(); updateCartSheet();
-    $('#ovText').textContent = `টেবিল অর্ডার #${bn(d.id)} · মোট বিল ${money(d.total)}`;
-    $('#ov').classList.add('on');
-    loadMyOrders(true);
+    try {
+      const r = await fetch(API + '/api/order', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          restaurant: slug, order_type: 'dine-in', table: tNo,
+          customer_name: ($('#tOrderNameInput').value || '').trim(), customer_phone: '',
+          note: ($('#orderNote').value || '').trim(), session_key: sessionKey, items
+        })
+      });
+      const d = await r.json();
+      if (!r.ok) return alert(d.error || 'অর্ডার পাঠানো যায়নি');
+      cart = {}; togglePullSheet(false); renderMenu(); updateCartSheet();
+      $('#ovText').textContent = `টেবিল অর্ডার #${bn(d.id)} · মোট বিল ${money(d.total)}`;
+      $('#ov').classList.add('on');
+      loadMyOrders(true);
+    } finally { setTrailLoading(false); }
     return;
   }
 
   if (!parcelOtpVerified) return alert('পার্সেল অর্ডারের আগে আপনার ফোনে আসা OTP লিখে "যাচাই" করুন।');
   setTrailLoading(true);
-  const r = await fetch(API + '/api/order', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      restaurant: slug, order_type: 'parcel', table: 0,
-      customer_name: ($('#pName').value || '').trim(), customer_phone: getFullParcelPhone(),
-      delivery_address: ($('#pAddr').value || '').trim(), note: ($('#orderNote').value || '').trim(),
-      session_key: sessionKey, items
-    })
-  });
-  setTrailLoading(false);
-  const d = await r.json();
-  if (!r.ok) return alert(d.error || 'অর্ডার পাঠানো যায়নি');
-  cart = {}; togglePullSheet(false); renderMenu(); updateCartSheet();
-  $('#ovText').textContent = `পার্সেল অর্ডার #${bn(d.id)} · মোট বিল ${money(d.total)}`;
-  $('#ov').classList.add('on');
-  loadMyOrders(true);
+  try {
+    const r = await fetch(API + '/api/order', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        restaurant: slug, order_type: 'parcel', table: 0,
+        customer_name: ($('#pName').value || '').trim(), customer_phone: getFullParcelPhone(),
+        delivery_address: ($('#pAddr').value || '').trim(), note: ($('#orderNote').value || '').trim(),
+        session_key: sessionKey, items
+      })
+    });
+    const d = await r.json();
+    if (!r.ok) return alert(d.error || 'অর্ডার পাঠানো যায়নি');
+    cart = {}; togglePullSheet(false); renderMenu(); updateCartSheet();
+    $('#ovText').textContent = `পার্সেল অর্ডার #${bn(d.id)} · মোট বিল ${money(d.total)}`;
+    $('#ov').classList.add('on');
+    loadMyOrders(true);
+  } finally { setTrailLoading(false); }
 }
 
 const statusMap = { pending: '⏳ অপেক্ষমাণ', preparing: '👨‍🍳 রান্না হচ্ছে', ready: '🔔 প্রস্তুত', done: '✅ সম্পন্ন', cancelled: '❌ বাতিল' };
@@ -1010,6 +1027,7 @@ async function cancelOrderItem(orderId, itemIndex) {
 async function loadMyOrders(silent = false) {
   try {
     const r = await fetch(`${API}/api/my-orders?r=${encodeURIComponent(slug)}&sk=${encodeURIComponent(sessionKey)}`, { cache: 'no-store' });
+    if (!r.ok) return;
     const list = await r.json();
     list.forEach((o) => {
       const sig = `${o.status}|${o.delivery_eta || ''}`;
@@ -1054,15 +1072,17 @@ function renderReviews(list) {
 }
 
 async function loadReviews() {
-  const r = await fetch(`${API}/api/reviews?r=${encodeURIComponent(slug)}&_t=${Date.now()}`, { cache: 'no-store' });
-  if (!r.ok) return;
-  const list = await r.json();
-  if (list.length) {
-    const topId = Number(list[0].id);
-    if (lastSeenReviewId !== null && topId > Number(lastSeenReviewId)) triggerStarBlast();
-    lastSeenReviewId = topId;
-  }
-  renderReviews(list);
+  try {
+    const r = await fetch(`${API}/api/reviews?r=${encodeURIComponent(slug)}&_t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const list = await r.json();
+    if (list.length) {
+      const topId = Number(list[0].id);
+      if (lastSeenReviewId !== null && topId > Number(lastSeenReviewId)) triggerStarBlast();
+      lastSeenReviewId = topId;
+    }
+    renderReviews(list);
+  } catch (_) {}
 }
 
 async function postReview() {
@@ -1070,26 +1090,27 @@ async function postReview() {
   const comment = $('#revComment').value.trim();
   if (!customer_name || !comment) return alert('নাম ও মন্তব্য লিখুন');
   setTrailLoading(true);
-  const r = await fetch(API + '/api/reviews', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ restaurant: slug, rating: selectedRating, customer_name, comment })
-  });
-  setTrailLoading(false);
-  const d = await r.json();
-  if (r.ok) {
-    if (d.id) lastSeenReviewId = Number(d.id);
-    $('#revComment').value = '';
-    triggerStarBlast();
-    loadReviews();
-    showToast('⭐ রিভিউ যুক্ত হয়েছে!');
-  }
+  try {
+    const r = await fetch(API + '/api/reviews', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ restaurant: slug, rating: selectedRating, customer_name, comment })
+    });
+    const d = await r.json();
+    if (r.ok) {
+      if (d.id) lastSeenReviewId = Number(d.id);
+      $('#revComment').value = '';
+      triggerStarBlast();
+      loadReviews();
+      showToast('⭐ রিভিউ যুক্ত হয়েছে!');
+    }
+  } finally { setTrailLoading(false); }
 }
 
 async function loadInitial(isFirst = false) {
   try {
     if (isFirst) setTrailLoading(true);
     const r = await fetch(`${API}/api/menu?r=${encodeURIComponent(slug)}&_t=${Date.now()}`, { cache: 'no-store' });
-    if (!r.ok) { setTrailLoading(false); return; }
+    if (!r.ok) return;
     const d = await r.json();
     restSettings = { ...restSettings, ...(d.restaurant.settings || {}) };
     document.documentElement.style.setProperty('--img-ratio', restSettings.menu_img_size || '1 / 1');
@@ -1130,9 +1151,7 @@ async function loadInitial(isFirst = false) {
 
     categories = (d.categories || []).map((c) => c.name);
     menu = d.items || [];
-    $('#catBar').innerHTML = ['ALL', ...new Set([...categories, ...menu.map((x) => x.category)])].map((c) =>
-      `<button class="cat-pill ${activeCat === c ? 'on' : ''}" type="button" onclick="activeCat='${esc(c)}';loadInitial(false)">${c === 'ALL' ? 'সব খাবার' : esc(c)}</button>`
-    ).join('');
+    renderCatBar();
     renderMenu();
     renderReviews(d.reviews || []);
     if (d.latest_review) {
@@ -1141,14 +1160,23 @@ async function loadInitial(isFirst = false) {
     }
     updateCartSheet();
   } catch (_) {}
-  finally { setTrailLoading(false); }
+  finally {
+    if (isFirst) setTrailLoading(false);
+  }
 }
+
+// Initial reveal animation sync
+document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in-view'));
 
 applyThemeState();
 setOrderChannel(orderChannel);
 loadInitial(true);
 loadMyOrders(true);
-setInterval(() => { loadInitial(false); loadMyOrders(false); }, 4000);
+setInterval(() => {
+  if (document.hidden) return;
+  loadInitial(false);
+  loadMyOrders(false);
+}, 4000);
 </script>
 </body>
 </html>
