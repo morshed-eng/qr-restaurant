@@ -174,8 +174,16 @@ header.navbar{
   padding:5px 10px;border-radius:999px;font-size:.78rem;white-space:nowrap
 }
 
+.sub-banner{
+  position:sticky;top:52px;z-index:25;
+  background:linear-gradient(90deg,#7f1d1d,#b45309);
+  color:#fff;padding:10px 14px;font-size:.88rem;font-weight:700;
+  display:none;align-items:center;justify-content:space-between;gap:10px
+}
+.sub-banner.on{display:flex}
+
 .alarm-banner{
-  position:sticky;top:52px;z-index:26;
+  position:sticky;top:92px;z-index:26;
   background:linear-gradient(90deg,#b91c1c,#ea580c,#b91c1c);
   color:#fff;padding:11px 14px;display:none;align-items:center;
   justify-content:space-between;gap:10px;box-shadow:0 8px 24px rgba(220,38,38,.45)
@@ -272,6 +280,7 @@ section.block{margin-bottom:24px}
 .add,.btn-pri{background:var(--pri);color:var(--pri-ink);border:0}
 .btn-acc{background:var(--acc);color:var(--acc-ink);border:0}
 .btn-out{background:var(--surface-2);color:var(--ink);border:1px solid var(--glass-border)}
+.add:disabled,.btn-acc:disabled{opacity:.55;cursor:not-allowed}
 .cancel-sm{
   background:rgba(220,38,38,.14);color:var(--bad);border:1px solid rgba(220,38,38,.35);
   border-radius:8px;padding:3px 9px;font-size:.78rem;font-weight:700;cursor:pointer
@@ -405,6 +414,10 @@ nav.bottom-nav .wa-nav-item{color:var(--wa)}
     <div class="tbl-pill" id="tblBadge">টেবিল মেনু</div>
   </div>
 </header>
+
+<div class="sub-banner" id="subBanner">
+  <span id="subBannerText">⚠️ এই রেস্টুরেন্টের সাবস্ক্রিপশনের মেয়াদ শেষ হয়েছে। পুরোনো মেনু দেখা যাবে, নতুন অর্ডার সাময়িক বন্ধ।</span>
+</div>
 
 <div class="alarm-banner" id="alarmBanner">
   <span id="alarmText" style="font-weight:700">🚨 নতুন আপডেট এসেছে!</span>
@@ -658,6 +671,8 @@ const THEMES = [
 let activeThemeId = localStorage.getItem('theme_id_' + slug) || 'warm-cozy';
 let isDark = localStorage.getItem('dark_mode_' + slug) === '1';
 let orderChannel = localStorage.getItem('order_channel_' + slug) || 'dine-in';
+let subscriptionCanOrder = true;
+let lastSubToastKey = '';
 
 function applyThemeState() {
   if (!THEMES.some((t) => t.id === activeThemeId)) activeThemeId = 'warm-cozy';
@@ -867,6 +882,31 @@ let menu = [], categories = [], cart = {}, activeCat = 'ALL';
 let restSettings = { currency: '৳', delivery_charge: 0, menu_img_size: '1 / 1', whatsapp_phone: '8801700000000', help_guide: {} };
 const money = (n) => (restSettings.currency || '৳') + bn(Math.round((Number(n) || 0) * 100) / 100);
 
+function applySubscriptionGuard(sub) {
+  const s = sub || {};
+  const canOrder = s.can_accept_orders !== false;
+  subscriptionCanOrder = canOrder;
+  const goBtn = $('#goBtn');
+  if (goBtn) {
+    goBtn.disabled = !canOrder;
+    goBtn.textContent = canOrder ? 'অর্ডার দিন' : 'মেয়াদ শেষ';
+  }
+  const banner = $('#subBanner');
+  if (banner) {
+    banner.classList.toggle('on', !canOrder);
+    if (!canOrder) {
+      $('#subBannerText').textContent = '⚠️ এই রেস্টুরেন্টের সাবস্ক্রিপশনের মেয়াদ শেষ হয়েছে। পুরোনো মেনু ও রিভিউ দেখা যাবে, নতুন অর্ডার সাময়িক বন্ধ।';
+      const toastKey = `${s.status || 'expired'}_${s.expires_at || 0}`;
+      if (lastSubToastKey !== toastKey) {
+        lastSubToastKey = toastKey;
+        showToast('⚠️ সাবস্ক্রিপশনের মেয়াদ শেষ হয়েছে। নতুন অর্ডার সাময়িক বন্ধ।');
+      }
+    } else {
+      lastSubToastKey = '';
+    }
+  }
+}
+
 function attachVideoHoldListeners() {
   document.querySelectorAll('.hold-video-box').forEach((box) => {
     const vid = box.querySelector('video');
@@ -961,9 +1001,17 @@ function updateCartSheet() {
   $('#tot').textContent = `মোট: ${money(sub + dc)}`;
   $('#delivLine').textContent = `খাবার: ${money(sub)} · ডেলিভারি: ${money(dc)}`;
   $('#pullCartItems').innerHTML = lines.join('');
+  const goBtn = $('#goBtn');
+  if (goBtn) {
+    goBtn.disabled = !subscriptionCanOrder;
+    goBtn.textContent = subscriptionCanOrder ? 'অর্ডার দিন' : 'মেয়াদ শেষ';
+  }
 }
 
 async function submitOrder() {
+  if (!subscriptionCanOrder) {
+    return alert('এই রেস্টুরেন্টের সাবস্ক্রিপশনের মেয়াদ শেষ হয়েছে। নতুন অর্ডার সাময়িক বন্ধ।');
+  }
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   const items = Object.entries(cart).map(([id, qty]) => ({ id: +id, qty }));
   if (!items.length) return alert('কার্টে খাবার যোগ করুন');
@@ -1119,6 +1167,8 @@ async function loadInitial(isFirst = false) {
     if (!localStorage.getItem('dark_mode_' + slug) && typeof restSettings.dark_mode === 'boolean') isDark = restSettings.dark_mode;
     applyThemeState();
 
+    applySubscriptionGuard(d.restaurant.subscription);
+
     $('#rname').textContent = d.restaurant.name;
     $('#heroName').textContent = d.restaurant.name;
     $('#heroTag').textContent = d.restaurant.tagline || '';
@@ -1165,6 +1215,20 @@ async function loadInitial(isFirst = false) {
   }
 }
 
+// SSE Live Stream (no-refresh live updates)
+let liveSource = null;
+function connectLiveStream() {
+  if (typeof EventSource === 'undefined') return;
+  if (liveSource) liveSource.close();
+  liveSource = new EventSource(`${API}/api/stream?r=${encodeURIComponent(slug)}`);
+  liveSource.addEventListener('menu', () => loadInitial(false));
+  liveSource.addEventListener('reviews', () => loadReviews());
+  liveSource.addEventListener('subscription', () => loadInitial(false));
+  liveSource.addEventListener('orders', () => {
+    if (currentPage === 'myorder') loadMyOrders(false);
+  });
+}
+
 // Initial reveal animation sync
 document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in-view'));
 
@@ -1172,11 +1236,12 @@ applyThemeState();
 setOrderChannel(orderChannel);
 loadInitial(true);
 loadMyOrders(true);
+connectLiveStream();
 setInterval(() => {
   if (document.hidden) return;
   loadInitial(false);
   loadMyOrders(false);
-}, 4000);
+}, 12000);
 </script>
 </body>
 </html>
