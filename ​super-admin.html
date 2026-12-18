@@ -3,71 +3,160 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Super Admin — SaaS Control Panel</title>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<title>সুপার অ্যাডমিন প্যানেল — সাবস্ক্রিপশন ও রেস্টুরেন্ট নিয়ন্ত্রণ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#090d12;--card:#121923;--card2:#182230;--ink:#f1f5f9;--mut:#94a3b8;--pri:#10b981;--acc:#f59e0b;--bad:#ef4444;--line:rgba(255,255,255,.12)}
+:root{
+  --bg:#0b0f0d;--card:rgba(20,27,23,.78);--card2:rgba(26,36,30,.86);
+  --ink:#f1f5f2;--mut:#9aa8a0;--pri:#10b981;--pri-ink:#052e16;
+  --acc:#f59e0b;--acc-ink:#1c1200;--line:rgba(255,255,255,.14);
+  --bad:#ef4444;--glass:rgba(20,27,23,.84);--shadow:0 12px 32px rgba(0,0,0,.28)
+}
+body.light{
+  --bg:#f5f7f6;--card:rgba(255,255,255,.82);--card2:rgba(238,242,240,.9);
+  --ink:#0f172a;--mut:#526071;--pri:#0f766e;--pri-ink:#ffffff;
+  --acc:#d97706;--acc-ink:#ffffff;--line:rgba(15,23,42,.14);
+  --bad:#dc2626;--glass:rgba(255,255,255,.88);--shadow:0 12px 28px rgba(15,23,42,.08)
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Hind Siliguri","Inter",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:60px}
-header{position:sticky;top:0;z-index:20;background:rgba(9,13,18,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-main{max-width:1220px;margin:0 auto;padding:16px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
-.kpi{font-size:1.5rem;font-weight:700;color:var(--pri)}
-input,select{padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit}
-button{padding:8px 13px;border-radius:10px;border:0;font:inherit;font-weight:700;cursor:pointer}
-.btn{background:var(--pri);color:#042f2e}.btn-acc{background:var(--acc);color:#1f1300}.btn-bad{background:var(--bad);color:#fff}.btn-mut{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
-table{width:100%;border-collapse:collapse;font-size:.9rem}
-th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-.pill{padding:3px 9px;border-radius:999px;font-size:.78rem;font-weight:700;background:var(--card2)}
-.pill.active,.pill.paid{background:rgba(16,185,129,.2);color:#34d399}
-.pill.expired,.pill.suspended{background:rgba(239,68,68,.2);color:#f87171}
-.pill.trial,.pill.pending{background:rgba(245,158,11,.2);color:#fbbf24}
+html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden}
+body{
+  font-family:"Hind Siliguri","Inter",system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(16,185,129,.16), transparent 42%),
+    radial-gradient(circle at 88% 18%, rgba(245,158,11,.14), transparent 45%),
+    var(--bg);
+  color:var(--ink);min-height:100vh;padding-bottom:48px
+}
+header{
+  position:sticky;top:0;z-index:25;background:var(--glass);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);padding:12px 16px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap
+}
+header h1{margin:0;font-size:1.1rem}
+main{max-width:1240px;margin:0 auto;padding:16px}
+.card{
+  background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--line);
+  border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)
+}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat .num{font-size:1.45rem;font-weight:700;color:var(--acc);margin-top:4px}
+input,select{
+  width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card2);color:var(--ink);font:inherit
+}
+button{font:inherit;cursor:pointer;border-radius:10px;padding:8px 13px;font-weight:700;border:0}
+.btn{background:var(--pri);color:var(--pri-ink)}
+.btn-acc{background:var(--acc);color:var(--acc-ink)}
+.btn-bad{background:var(--bad);color:#fff}
+.btn-mut{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.btn-sm{padding:6px 10px;font-size:.82rem}
 .hide{display:none !important}
-.mut{color:var(--mut);font-size:.86rem}
+.mut{color:var(--mut);font-size:.88rem}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab.on{background:var(--pri);color:var(--pri-ink)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.badge{padding:3px 9px;border-radius:999px;font-size:.78rem;font-weight:700;background:var(--card2);border:1px solid var(--line)}
+.badge.active,.badge.trial,.badge.paid{background:rgba(16,185,129,.2);color:#34d399;border-color:transparent}
+.badge.expired,.badge.suspended{background:rgba(239,68,68,.22);color:#f87171;border-color:transparent}
+.badge.pending{background:rgba(245,158,11,.2);color:#fbbf24;border-color:transparent}
+.toast{
+  position:fixed;top:68px;left:50%;transform:translateX(-50%);
+  background:var(--acc);color:var(--acc-ink);padding:10px 18px;
+  border-radius:12px;font-weight:700;z-index:80;display:none
+}
+.toast.on{display:block}
 </style>
 </head>
 <body>
+
+<div class="toast" id="toast"></div>
+
 <header>
-  <strong>🛡️ Super Admin — QR SaaS Control</strong>
-  <div style="display:flex;gap:8px;align-items:center">
-    <input id="saKeyInput" type="password" placeholder="SUPER_ADMIN_KEY" style="width:210px">
-    <button class="btn" type="button" onclick="connectSuper()">Connect</button>
+  <h1>🛡️ সুপার অ্যাডমিন — রেস্টুরেন্ট ও বিল নিয়ন্ত্রণ</h1>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <button class="btn-mut btn-sm" type="button" onclick="toggleTheme()">আলো/অন্ধকার</button>
+    <a class="btn-mut btn-sm" href="admin.html" style="text-decoration:none">রেস্টুরেন্ট অ্যাডমিন</a>
+    <button class="btn-bad btn-sm hide" id="logoutBtn" type="button" onclick="logout()">লগআউট</button>
   </div>
 </header>
 
 <main>
-  <section id="saAuth" class="card" style="max-width:480px;margin:30px auto">
-    <h2 style="margin-top:0">Super Admin Login</h2>
-    <p class="mut">Server Environment Variable-এ সেট করা <code>SUPER_ADMIN_KEY</code> দিয়ে কানেক্ট করুন।</p>
+  <!-- লগইন কার্ড -->
+  <section id="loginCard" class="card" style="max-width:460px;margin:28px auto">
+    <h2 style="margin:0 0 6px">সুপার অ্যাডমিন প্রবেশ</h2>
+    <p class="mut" style="margin:0 0 12px">সার্ভারে নির্ধারিত সুপার অ্যাডমিন সিক্রেট কী/টোকেন দিয়ে লগইন করুন।</p>
+    <label class="mut">সুপার অ্যাডমিন কী (Secret Key):</label>
+    <input id="superKeyInput" type="password" placeholder="সুপার অ্যাডমিন কী লিখুন">
+    <button class="btn" style="width:100%;margin-top:10px" type="button" onclick="loginSuper()">ড্যাশবোর্ডে প্রবেশ করুন</button>
+    <div class="mut" id="loginMsg" style="margin-top:8px"></div>
   </section>
 
-  <section id="saDash" class="hide">
-    <div class="stats" id="saStats"></div>
+  <!-- ড্যাশবোর্ড -->
+  <section id="dashCard" class="hide">
+    <div class="stats" id="statsGrid">
+      <div class="stat"><div class="mut">মোট রেস্টুরেন্ট</div><div class="num" id="stTotalRest">০</div></div>
+      <div class="stat"><div class="mut">সক্রিয় / ট্রায়াল</div><div class="num" id="stActiveRest">০</div></div>
+      <div class="stat"><div class="mut">মেয়াদোত্তীর্ণ / বন্ধ</div><div class="num" id="stExpiredRest">০</div></div>
+      <div class="stat"><div class="mut">মোট সংগৃহীত আয়</div><div class="num" id="stRevenue">৳০</div></div>
+    </div>
 
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
-        <h3 style="margin:0">🏪 সব রেস্টুরেন্ট ও সাবস্ক্রিপশন</h3>
-        <input id="saSearch" placeholder="নাম বা slug খুঁজুন..." oninput="renderRestaurants()" style="width:240px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div class="tabs" style="margin:0">
+          <button class="btn-mut tab on" id="tabRestBtn" type="button" onclick="switchPanel('restaurants')">🏪 রেস্টুরেন্টসমূহ</button>
+          <button class="btn-mut tab" id="tabInvBtn" type="button" onclick="switchPanel('invoices')">🧾 ইনভয়েস ও পেমেন্ট</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <input id="searchRest" placeholder="নাম বা কোডনাম দিয়ে খুঁজুন..." oninput="renderRestaurants()" style="width:230px">
+          <button class="btn-acc btn-sm" type="button" onclick="loadAll()">↻ রিফ্রেশ</button>
+        </div>
       </div>
+    </div>
+
+    <!-- রেস্টুরেন্ট ম্যানেজমেন্ট -->
+    <div id="panelRestaurants" class="card">
+      <h3 style="margin-top:0">🏪 রেস্টুরেন্টের প্ল্যান, অবস্থা ও মেয়াদ নিয়ন্ত্রণ</h3>
       <div style="overflow-x:auto">
         <table>
           <thead>
-            <tr><th>Restaurant</th><th>Plan</th><th>Status</th><th>Expires</th><th>Action</th></tr>
+            <tr>
+              <th>রেস্টুরেন্ট</th>
+              <th>গুগল আইডি</th>
+              <th>প্ল্যান</th>
+              <th>অবস্থা</th>
+              <th>মেয়াদ শেষ</th>
+              <th>দিন যোগ</th>
+              <th>সংরক্ষণ</th>
+            </tr>
           </thead>
-          <tbody id="saRestRows"></tbody>
+          <tbody id="restRows"></tbody>
         </table>
       </div>
     </div>
 
-    <div class="card">
-      <h3 style="margin-top:0">🧾 Invoices / Payments</h3>
+    <!-- ইনভয়েস ম্যানেজমেন্ট -->
+    <div id="panelInvoices" class="card hide">
+      <h3 style="margin-top:0">🧾 সব ইনভয়েস ও পেমেন্ট অনুমোদন</h3>
       <div style="overflow-x:auto">
         <table>
           <thead>
-            <tr><th>Invoice</th><th>Restaurant</th><th>Plan/Cycle</th><th>Amount</th><th>Status</th><th>Action</th></tr>
+            <tr>
+              <th>ইনভয়েস নম্বর</th>
+              <th>রেস্টুরেন্ট</th>
+              <th>প্ল্যান</th>
+              <th>মেয়াদ</th>
+              <th>পরিমাণ</th>
+              <th>মাধ্যম</th>
+              <th>অবস্থা</th>
+              <th>অনুমোদন</th>
+            </tr>
           </thead>
-          <tbody id="saInvRows"></tbody>
+          <tbody id="invoiceRows"></tbody>
         </table>
       </div>
     </div>
@@ -77,98 +166,256 @@ th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;verti
 <script>
 const API = 'https://qr-restaurant-qzs7.onrender.com';
 const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s ?? '').replace(/[&<>"'`]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
-let saKey = localStorage.getItem('sa_key') || '';
-let saData = null;
+const esc = (s) => String(s ?? '').replace(/[&<>"'`]/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;'
+}[c]));
+const bn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
 
-function sh() { return { 'X-Super-Admin-Key': saKey, 'Content-Type': 'application/json' }; }
+let superToken = localStorage.getItem('super_adm_token') || '';
+let restaurants = [];
+let invoices = [];
 
-async function connectSuper() {
-  saKey = ($('#saKeyInput').value || saKey).trim();
-  if (!saKey) return alert('SUPER_ADMIN_KEY দিন');
-  localStorage.setItem('sa_key', saKey);
-  await loadOverview();
+function showToast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  setTimeout(() => t.classList.remove('on'), 3200);
 }
 
-async function loadOverview() {
-  const r = await fetch(API + '/api/super/overview', { headers: sh() });
-  if (!r.ok) return alert('Unauthorized Super Admin Key');
-  saData = await r.json();
-  $('#saAuth').classList.add('hide');
-  $('#saDash').classList.remove('hide');
-  const st = saData.stats || {};
-  $('#saStats').innerHTML = `
-    <div class="card"><div class="mut">Total Restaurants</div><div class="kpi">${st.restaurants || 0}</div></div>
-    <div class="card"><div class="mut">Total Orders</div><div class="kpi">${st.total_orders || 0}</div></div>
-    <div class="card"><div class="mut">Order GMV</div><div class="kpi">৳${st.gmv || 0}</div></div>
-    <div class="card"><div class="mut">Subscription Revenue</div><div class="kpi">৳${st.paid_revenue_bdt || 0}</div></div>
-  `;
-  renderRestaurants();
-  renderInvoices();
+function applyTheme(mode) {
+  const isLight = mode === 'light';
+  document.body.classList.toggle('light', isLight);
+  localStorage.setItem('super_ui_mode', isLight ? 'light' : 'dark');
+}
+function toggleTheme() {
+  applyTheme(document.body.classList.contains('light') ? 'dark' : 'light');
+}
+applyTheme(localStorage.getItem('super_ui_mode') || 'dark');
+
+function headers() {
+  return {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer ' + superToken,
+    'x-super-admin-key': superToken
+  };
+}
+
+async function loginSuper() {
+  const secret = $('#superKeyInput').value.trim();
+  if (!secret) return alert('সুপার অ্যাডমিন কী লিখুন');
+  $('#loginMsg').textContent = 'যাচাই করা হচ্ছে...';
+  try {
+    const r = await fetch(API + '/api/super-admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: secret, secret })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && (d.token || secret)) {
+      superToken = d.token || secret;
+      localStorage.setItem('super_adm_token', superToken);
+      await enterDashboard();
+    } else {
+      $('#loginMsg').textContent = d.error || 'লগইন ব্যর্থ হয়েছে।';
+    }
+  } catch (_) {
+    // ব্যাকএন্ডে আলাদা লগইন রুট না থাকলে সরাসরি কী সংরক্ষণ করে যাচাই
+    superToken = secret;
+    localStorage.setItem('super_adm_token', superToken);
+    await enterDashboard();
+  }
+}
+
+function logout() {
+  superToken = '';
+  localStorage.removeItem('super_adm_token');
+  location.reload();
+}
+
+async function enterDashboard() {
+  $('#loginCard').classList.add('hide');
+  $('#dashCard').classList.remove('hide');
+  $('#logoutBtn').classList.remove('hide');
+  await loadAll();
+}
+
+function switchPanel(panel) {
+  const isRest = panel === 'restaurants';
+  $('#tabRestBtn').classList.toggle('on', isRest);
+  $('#tabInvBtn').classList.toggle('on', !isRest);
+  $('#panelRestaurants').classList.toggle('hide', !isRest);
+  $('#panelInvoices').classList.toggle('hide', isRest);
+}
+
+async function loadAll() {
+  try {
+    const [rRes, iRes] = await Promise.all([
+      fetch(API + '/api/super-admin/restaurants', { headers: headers(), cache: 'no-store' }),
+      fetch(API + '/api/super-admin/invoices', { headers: headers(), cache: 'no-store' })
+    ]);
+    if (rRes.status === 401 || iRes.status === 401) {
+      logout();
+      return;
+    }
+    if (rRes.ok) {
+      const rd = await rRes.json();
+      restaurants = Array.isArray(rd) ? rd : (rd.restaurants || []);
+    }
+    if (iRes.ok) {
+      const id = await iRes.json();
+      invoices = Array.isArray(id) ? id : (id.invoices || []);
+    }
+    renderStats();
+    renderRestaurants();
+    renderInvoices();
+  } catch (err) {
+    showToast('সার্ভার থেকে তথ্য আনা যায়নি');
+  }
+}
+
+function formatExp(ts) {
+  if (!ts) return '-';
+  const d = new Date(Number(ts) * (Number(ts) > 1e12 ? 1 : 1000));
+  return isNaN(d.getTime()) ? '-' : d.toLocaleDateString('bn-BD');
+}
+
+function renderStats() {
+  const total = restaurants.length;
+  const active = restaurants.filter((r) => {
+    const st = r.subscription?.status || r.subscription_status || 'trial';
+    return st === 'active' || st === 'trial';
+  }).length;
+  const expired = Math.max(0, total - active);
+  const revenue = invoices
+    .filter((inv) => inv.status === 'paid')
+    .reduce((sum, inv) => sum + Number(inv.amount_bdt || inv.amount || 0), 0);
+
+  $('#stTotalRest').textContent = bn(total);
+  $('#stActiveRest').textContent = bn(active);
+  $('#stExpiredRest').textContent = bn(expired);
+  $('#stRevenue').textContent = '৳' + bn(revenue);
 }
 
 function renderRestaurants() {
-  const q = ($('#saSearch').value || '').trim().toLowerCase();
-  const list = (saData?.restaurants || []).filter((r) => !q || r.name.toLowerCase().includes(q) || r.slug.toLowerCase().includes(q));
-  $('#saRestRows').innerHTML = list.map((r) => {
+  const q = ($('#searchRest').value || '').trim().toLowerCase();
+  const list = restaurants.filter((r) =>
+    !q ||
+    String(r.name || '').toLowerCase().includes(q) ||
+    String(r.slug || '').toLowerCase().includes(q) ||
+    String(r.email || '').toLowerCase().includes(q)
+  );
+
+  $('#restRows').innerHTML = list.length ? list.map((r) => {
     const sub = r.subscription || {};
-    const expStr = sub.expires_at ? new Date(sub.expires_at * 1000).toLocaleDateString('bn-BD') : '-';
-    return `<tr>
-      <td><b>${esc(r.name)}</b><br><span class="mut">${esc(r.slug)} · ${esc(r.email)}</span></td>
-      <td>
-        <select id="plan-${r.id}">
-          ${['trial','starter','pro','business'].map((p) => `<option value="${p}" ${sub.plan_id===p?'selected':''}>${p}</option>`).join('')}
-        </select>
-      </td>
-      <td>
-        <select id="status-${r.id}">
-          ${['trial','active','pending','expired','suspended'].map((s) => `<option value="${s}" ${sub.status===s?'selected':''}>${s}</option>`).join('')}
-        </select>
-      </td>
-      <td><span class="pill ${sub.status}">${esc(sub.status)}</span><br><span class="mut">${expStr}</span></td>
-      <td style="display:flex;gap:6px;flex-wrap:wrap">
-        <button class="btn" onclick="updateSub(${r.id}, 30)">+30d</button>
-        <button class="btn-acc" onclick="updateSub(${r.id}, 365)">+1yr</button>
-        <button class="btn-bad" onclick="expireSub(${r.id})">Expire</button>
-      </td>
-    </tr>`;
-  }).join('');
+    const plan = sub.plan_id || r.plan_id || 'trial';
+    const status = sub.status || r.status || 'trial';
+    const exp = sub.expires_at || r.expires_at;
+    return `
+      <tr>
+        <td><b>${esc(r.name)}</b><div class="mut">${esc(r.slug)}</div></td>
+        <td>${esc(r.email || '-')}</td>
+        <td>
+          <select id="plan-${r.id}" style="width:120px">
+            <option value="trial" ${plan === 'trial' ? 'selected' : ''}>ট্রায়াল</option>
+            <option value="starter" ${plan === 'starter' ? 'selected' : ''}>স্টার্টার</option>
+            <option value="pro" ${plan === 'pro' ? 'selected' : ''}>প্রো</option>
+            <option value="business" ${plan === 'business' ? 'selected' : ''}>বিজনেস</option>
+          </select>
+        </td>
+        <td>
+          <select id="status-${r.id}" style="width:125px">
+            <option value="trial" ${status === 'trial' ? 'selected' : ''}>trial</option>
+            <option value="active" ${status === 'active' ? 'selected' : ''}>active</option>
+            <option value="expired" ${status === 'expired' ? 'selected' : ''}>expired</option>
+            <option value="suspended" ${status === 'suspended' ? 'selected' : ''}>suspended</option>
+          </select>
+          <div style="margin-top:4px"><span class="badge ${esc(status)}">${esc(status)}</span></div>
+        </td>
+        <td>${formatExp(exp)}</td>
+        <td><input id="days-${r.id}" type="number" min="0" max="3650" value="30" style="width:80px"></td>
+        <td><button class="btn btn-sm" type="button" onclick="saveRestaurantSub(${r.id})">সংরক্ষণ</button></td>
+      </tr>
+    `;
+  }).join('') : '<tr><td colspan="7" class="mut">কোনো রেস্টুরেন্ট পাওয়া যায়নি।</td></tr>';
 }
 
-async function updateSub(id, days) {
+async function saveRestaurantSub(id) {
   const plan_id = $(`#plan-${id}`).value;
-  const status = $(`#status-${id}`).value === 'expired' ? 'active' : $(`#status-${id}`).value;
-  const r = await fetch(`${API}/api/super/restaurants/${id}/subscription`, {
-    method: 'PATCH', headers: sh(), body: JSON.stringify({ plan_id, status, days_to_add: days })
+  const status = $(`#status-${id}`).value;
+  const add_days = Number($(`#days-${id}`).value) || 0;
+
+  const r = await fetch(`${API}/api/super-admin/restaurants/${id}/subscription`, {
+    method: 'POST',
+    headers: headers(),
+    body: JSON.stringify({ plan_id, status, add_days })
   });
-  if (r.ok) loadOverview();
-}
-async function expireSub(id) {
-  const r = await fetch(`${API}/api/super/restaurants/${id}/subscription`, {
-    method: 'PATCH', headers: sh(), body: JSON.stringify({ status: 'expired' })
-  });
-  if (r.ok) loadOverview();
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) return alert(d.error || 'আপডেট করা যায়নি');
+  showToast('✅ রেস্টুরেন্টের সাবস্ক্রিপশন আপডেট হয়েছে');
+  loadAll();
 }
 
 function renderInvoices() {
-  const list = saData?.invoices || [];
-  $('#saInvRows').innerHTML = list.map((inv) => `<tr>
-    <td><b>${esc(inv.invoice_no)}</b></td>
-    <td>${esc(inv.restaurant_name || inv.restaurant_id)}</td>
-    <td>${esc(inv.plan_id)} (${esc(inv.billing_cycle)})</td>
-    <td>৳${inv.amount_bdt}</td>
-    <td><span class="pill ${inv.status}">${esc(inv.status)}</span></td>
-    <td>${inv.status !== 'paid' ? `<button class="btn" onclick="markPaid(${inv.id})">Mark Paid</button>` : '✅'}</td>
-  </tr>`).join('');
-}
-async function markPaid(id) {
-  const r = await fetch(`${API}/api/super/invoices/${id}`, {
-    method: 'PATCH', headers: sh(), body: JSON.stringify({ status: 'paid' })
-  });
-  if (r.ok) loadOverview();
+  $('#invoiceRows').innerHTML = invoices.length ? invoices.map((inv) => {
+    const st = inv.status || 'pending';
+    return `
+      <tr>
+        <td><b>${esc(inv.invoice_no || inv.id)}</b></td>
+        <td>${esc(inv.restaurant_name || inv.restaurant_slug || inv.restaurant_id || '-')}</td>
+        <td>${esc(inv.plan_id || '-')}</td>
+        <td>${inv.billing_cycle === 'yearly' ? 'বার্ষিক' : 'মাসিক'}</td>
+        <td>৳${bn(inv.amount_bdt || inv.amount || 0)}</td>
+        <td>${esc(inv.payment_method || '-')}</td>
+        <td><span class="badge ${esc(st)}">${st === 'paid' ? 'পরিশোধিত' : esc(st)}</span></td>
+        <td>
+          ${st !== 'paid'
+            ? `<button class="btn btn-sm" type="button" onclick="approveInvoice(${inv.id})">অনুমোদন দিন</button>`
+            : '✅'}
+        </td>
+      </tr>
+    `;
+  }).join('') : '<tr><td colspan="8" class="mut">কোনো ইনভয়েস নেই।</td></tr>';
 }
 
-if (saKey) { $('#saKeyInput').value = saKey; loadOverview(); }
+async function approveInvoice(id) {
+  const r = await fetch(`${API}/api/super-admin/invoices/${id}/approve`, {
+    method: 'POST',
+    headers: headers()
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) return alert(d.error || 'অনুমোদন করা যায়নি');
+  showToast('🎉 ইনভয়েস অনুমোদিত ও প্ল্যান সক্রিয় হয়েছে');
+  loadAll();
+}
+
+if (superToken) {
+  enterDashboard();
+}
+
+/* সার্ভিস ওয়ার্কার রেজিস্ট্রেশন ও নতুন ভার্সনে স্বয়ংক্রিয় রিলোড */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+      reg.update().catch(() => {});
+
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (refreshing || sessionStorage.getItem('sw_reloaded') === '1') return;
+        refreshing = true;
+        sessionStorage.setItem('sw_reloaded', '1');
+        location.reload();
+      });
+
+      setInterval(() => {
+        if (!document.hidden) reg.update().catch(() => {});
+      }, 5 * 60 * 1000);
+    } catch (err) {
+      console.warn('সার্ভিস ওয়ার্কার চালু করা যায়নি:', err);
+    }
+  });
+  sessionStorage.removeItem('sw_reloaded');
+}
 </script>
 </body>
 </html>
