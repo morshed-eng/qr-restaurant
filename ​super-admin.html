@@ -86,17 +86,15 @@ th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;verti
 </header>
 
 <main>
-  <!-- লগইন কার্ড -->
   <section id="loginCard" class="card" style="max-width:460px;margin:28px auto">
     <h2 style="margin:0 0 6px">সুপার অ্যাডমিন প্রবেশ</h2>
     <p class="mut" style="margin:0 0 12px">সার্ভারে নির্ধারিত সুপার অ্যাডমিন সিক্রেট কী/টোকেন দিয়ে লগইন করুন।</p>
-    <label class="mut">সুপার অ্যাডমিন কী (Secret Key):</label>
-    <input id="superKeyInput" type="password" placeholder="সুপার অ্যাডমিন কী লিখুন">
+    <label class="mut" for="superKeyInput">সুপার অ্যাডমিন কী (Secret Key):</label>
+    <input id="superKeyInput" type="password" placeholder="সুপার অ্যাডমিন কী লিখুন" autocomplete="current-password">
     <button class="btn" style="width:100%;margin-top:10px" type="button" onclick="loginSuper()">ড্যাশবোর্ডে প্রবেশ করুন</button>
     <div class="mut" id="loginMsg" style="margin-top:8px"></div>
   </section>
 
-  <!-- ড্যাশবোর্ড -->
   <section id="dashCard" class="hide">
     <div class="stats" id="statsGrid">
       <div class="stat"><div class="mut">মোট রেস্টুরেন্ট</div><div class="num" id="stTotalRest">০</div></div>
@@ -118,7 +116,6 @@ th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;verti
       </div>
     </div>
 
-    <!-- রেস্টুরেন্ট ম্যানেজমেন্ট -->
     <div id="panelRestaurants" class="card">
       <h3 style="margin-top:0">🏪 রেস্টুরেন্টের প্ল্যান, অবস্থা ও মেয়াদ নিয়ন্ত্রণ</h3>
       <div style="overflow-x:auto">
@@ -139,7 +136,6 @@ th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;verti
       </div>
     </div>
 
-    <!-- ইনভয়েস ম্যানেজমেন্ট -->
     <div id="panelInvoices" class="card hide">
       <h3 style="margin-top:0">🧾 সব ইনভয়েস ও পেমেন্ট অনুমোদন</h3>
       <div style="overflow-x:auto">
@@ -174,12 +170,14 @@ const bn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮�
 let superToken = localStorage.getItem('super_adm_token') || '';
 let restaurants = [];
 let invoices = [];
+let toastTimer = null;
 
 function showToast(msg) {
   const t = $('#toast');
   t.textContent = msg;
   t.classList.add('on');
-  setTimeout(() => t.classList.remove('on'), 3200);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 3200);
 }
 
 function applyTheme(mode) {
@@ -202,7 +200,10 @@ function headers() {
 
 async function loginSuper() {
   const secret = $('#superKeyInput').value.trim();
-  if (!secret) return alert('সুপার অ্যাডমিন কী লিখুন');
+  if (!secret) {
+    $('#loginMsg').textContent = 'সুপার অ্যাডমিন কী লিখুন।';
+    return;
+  }
   $('#loginMsg').textContent = 'যাচাই করা হচ্ছে...';
   try {
     const r = await fetch(API + '/api/super-admin/login', {
@@ -211,32 +212,48 @@ async function loginSuper() {
       body: JSON.stringify({ key: secret, secret })
     });
     const d = await r.json().catch(() => ({}));
-    if (r.ok && (d.token || secret)) {
+    if (r.ok && (d.token || d.ok !== false)) {
       superToken = d.token || secret;
       localStorage.setItem('super_adm_token', superToken);
       await enterDashboard();
-    } else {
-      $('#loginMsg').textContent = d.error || 'লগইন ব্যর্থ হয়েছে।';
+      return;
     }
+    if (r.status === 404) {
+      // ব্যাকএন্ডে আলাদা login রুট না থাকলে কী সংরক্ষণ করে restaurants API দিয়ে যাচাই
+      superToken = secret;
+      const ok = await enterDashboard({ strictAuth: true });
+      if (ok) localStorage.setItem('super_adm_token', superToken);
+      return;
+    }
+    $('#loginMsg').textContent = d.error || 'লগইন ব্যর্থ হয়েছে।';
   } catch (_) {
-    // ব্যাকএন্ডে আলাদা লগইন রুট না থাকলে সরাসরি কী সংরক্ষণ করে যাচাই
-    superToken = secret;
-    localStorage.setItem('super_adm_token', superToken);
-    await enterDashboard();
+    $('#loginMsg').textContent = 'সার্ভারের সাথে সংযোগ করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।';
   }
 }
 
 function logout() {
   superToken = '';
   localStorage.removeItem('super_adm_token');
-  location.reload();
+  $('#dashCard').classList.add('hide');
+  $('#logoutBtn').classList.add('hide');
+  $('#loginCard').classList.remove('hide');
+  $('#loginMsg').textContent = '';
 }
 
-async function enterDashboard() {
+async function enterDashboard({ strictAuth = false } = {}) {
   $('#loginCard').classList.add('hide');
   $('#dashCard').classList.remove('hide');
   $('#logoutBtn').classList.remove('hide');
-  await loadAll();
+  const ok = await loadAll({ strictAuth });
+  if (!ok && strictAuth) {
+    superToken = '';
+    $('#dashCard').classList.add('hide');
+    $('#logoutBtn').classList.add('hide');
+    $('#loginCard').classList.remove('hide');
+    $('#loginMsg').textContent = 'সঠিক সুপার অ্যাডমিন কী দিন।';
+    return false;
+  }
+  return true;
 }
 
 function switchPanel(panel) {
@@ -247,15 +264,15 @@ function switchPanel(panel) {
   $('#panelInvoices').classList.toggle('hide', isRest);
 }
 
-async function loadAll() {
+async function loadAll({ strictAuth = false } = {}) {
   try {
     const [rRes, iRes] = await Promise.all([
       fetch(API + '/api/super-admin/restaurants', { headers: headers(), cache: 'no-store' }),
       fetch(API + '/api/super-admin/invoices', { headers: headers(), cache: 'no-store' })
     ]);
-    if (rRes.status === 401 || iRes.status === 401) {
-      logout();
-      return;
+    if (rRes.status === 401 || rRes.status === 403 || iRes.status === 401 || iRes.status === 403) {
+      if (!strictAuth) logout();
+      return false;
     }
     if (rRes.ok) {
       const rd = await rRes.json();
@@ -268,21 +285,24 @@ async function loadAll() {
     renderStats();
     renderRestaurants();
     renderInvoices();
-  } catch (err) {
+    return true;
+  } catch (_) {
     showToast('সার্ভার থেকে তথ্য আনা যায়নি');
+    return false;
   }
 }
 
 function formatExp(ts) {
   if (!ts) return '-';
-  const d = new Date(Number(ts) * (Number(ts) > 1e12 ? 1 : 1000));
+  const num = Number(ts);
+  const d = new Date(Number.isFinite(num) ? (num > 1e12 ? num : num * 1000) : ts);
   return isNaN(d.getTime()) ? '-' : d.toLocaleDateString('bn-BD');
 }
 
 function renderStats() {
   const total = restaurants.length;
   const active = restaurants.filter((r) => {
-    const st = r.subscription?.status || r.subscription_status || 'trial';
+    const st = r.subscription?.status || r.subscription_status || r.status || 'trial';
     return st === 'active' || st === 'trial';
   }).length;
   const expired = Math.max(0, total - active);
@@ -310,12 +330,13 @@ function renderRestaurants() {
     const plan = sub.plan_id || r.plan_id || 'trial';
     const status = sub.status || r.status || 'trial';
     const exp = sub.expires_at || r.expires_at;
+    const rid = esc(r.id);
     return `
       <tr>
         <td><b>${esc(r.name)}</b><div class="mut">${esc(r.slug)}</div></td>
         <td>${esc(r.email || '-')}</td>
         <td>
-          <select id="plan-${r.id}" style="width:120px">
+          <select id="plan-${rid}" style="width:120px">
             <option value="trial" ${plan === 'trial' ? 'selected' : ''}>ট্রায়াল</option>
             <option value="starter" ${plan === 'starter' ? 'selected' : ''}>স্টার্টার</option>
             <option value="pro" ${plan === 'pro' ? 'selected' : ''}>প্রো</option>
@@ -323,7 +344,7 @@ function renderRestaurants() {
           </select>
         </td>
         <td>
-          <select id="status-${r.id}" style="width:125px">
+          <select id="status-${rid}" style="width:125px">
             <option value="trial" ${status === 'trial' ? 'selected' : ''}>trial</option>
             <option value="active" ${status === 'active' ? 'selected' : ''}>active</option>
             <option value="expired" ${status === 'expired' ? 'selected' : ''}>expired</option>
@@ -332,27 +353,34 @@ function renderRestaurants() {
           <div style="margin-top:4px"><span class="badge ${esc(status)}">${esc(status)}</span></div>
         </td>
         <td>${formatExp(exp)}</td>
-        <td><input id="days-${r.id}" type="number" min="0" max="3650" value="30" style="width:80px"></td>
-        <td><button class="btn btn-sm" type="button" onclick="saveRestaurantSub(${r.id})">সংরক্ষণ</button></td>
+        <td><input id="days-${rid}" type="number" min="0" max="3650" value="30" style="width:80px"></td>
+        <td><button class="btn btn-sm" type="button" onclick="saveRestaurantSub(${JSON.stringify(r.id)})">সংরক্ষণ</button></td>
       </tr>
     `;
   }).join('') : '<tr><td colspan="7" class="mut">কোনো রেস্টুরেন্ট পাওয়া যায়নি।</td></tr>';
 }
 
 async function saveRestaurantSub(id) {
-  const plan_id = $(`#plan-${id}`).value;
-  const status = $(`#status-${id}`).value;
-  const add_days = Number($(`#days-${id}`).value) || 0;
+  const plan_id = $(`#plan-${CSS.escape(String(id))}`).value;
+  const status = $(`#status-${CSS.escape(String(id))}`).value;
+  const add_days = Number($(`#days-${CSS.escape(String(id))}`).value) || 0;
 
-  const r = await fetch(`${API}/api/super-admin/restaurants/${id}/subscription`, {
-    method: 'POST',
-    headers: headers(),
-    body: JSON.stringify({ plan_id, status, add_days })
-  });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) return alert(d.error || 'আপডেট করা যায়নি');
-  showToast('✅ রেস্টুরেন্টের সাবস্ক্রিপশন আপডেট হয়েছে');
-  loadAll();
+  try {
+    const r = await fetch(`${API}/api/super-admin/restaurants/${encodeURIComponent(id)}/subscription`, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({ plan_id, status, add_days })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      showToast(d.error || 'আপডেট করা যায়নি');
+      return;
+    }
+    showToast('✅ রেস্টুরেন্টের সাবস্ক্রিপশন আপডেট হয়েছে');
+    loadAll();
+  } catch (_) {
+    showToast('নেটওয়ার্ক ত্রুটি: আপডেট করা যায়নি');
+  }
 }
 
 function renderInvoices() {
@@ -369,7 +397,7 @@ function renderInvoices() {
         <td><span class="badge ${esc(st)}">${st === 'paid' ? 'পরিশোধিত' : esc(st)}</span></td>
         <td>
           ${st !== 'paid'
-            ? `<button class="btn btn-sm" type="button" onclick="approveInvoice(${inv.id})">অনুমোদন দিন</button>`
+            ? `<button class="btn btn-sm" type="button" onclick="approveInvoice(${JSON.stringify(inv.id)})">অনুমোদন দিন</button>`
             : '✅'}
         </td>
       </tr>
@@ -378,21 +406,27 @@ function renderInvoices() {
 }
 
 async function approveInvoice(id) {
-  const r = await fetch(`${API}/api/super-admin/invoices/${id}/approve`, {
-    method: 'POST',
-    headers: headers()
-  });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) return alert(d.error || 'অনুমোদন করা যায়নি');
-  showToast('🎉 ইনভয়েস অনুমোদিত ও প্ল্যান সক্রিয় হয়েছে');
-  loadAll();
+  try {
+    const r = await fetch(`${API}/api/super-admin/invoices/${encodeURIComponent(id)}/approve`, {
+      method: 'POST',
+      headers: headers()
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      showToast(d.error || 'অনুমোদন করা যায়নি');
+      return;
+    }
+    showToast('🎉 ইনভয়েস অনুমোদিত ও প্ল্যান সক্রিয় হয়েছে');
+    loadAll();
+  } catch (_) {
+    showToast('নেটওয়ার্ক ত্রুটি: অনুমোদন করা যায়নি');
+  }
 }
 
 if (superToken) {
   enterDashboard();
 }
 
-/* সার্ভিস ওয়ার্কার রেজিস্ট্রেশন ও নতুন ভার্সনে স্বয়ংক্রিয় রিলোড */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
@@ -414,9 +448,7 @@ if ('serviceWorker' in navigator) {
       console.warn('সার্ভিস ওয়ার্কার চালু করা যায়নি:', err);
     }
   });
-  sessionStorage.removeItem('sw_reloaded');
 }
 </script>
 </body>
 </html>
-
