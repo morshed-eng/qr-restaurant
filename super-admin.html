@@ -70,6 +70,12 @@ th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;verti
   border-radius:12px;font-weight:700;z-index:80;display:none
 }
 .toast.on{display:block}
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:16px;z-index:90
+}
+.modal-backdrop.on{display:flex}
+.modal-box{width:100%;max-width:440px}
 </style>
 </head>
 <body>
@@ -81,6 +87,7 @@ th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;verti
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
     <button class="btn-mut btn-sm" type="button" onclick="toggleTheme()">আলো/অন্ধকার</button>
     <a class="btn-mut btn-sm" href="admin.html" style="text-decoration:none">রেস্টুরেন্ট অ্যাডমিন</a>
+    <button class="btn-acc btn-sm hide" id="changePassBtn" type="button" onclick="openPassModal()">পাসওয়ার্ড বদলান</button>
     <button class="btn-bad btn-sm hide" id="logoutBtn" type="button" onclick="logout()">লগআউট</button>
   </div>
 </header>
@@ -88,10 +95,14 @@ th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;verti
 <main>
   <section id="loginCard" class="card" style="max-width:460px;margin:28px auto">
     <h2 style="margin:0 0 6px">সুপার অ্যাডমিন প্রবেশ</h2>
-    <p class="mut" style="margin:0 0 12px">সার্ভারে নির্ধারিত সুপার অ্যাডমিন সিক্রেট কী/টোকেন দিয়ে লগইন করুন।</p>
-    <label class="mut" for="superKeyInput">সুপার অ্যাডমিন কী (Secret Key):</label>
-    <input id="superKeyInput" type="password" placeholder="সুপার অ্যাডমিন কী লিখুন" autocomplete="current-password">
+    <p class="mut" style="margin:0 0 12px">আপাতত টেস্ট পাসওয়ার্ড: <code>&lt;h1&gt;OK&lt;/h1&gt;</code> — অথবা নিজের সিক্রেট কী দিয়ে লগইন করুন।</p>
+    <label class="mut" for="superKeyInput">সুপার অ্যাডমিন পাসওয়ার্ড / কী:</label>
+    <input id="superKeyInput" type="password" placeholder="যেমন: <h1>OK</h1>" autocomplete="current-password">
     <button class="btn" style="width:100%;margin-top:10px" type="button" onclick="loginSuper()">ড্যাশবোর্ডে প্রবেশ করুন</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn-mut btn-sm" type="button" onclick="fillTempPass()">টেস্ট পাসওয়ার্ড বসান</button>
+      <button class="btn-mut btn-sm" type="button" onclick="openPassModal()">পাসওয়ার্ড পরিবর্তন করুন</button>
+    </div>
     <div class="mut" id="loginMsg" style="margin-top:8px"></div>
   </section>
 
@@ -159,8 +170,28 @@ th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;verti
   </section>
 </main>
 
+<!-- পাসওয়ার্ড পরিবর্তন মডাল -->
+<div class="modal-backdrop" id="passModal" role="dialog" aria-modal="true" aria-labelledby="passModalTitle">
+  <div class="card modal-box">
+    <h3 id="passModalTitle" style="margin:0 0 6px">সুপার অ্যাডমিন পাসওয়ার্ড পরিবর্তন</h3>
+    <p class="mut" style="margin:0 0 12px">নতুন পাসওয়ার্ড সেট করুন। ব্যাকএন্ডে রুট না থাকলে লোকাল ব্রাউজারে আপাতত ওভাররাইড সেভ হবে।</p>
+    <label class="mut" for="currentPassInput">বর্তমান পাসওয়ার্ড (থাকলে)</label>
+    <input id="currentPassInput" type="password" placeholder="বর্তমান পাসওয়ার্ড" style="margin-bottom:8px">
+    <label class="mut" for="newPassInput">নতুন পাসওয়ার্ড</label>
+    <input id="newPassInput" type="text" value="<h1>OK</h1>" style="margin-bottom:8px">
+    <label class="mut" for="confirmPassInput">নতুন পাসওয়ার্ড নিশ্চিত করুন</label>
+    <input id="confirmPassInput" type="text" value="<h1>OK</h1>" style="margin-bottom:12px">
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+      <button class="btn-mut btn-sm" type="button" onclick="closePassModal()">বাতিল</button>
+      <button class="btn btn-sm" type="button" onclick="saveNewPassword()">পাসওয়ার্ড সংরক্ষণ করুন</button>
+    </div>
+    <div class="mut" id="passMsg" style="margin-top:8px"></div>
+  </div>
+</div>
+
 <script>
 const API = 'https://qr-restaurant-qzs7.onrender.com';
+const DEFAULT_TEMP_PASS = '<h1>OK</h1>';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"'`]/g, (c) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;'
@@ -168,6 +199,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"'`]/g, (c) => ({
 const bn = (n) => String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
 
 let superToken = localStorage.getItem('super_adm_token') || '';
+let localPassOverride = localStorage.getItem('super_adm_pass_override') || DEFAULT_TEMP_PASS;
 let restaurants = [];
 let invoices = [];
 let toastTimer = null;
@@ -198,10 +230,81 @@ function headers() {
   };
 }
 
+function fillTempPass() {
+  $('#superKeyInput').value = localPassOverride || DEFAULT_TEMP_PASS;
+  showToast('আপাতত টেস্ট পাসওয়ার্ড বসানো হয়েছে');
+}
+
+function openPassModal() {
+  $('#currentPassInput').value = superToken || '';
+  $('#newPassInput').value = localPassOverride || DEFAULT_TEMP_PASS;
+  $('#confirmPassInput').value = localPassOverride || DEFAULT_TEMP_PASS;
+  $('#passMsg').textContent = '';
+  $('#passModal').classList.add('on');
+}
+
+function closePassModal() {
+  $('#passModal').classList.remove('on');
+}
+
+async function saveNewPassword() {
+  const currentPassword = $('#currentPassInput').value.trim();
+  const newPassword = $('#newPassInput').value.trim();
+  const confirmPassword = $('#confirmPassInput').value.trim();
+
+  if (!newPassword) {
+    $('#passMsg').textContent = 'নতুন পাসওয়ার্ড লিখুন।';
+    return;
+  }
+  if (newPassword !== confirmPassword) {
+    $('#passMsg').textContent = 'দুটি পাসওয়ার্ড এক হয়নি।';
+    return;
+  }
+
+  $('#passMsg').textContent = 'সংরক্ষণ করা হচ্ছে...';
+  try {
+    const r = await fetch(API + '/api/super-admin/change-password', {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify({
+        current_password: currentPassword,
+        new_password: newPassword,
+        key: newPassword
+      })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) {
+      localPassOverride = newPassword;
+      localStorage.setItem('super_adm_pass_override', newPassword);
+      superToken = d.token || newPassword;
+      localStorage.setItem('super_adm_token', superToken);
+      $('#superKeyInput').value = newPassword;
+      showToast('✅ সার্ভার ও লোকাল পাসওয়ার্ড আপডেট হয়েছে');
+      closePassModal();
+      return;
+    }
+    if (r.status === 404) {
+      localPassOverride = newPassword;
+      localStorage.setItem('super_adm_pass_override', newPassword);
+      $('#superKeyInput').value = newPassword;
+      showToast('⚠️ ব্যাকএন্ড রুট নেই; আপাতত লোকাল পাসওয়ার্ড সেভ হয়েছে');
+      closePassModal();
+      return;
+    }
+    $('#passMsg').textContent = d.error || 'পাসওয়ার্ড পরিবর্তন করা যায়নি।';
+  } catch (_) {
+    localPassOverride = newPassword;
+    localStorage.setItem('super_adm_pass_override', newPassword);
+    $('#superKeyInput').value = newPassword;
+    showToast('⚠️ অফলাইন/নেটওয়ার্ক ত্রুটি; লোকাল পাসওয়ার্ড সেভ হয়েছে');
+    closePassModal();
+  }
+}
+
 async function loginSuper() {
   const secret = $('#superKeyInput').value.trim();
   if (!secret) {
-    $('#loginMsg').textContent = 'সুপার অ্যাডমিন কী লিখুন।';
+    $('#loginMsg').textContent = 'সুপার অ্যাডমিন পাসওয়ার্ড লিখুন।';
     return;
   }
   $('#loginMsg').textContent = 'যাচাই করা হচ্ছে...';
@@ -219,15 +322,37 @@ async function loginSuper() {
       return;
     }
     if (r.status === 404) {
-      // ব্যাকএন্ডে আলাদা login রুট না থাকলে কী সংরক্ষণ করে restaurants API দিয়ে যাচাই
       superToken = secret;
       const ok = await enterDashboard({ strictAuth: true });
-      if (ok) localStorage.setItem('super_adm_token', superToken);
+      if (ok) {
+        localStorage.setItem('super_adm_token', superToken);
+        return;
+      }
+      if (secret === localPassOverride) {
+        localStorage.setItem('super_adm_token', superToken);
+        await enterDashboard({ offlineMode: true });
+        showToast('আপাতত টেস্ট পাসওয়ার্ডে ড্যাশবোর্ড খোলা হয়েছে');
+        return;
+      }
+      return;
+    }
+    if (secret === localPassOverride) {
+      superToken = secret;
+      localStorage.setItem('super_adm_token', superToken);
+      await enterDashboard({ offlineMode: true });
+      showToast('সার্ভার কী মেলেনি; লোকাল টেস্ট পাসওয়ার্ডে খোলা হয়েছে');
       return;
     }
     $('#loginMsg').textContent = d.error || 'লগইন ব্যর্থ হয়েছে।';
   } catch (_) {
-    $('#loginMsg').textContent = 'সার্ভারের সাথে সংযোগ করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।';
+    if (secret === localPassOverride) {
+      superToken = secret;
+      localStorage.setItem('super_adm_token', superToken);
+      await enterDashboard({ offlineMode: true });
+      showToast('সার্ভার অফলাইন; লোকাল টেস্ট পাসওয়ার্ডে খোলা হয়েছে');
+      return;
+    }
+    $('#loginMsg').textContent = 'সার্ভারের সাথে সংযোগ করা যায়নি।';
   }
 }
 
@@ -236,21 +361,30 @@ function logout() {
   localStorage.removeItem('super_adm_token');
   $('#dashCard').classList.add('hide');
   $('#logoutBtn').classList.add('hide');
+  $('#changePassBtn').classList.add('hide');
   $('#loginCard').classList.remove('hide');
   $('#loginMsg').textContent = '';
 }
 
-async function enterDashboard({ strictAuth = false } = {}) {
+async function enterDashboard({ strictAuth = false, offlineMode = false } = {}) {
   $('#loginCard').classList.add('hide');
   $('#dashCard').classList.remove('hide');
   $('#logoutBtn').classList.remove('hide');
+  $('#changePassBtn').classList.remove('hide');
+  if (offlineMode) {
+    renderStats();
+    renderRestaurants();
+    renderInvoices();
+    return true;
+  }
   const ok = await loadAll({ strictAuth });
   if (!ok && strictAuth) {
     superToken = '';
     $('#dashCard').classList.add('hide');
     $('#logoutBtn').classList.add('hide');
+    $('#changePassBtn').classList.add('hide');
     $('#loginCard').classList.remove('hide');
-    $('#loginMsg').textContent = 'সঠিক সুপার অ্যাডমিন কী দিন।';
+    $('#loginMsg').textContent = 'সঠিক সুপার অ্যাডমিন পাসওয়ার্ড দিন।';
     return false;
   }
   return true;
